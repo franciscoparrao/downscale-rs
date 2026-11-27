@@ -14,5 +14,5 @@ authors.workspace = true
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-downscale-core = { path = "../downscale-core" }
+downscale-core.workspace = true
 wasm-bindgen.workspace = true

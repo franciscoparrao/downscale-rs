@@ -1,6 +1,9 @@
 [package]
 name = "downscale-core"
-description = "Núcleo de bias correction y downscaling estadístico de clima: quantile mapping, validación split temporal, métricas"
+description = "Bias correction and statistical downscaling of climate variables: quantile mapping (empirical, parametric, QDM), MBCn, analogs, regression and validation metrics"
+keywords.workspace = true
+categories.workspace = true
+readme = "../../README.md"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

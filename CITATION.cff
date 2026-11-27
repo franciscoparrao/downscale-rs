@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "downscale-rs: bias correction and statistical downscaling of climate variables in Rust"
+type: software
+authors:
+  - family-names: Parra
+    given-names: Francisco
+    orcid: "https://orcid.org/0009-0006-0435-1854"
+    affiliation: "Department of Informatics Engineering, Universidad de Santiago de Chile, Santiago, Chile"
+version: 0.1.0
+date-released: "2026-11-27"
+license:
+  - MIT
+  - Apache-2.0
+repository-code: "https://github.com/franciscoparrao/downscale-rs"
+keywords:
+  - climate
+  - bias correction
+  - statistical downscaling
+  - quantile mapping
+  - hydrology
+  - Rust

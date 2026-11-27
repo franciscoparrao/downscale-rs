@@ -140,7 +140,7 @@ solo `thiserror`):
 Integración verificada (2026-06-11): ERA5 corregido (Quinta Normal) →
 `downscale forcing` → `rainflow run` GR4J, 24.905 pasos sin errores.
 
-`crates/downscale-python` (módulo `downscale_rs`, PyO3 0.23 + numpy 0.23,
+`crates/downscale-python` (módulo `downscale_rs`, PyO3 0.30 + numpy 0.30,
 maturin; convención SurtGIS): clases espejo de la API Rust con
 numpy-in/numpy-out (QuantileMapping, ParametricQuantileMapping,
 DeltaChange, WetDayCorrection, AnalogDownscaling con predictores 2D,
@@ -247,8 +247,9 @@ regeneraron con esta ventana, salvo:
   fracción de calibración 0.4–0.8; bootstrap de bloques KS corregido
   0.018 [0.010, 0.030], sesgo corregido no distinguible de cero.
 - **Entorno Python**: `.venv` (Python 3.14) con bindings vía
-  `PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1 ../../.venv/bin/maturin develop
-  --release` desde `crates/downscale-python`; xsdba 0.8.0 y python-cmethods
+  `../../.venv/bin/maturin develop --release` desde `crates/downscale-python`
+  (PyO3/numpy 0.30 desde el release v0.1.0; con 0.23 el CI se rompió cuando
+  `ubuntu-latest` pasó a Python 3.14); xsdba 0.8.0 y python-cmethods
   instalados. `cargo` está en `~/.cargo/bin` (fuera del PATH).
   `parity_quinta_normal.py` imprime ahora todas las cifras de parity.md.
 - Outline del paper y vacíos por cerrar: `paper/outline.workbook.md`.

@@ -1,6 +1,9 @@
 [package]
 name = "downscale-cli"
-description = "CLI de downscale-rs: bias correction de series climáticas desde CSV"
+description = "Command-line interface for downscale-rs: bias correction and statistical downscaling of climate series from CSV"
+keywords.workspace = true
+categories = ["science", "command-line-utilities"]
+readme = "../../README.md"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -12,6 +15,6 @@ name = "downscale"
 path = "src/main.rs"
 
 [dependencies]
-downscale-core = { path = "../downscale-core" }
+downscale-core.workspace = true
 anyhow = "1"
 clap = { version = "4", features = ["derive"] }
