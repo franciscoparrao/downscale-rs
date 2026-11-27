@@ -18,7 +18,7 @@ version = "0.1.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/franciscoparrao/downscale-rs"
-authors = ["Francisco Parra-O."]
+authors = ["Francisco Parra"]
 keywords = ["climate", "downscaling", "bias-correction", "quantile-mapping", "hydrology"]
 categories = ["science", "mathematics"]
 

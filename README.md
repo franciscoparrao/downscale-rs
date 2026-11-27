@@ -122,6 +122,17 @@ arrays), `LinearDownscaling`; functions `rmse`, `mean_bias`,
 Not versioned; provenance and regeneration commands in `data/README.md`
 (CR2 `cr2_prDaily_2018` + Open-Meteo ERA5 archive API).
 
+## Citing
+
+See `CITATION.cff` (GitHub's "Cite this repository").
+
+## Funding
+
+MINCIENCIA + ANID + FIUF + 137139
+
+The funders had no role in the design of the software, in the collection,
+analysis and interpretation of data, or in the decision to publish.
+
 ## License
 
 MIT OR Apache-2.0, at your option.

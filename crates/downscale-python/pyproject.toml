@@ -7,7 +7,7 @@ name = "downscale-rs"
 version = "0.1.0"
 description = "Bias correction and statistical downscaling of climate variables, powered by Rust"
 license = { text = "MIT OR Apache-2.0" }
-authors = [{ name = "Francisco Parra-O.", email = "francisco.parra.o@usach.cl" }]
+authors = [{ name = "Francisco Parra", email = "francisco.parra.o@usach.cl" }]
 requires-python = ">=3.9"
 classifiers = [
     "Development Status :: 4 - Beta",

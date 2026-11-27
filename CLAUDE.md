@@ -214,6 +214,14 @@ diferencia entre el cambio del GCM y el observado entre períodos (obs −7.9 %;
 MRI −2.3 % → residuo +; EC/MPI/CMCC −10 a −13 % → residuo −). Limitación cerrada con GCMs crudos
 (abajo). scripts/fetch_gcm.py + experiment_gcm.py.
 
+## Release v0.1.0 (2026-11-27)
+Firma en todos los manifiestos: "Francisco Parra" (ficha
+`~/vault/personas/francisco-parra.json`). **Financiamiento: FIU Frontera
+137139** (string literal `MINCIENCIA + ANID + FIUF + 137139`), no el postdoc
+DICYT; usarlo en README, Zenodo y el paper. DOI Zenodo pospuesto por decisión
+del usuario; PyPI pendiente (falta workflow de Trusted Publishing). PyO3/numpy
+0.30. `CHANGELOG.md` (Keep a Changelog) y `CITATION.cff` en la raíz.
+
 ## Robustez para el paper y día de observación (2026-11-27)
 **Gotcha crítico — ventana diaria de ERA5.** Las estaciones CR2 reportan el
 día pluviométrico de 12 a 12 UTC. Toda serie ERA5 que se paree con ellas se
