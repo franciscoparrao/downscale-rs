@@ -40,8 +40,9 @@ single-binary, no GDAL/Python chain.
 Cross-checked against **xclim/xsdba** and a pure-NumPy replication on a
 real case (DMC station Quinta Normal 330020 from the CR2 daily
 precipitation dataset vs point-sampled ERA5, 24 900 paired days
-1950–2018). With midpoint nodes, max |Δ| vs xsdba is 0.087 mm over the
-7 470-day holdout (RMSD 0.012 mm), with identical KS. The comparison also
+1950–2018; ERA5 hourly totals summed over 12–12 UTC to match the station's
+observation day). With midpoint nodes, max |Δ| vs xsdba is 0.085 mm over
+the 7 470-day holdout (RMSD 0.012 mm), with equivalent KS. The comparison also
 documents that cmethods' histogram-binned EQM fails to correct wet-day
 frequency on zero-inflated precipitation. Details and declared
 tolerances: `docs/parity.md`; reproduce with

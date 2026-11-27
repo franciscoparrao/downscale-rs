@@ -1,6 +1,8 @@
 # Experimento: predictores sinópticos en downscaling por análogos/regresión
 
-Fecha: 2026-06-13. Reproducible con `scripts/fetch_synoptic_predictors.py`
+Fecha: 2026-06-13; cifras regeneradas el 2026-11-27 con ERA5 agregado al
+día pluviométrico (12–12 UTC), tanto la precipitación como los predictores.
+Reproducible con `scripts/fetch_synoptic_predictors.py`
 (descarga) + `scripts/experiment_predictors.py` (vía bindings `downscale_rs`).
 
 ## Motivación
@@ -15,9 +17,10 @@ métodos fueron diseñados?
 ## Diseño
 
 - **Predictando**: precipitación diaria observada, estación DMC Quinta
-  Normal 330020. **Modelo**: ERA5 puntual (Open-Meteo). 24 900 días
+  Normal 330020. **Modelo**: ERA5 puntual (Open-Meteo horario, sumado de
+  12 a 12 UTC; ver `scripts/era5_window.py`). 24 900 días
   pareados 1950–2018, split temporal 70/30 (17 430 / 7 470).
-- **Predictores sinópticos** (media diaria, ERA5): presión a nivel del mar,
+- **Predictores sinópticos** (media de la misma ventana 12–12 UTC, ERA5): presión a nivel del mar,
   humedad relativa 2 m, punto de rocío, nubosidad, déficit de presión de
   vapor, viento (u, v) y temperatura 2 m, más armónicos del día del año.
   El viento se descompone a componentes u/v antes de promediar.
@@ -28,50 +31,59 @@ métodos fueron diseñados?
 
 | método | predictores | RMSE (mm) | KS | sesgo (mm) |
 |---|---|---|---|---|
-| raw ERA5 | — | 3.734 | 0.1486 | +0.572 |
-| EQM | pr | 3.069 | 0.0179 | +0.052 |
-| QDM | pr | 3.068 | 0.0179 | +0.044 |
-| análogos k=10 | pr | 3.607 | 0.1033 | −0.053 |
-| análogos k=10 | synoptic | 3.525 | 0.2823 | −0.038 |
-| **análogos k=10** | **all** | **3.143** | 0.2756 | −0.025 |
-| análogos k=1 | pr | 4.420 | 0.0268 | −0.074 |
-| **análogos k=1** | **synoptic** | 4.660 | **0.0058** | −0.004 |
-| análogos k=1 | all | 4.269 | 0.0070 | −0.015 |
-| regresión | synoptic | 3.862 | 0.5116 | +0.251 |
-| **regresión** | **all** | **3.031** | 0.5431 | +0.157 |
+| raw ERA5 | — | 2.698 | 0.1561 | +0.572 |
+| **EQM** | pr | **2.096** | 0.0186 | +0.065 |
+| QDM | pr | 2.096 | 0.0167 | +0.059 |
+| análogos k=10 | pr | 3.174 | 0.0965 | −0.004 |
+| análogos k=10 | synoptic | 3.506 | 0.2770 | −0.057 |
+| análogos k=10 | all | 2.669 | 0.2632 | −0.009 |
+| análogos k=1 | pr | 4.214 | 0.0256 | −0.049 |
+| **análogos k=1** | **synoptic** | 4.307 | **0.0039** | −0.060 |
+| análogos k=1 | all | 3.763 | 0.0063 | +0.037 |
+| regresión | pr | 2.387 | 0.9083 | +0.094 |
+| regresión | synoptic | 3.757 | 0.4941 | +0.240 |
+| regresión | all | 2.444 | 0.5261 | +0.131 |
 
-(R² de calibración de la regresión: pr 0.30, synoptic 0.17, all 0.32.)
+(R² de calibración de la regresión: pr 0.38, synoptic 0.19, all 0.39.)
 
 ## Hallazgos
 
 1. **Los predictores sinópticos mejoran el RMSE de los análogos.** Para
-   k=10, enriquecer el predictor reduce el RMSE monótonamente:
-   3.607 (`pr`) → 3.525 (`synoptic`) → **3.143 (`all`)**, una reducción de
-   ~13 %. Con un solo predictor los análogos perdían claramente; con el
-   estado atmosférico completo se acercan al quantile mapping.
+   k=10, el RMSE baja de 3.174 (`pr`) a **2.669 (`all`)**, una reducción de
+   ~16 %. El estado atmosférico solo (`synoptic`, 3.506) no alcanza: la
+   precipitación del reanálisis sigue siendo el predictor más informativo.
 
 2. **Análogos k=1 con predictores sinópticos da el mejor KS de toda la
-   tabla** (0.0058), mejor incluso que EQM/QDM (0.0179). Al remuestrear
-   valores observados reales seleccionados por análogos atmosféricos
-   informativos, la distribución corregida es casi indistinguible de la
-   observada — a costa de mayor error día a día (RMSE 4.66, el ruido
-   intrínseco del remuestreo de un solo análogo).
+   tabla** (0.0039), mejor que EQM/QDM (0.017–0.019). Al remuestrear
+   valores observados reales seleccionados por análogos atmosféricos, la
+   distribución corregida es casi indistinguible de la observada, a costa
+   de mayor error día a día (RMSE 4.31, el ruido del remuestreo de un solo
+   análogo).
 
-3. **El trade-off RMSE↔distribución se confirma y se vuelve accionable.**
-   La regresión minimiza el RMSE (3.031, el mejor) pero colapsa la varianza
-   (KS 0.54, regresión a la media); análogos k=1 preserva la distribución
-   (KS 0.006) sacrificando RMSE; k=10 con `all` equilibra (RMSE 3.14,
-   KS 0.28). La elección de método depende de si el uso aguas abajo
-   prioriza el acierto puntual (forzar un modelo lluvia-escorrentía día a
-   día) o la fidelidad distribucional (frecuencia de extremos, percentiles).
+3. **Con el día bien alineado, el EQM también gana en error puntual.** El
+   EQM tiene el menor RMSE de la tabla (2.096), por debajo de la regresión
+   (2.387–2.444) y de los análogos k=10 (2.669). La regresión colapsa la
+   varianza (KS 0.53–0.91, regresión a la media) y los análogos k=1
+   preservan la distribución sacrificando RMSE. El trade-off
+   RMSE↔distribución existe entre análogos y regresión, pero ninguno de
+   los dos supera al mapeo de cuantiles en error puntual.
+
+4. **La alineación del día cambia la conclusión.** Con el agregado diario
+   por defecto (corte a medianoche), la versión anterior de este
+   experimento daba a la regresión el mejor RMSE (3.03 contra 3.07 del
+   EQM). Era un efecto de la desalineación: cuando el modelo y la
+   observación no cubren las mismas 24 horas, un método que suaviza hacia
+   la media se ve favorecido en RMSE. Al sumar ERA5 de 12 a 12 UTC, el
+   RMSE del EQM baja de 3.07 a 2.10 y la ventaja de la regresión
+   desaparece.
 
 ## Lectura para el paper (EMS)
 
 El experimento responde la objeción natural de un revisor a la tabla
-univariada: con predictores apropiados, análogos y regresión cumplen su
-rol. Más relevante, ilustra que **ningún método domina en todas las
-métricas** — el motor entrega EQM/QDM (corrección distribucional robusta
-con un predictor), regresión (mínimo error puntual) y análogos (remuestreo
-fiel a la distribución, escalable a multivariado), y la elección es del
-usuario según el criterio de evaluación. Es exactamente el tipo de
-comparación reproducible que distingue una herramienta de modelado.
+univariada: con predictores apropiados, los análogos mejoran y el
+remuestreo k=1 entrega la mejor fidelidad distribucional. El mapeo de
+cuantiles sigue siendo la opción más robusta con un reanálisis, que ya
+está sincronizado día a día con la observación. Además deja una
+advertencia metodológica general: antes de comparar métodos por error
+puntual hay que verificar que el día del modelo y el de la observación
+coincidan.

@@ -44,9 +44,9 @@ el overhead real del stack xarray/dask. Demuestra el sello del portafolio
 ## Métodos v0.2 (2026-06-11)
 - [x] **QDM** (`qdm.rs`, Cannon et al. 2015): preserva la señal de cambio
   cuantil a cuantil; CLI `correct --method qdm`. Paridad vs
-  xsdba.QuantileDeltaMapping en Quinta Normal: misma fórmula, difiere el
-  estimador de `p` (rankdata vs interpolación de nodos); KS holdout
-  rust 0.0147 vs xsdba 0.0301 (docs/parity.md).
+  xsdba.QuantileDeltaMapping en Quinta Normal: coinciden dentro de 0.10 mm
+  y con el mismo KS (0.0139). La cifra antigua "rust 0.0147 vs xsdba
+  0.0301" no se reproduce con xsdba 0.8.0 y quedó retirada (docs/parity.md).
 - [x] **Schaake shuffle** (`multivariate.rs`, Clark et al. 2004):
   restaura dependencia entre variables tras corrección univariada;
   marginales exactas + rangos de la plantilla.
@@ -55,10 +55,12 @@ el overhead real del stack xarray/dask. Demuestra el sello del portafolio
 - [x] **Predictores ricos para análogos** (`docs/predictors.md`,
   2026-06-13): 8 predictores sinópticos de superficie ERA5 (pmsl, rh,
   dewpoint, cloud, vpd, u, v, t2m) + armónicos, experimento vía bindings
-  Python. Hallazgos: enriquecer baja RMSE de análogos k=10 de 3.61 a 3.14
-  (−13%); análogos k=1 + synoptic da el MEJOR KS de la tabla (0.0058 <
-  EQM 0.0179); regresión mejor RMSE (3.03) pero colapsa varianza (KS 0.54).
-  Confirma trade-off RMSE↔distribución, accionable. Tabla lista para paper.
+  Python. Hallazgos (regenerados 2026-11-27, ventana 12–12 UTC): enriquecer
+  baja RMSE de análogos k=10 de 3.17 a 2.67 (−16%); análogos k=1 + synoptic
+  da el MEJOR KS de la tabla (0.0039 < EQM 0.0186); **el EQM tiene el mejor
+  RMSE (2.10)**, la regresión queda en 2.39–2.44 y colapsa varianza
+  (KS 0.53). El "regresión gana RMSE" anterior era efecto del día mal
+  alineado.
 - [x] **QDM por ventanas** (`qdm.rs::apply_windowed`): CDF de proyección por
   bloque no solapado, para escenarios largos no estacionarios. Test verifica
   que captura regímenes de cambio distintos por ventana.
@@ -69,8 +71,9 @@ el overhead real del stack xarray/dask. Demuestra el sello del portafolio
   Bindings Python (`mbcn`, `apply_windowed`). 80 tests lib + 14 Python.
 - [x] **Experimento MBCn datos reales** (`docs/multivariate.md`, 2026-06-16):
   pr+temp Quinta Normal (CR2) vs ERA5, 17.793 días 1969-2018. MBCn recupera
-  la correlación pr–temp observada (−0.158): MBCn −0.175 vs QM univariado
-  −0.214 vs ERA5 crudo −0.269. Ambos corrigen marginales (KS pr 0.144→0.01-0.02).
+  la correlación pr–temp observada (−0.158): MBCn −0.135 vs QM univariado
+  −0.220 vs ERA5 crudo −0.277 (12–12 UTC). Ambos corrigen marginales
+  (KS pr 0.152→0.01-0.02).
   Demuestra que el univariado NO corrige la dependencia y MBCn sí.
 
 ## Alcance MVP (v0.1) — COMPLETO
@@ -119,10 +122,10 @@ solo `thiserror`):
   común + CSV canónico). Contrato: `docs/forcing-interface.md`.
 - 63 tests (unitarios + integración + doctests), clippy default limpio.
 - Ejemplo `quinta_normal_downscaling` (cargo example): compara raw/EQM/
-  análogos/regresión en el holdout real. Resultado: EQM domina con un solo
-  predictor (KS 0.018); regresión gana RMSE (3.05) pero colapsa varianza
-  (KS 0.63); análogos k=1 preserva distribución (KS 0.054) y k=10 minimiza
-  error puntual — trade-off clásico, documentado para el paper. Análogos/
+  análogos/regresión en el holdout real. Resultado (12–12 UTC): EQM domina
+  con un solo predictor en KS (0.019) y en RMSE (2.10); regresión RMSE 2.40
+  con varianza colapsada (KS 0.62); análogos k=1 preserva distribución
+  (KS 0.017) con RMSE 3.84. Análogos/
   regresión rinden con predictores ricos (campos de presión/humedad), v0.2.
 
 `crates/downscale-cli` (binario `downscale`; deps clap + anyhow):
@@ -154,8 +157,8 @@ entre calibración y validación la observación cae 11 % y ERA5 no cambia
 
 ## Prueba sobre datos reales (2026-06-10)
 Quinta Normal 330020 (CR2 prDaily) vs ERA5 puntual (Open-Meteo), 24.900 días
-pareados 1950–2018, QM multiplicativo, split 70/30. Resultado: KS 0.149 → 0.018,
-sesgo medio 0.572 → 0.052 mm/día, RMSE −17.8%. ERA5 muestra el sesgo húmedo
+pareados 1950–2018, QM multiplicativo, split 70/30. Resultado (12–12 UTC):
+KS 0.156 → 0.019, sesgo medio 0.572 → 0.065 mm/día, RMSE −22.3%. ERA5 muestra el sesgo húmedo
 clásico (llovizna excesiva); QM lo remueve. Sesgo residual en P95 (+2.0 mm)
 → motiva corrección de frecuencia de días húmedos en v0.2.
 Datos y procedencia: `data/README.md` (no versionados).
@@ -164,10 +167,10 @@ Datos y procedencia: `data/README.md` (no versionados).
 Cross-check EQM multiplicativo (100 cuantiles, split 70/30) sobre Quinta
 Normal vs ERA5, reproducible con `scripts/parity_quinta_normal.py`:
 - **Rust ≡ réplica NumPy del algoritmo** (Δmax 5e-4 = redondeo CSV).
-- **Rust ≈ xsdba** (KS idéntico 0.0179; P99 |Δ| ≤ 0.28 mm; diferencia de
+- **Rust ≈ xsdba** (KS 0.0186 vs 0.0183; P99 |Δ| ≤ 0.31 mm; diferencia de
   cola por nodos `i/(n-1)` vs `(i+0.5)/n` — candidato `NodePlacement` v0.2).
 - **cmethods diverge**: su CDF binned por histograma no corrige frecuencia
-  de días húmedos (KS queda en 0.1486 = raw). Argumento para el paper.
+  de días húmedos (KS queda en 0.1561 = raw). Argumento para el paper.
 
 ## Repo (2026-06-11)
 Git local con commit raíz c825282 (29 archivos, 4.402 líneas). CI GitHub
@@ -191,8 +194,8 @@ LICENSE-APACHE, README.md en inglés (cara pública / paper EMS).
 subpolar, lat −18 a −53, 2 a 1743 mm/año). EQM mult, split 70/30. Hallazgos:
 (1) el motor generaliza operacionalmente (corre sin cambios en 9 climas);
 (2) sesgo de ERA5 con gradiente latitudinal claro — catastrófico en desierto
-(Arica KS crudo 0.617, "moja" Atacama) → bueno en sur lluvioso (KS ~0.013);
-(3) en las 5 con sesgo sustancial (KS>0.1), reducción media 81%; (4) clave:
+(Arica KS crudo 0.622, "moja" Atacama) → bueno en sur lluvioso (KS ~0.02);
+(3) en las 5 con sesgo sustancial (KS>0.1), reducción media 83%; (4) clave:
 en el sur lluvioso el EQM empeora levemente; el residuo es sesgo NO
 estacionario de ERA5 (obs cae 9–17 %, ERA5 <±5 %) y QDM no lo corrige
 (corregido 2026-11-27; antes se atribuía a megasequía → QDM).
@@ -206,34 +209,48 @@ distribucional** (un GCM no asimila datos → no se parea día a día → solo
 KS/sesgo/frecuencia, no RMSE; split por período 1950-99/2000-18). Hallazgos:
 (1) drizzle bias universal — todos sobreestiman días húmedos (14-25% vs 10%
 obs), el QM corrige a ~10%; (2) el motor corrige los 4 GCMs tan bien como
-ERA5 (KS val 0.008-0.018); (3) sesgo corregido levemente negativo = misma
-no-estacionariedad (megasequía post-2010). Limitación cerrada con GCMs crudos
+ERA5 (KS val 0.008-0.019); (3) el signo del sesgo corregido sigue la
+diferencia entre el cambio del GCM y el observado entre períodos (obs −7.9 %;
+MRI −2.3 % → residuo +; EC/MPI/CMCC −10 a −13 % → residuo −). Limitación cerrada con GCMs crudos
 (abajo). scripts/fetch_gcm.py + experiment_gcm.py.
 
-## Robustez para el paper (2026-11-27) — `docs/multistation.md` §Revisión
+## Robustez para el paper y día de observación (2026-11-27)
+**Gotcha crítico — ventana diaria de ERA5.** Las estaciones CR2 reportan el
+día pluviométrico de 12 a 12 UTC. Toda serie ERA5 que se paree con ellas se
+construye desde el horario con `scripts/era5_window.py` (suma 12–12 UTC,
+etiquetada con el día de inicio; caché en `data/stations/hourly/`). Nunca
+usar el agregado `daily=` de Open-Meteo: corta a las 0 h UTC. Correlación
+diaria obs–ERA5 en Quinta Normal: 0.689 (12–12 UTC) vs 0.605 (día Santiago)
+vs 0.526 (GMT); el máximo está en 12 UTC en 8 de 9 estaciones
+(`docs/multistation.md`). Cambia las métricas puntuales (RMSE del EQM
+3.07 → 2.10), casi nada las distribucionales. Todas las cifras de docs/ se
+regeneraron con esta ventana, salvo:
+- `docs/basins.md` (KGE): pendiente; faltan `rainflow` y CAMELS-CL en este
+  equipo, y verificar la ventana diaria de CR2MET.
+- `docs/grid.md`: GCM vs ERA5, solo distribucional; no se tocó.
+- `data/era5_quinta_normal_{pr,pet,tmean}.csv` y `data/stations/gmt/` son
+  las descargas antiguas (día Santiago y GMT); obsoletas.
+
 `examples/paper_sensitivity.rs` (cargo example, determinista, salidas en
 `paper/results/*.csv`). Hallazgos que cambian afirmaciones previas:
 - **Split inverso 50/50**: el sesgo residual del EQM es antisimétrico al
-  invertir el sentido (Santiago +12.4 % / −11.7 %; Coyhaique +38.7 / −28.5).
-  La obs cae y ERA5 no: el sesgo del modelo no es estacionario. **QDM deja
-  el mismo sesgo medio** (preserva la señal del modelo, que es la que falla);
-  solo mejora el KS en el sur. No escribir "motiva QDM".
+  invertir el sentido (Santiago +12.2 % / −12.3 %; Coyhaique +37.5 / −28.1).
+  La obs cae 9–17 % entre períodos y ERA5 <±5 %: el sesgo del modelo no es
+  estacionario. **QDM deja el mismo sesgo medio** (preserva la señal del
+  modelo, que es la que falla); solo mejora el KS en el sur. No escribir
+  "motiva QDM". Causa abierta: megasequía que ERA5 no reproduce o
+  inhomogeneidad de estaciones (revisar Coyhaique).
 - **Hiperárido**: con 100 cuantiles el EQM anula la lluvia en Arica (−100 %)
   con KS 0.003. Regla: n_quantiles > 1 / fracción de días húmedos. El KS
   solo no valida en climas áridos.
 - **Sensibilidad** (Quinta Normal): estable desde 100 cuantiles y para
   fracción de calibración 0.4–0.8; bootstrap de bloques KS corregido
-  0.017 [0.010, 0.029], sesgo corregido no distinguible de cero.
-- **ERA5 oficial de Quinta Normal = día GMT**
-  (`data/stations/quinta_normal_era5.csv`). La descarga original
-  `data/era5_quinta_normal_{pr,pet,tmean}.csv` usa día en hora de Santiago
-  (4.076 días difieren, mismo total) y es la que leen parity, predictors,
-  gcm, gcm_raw y mbcn. **Pendiente**: migrar esos 5 scripts a GMT y
-  regenerar sus cifras en docs/ antes de usarlas en el paper (KS crudo
-  0.1486 local vs 0.1494 GMT).
-- **Entorno**: el equipo no tiene `python3-venv` ni `maturin`, así que los
-  scripts con bindings no corren hasta instalarlo; `cargo` está en
-  `~/.cargo/bin` (fuera del PATH).
+  0.018 [0.010, 0.030], sesgo corregido no distinguible de cero.
+- **Entorno Python**: `.venv` (Python 3.14) con bindings vía
+  `PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1 ../../.venv/bin/maturin develop
+  --release` desde `crates/downscale-python`; xsdba 0.8.0 y python-cmethods
+  instalados. `cargo` está en `~/.cargo/bin` (fuera del PATH).
+  `parity_quinta_normal.py` imprime ahora todas las cifras de parity.md.
 - Outline del paper y vacíos por cerrar: `paper/outline.workbook.md`.
 
 ## Corrección de grillas raster (2026-06-20) — `docs/grid.md`

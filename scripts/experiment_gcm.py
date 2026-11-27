@@ -29,7 +29,7 @@ SPLIT_YEAR = 2000
 def load():
     obs = pd.read_csv(DATA / "quinta_normal_330020_pr.csv", parse_dates=["date"])
     obs = obs.rename(columns={"pr_mm": "obs"})
-    era = pd.read_csv(DATA / "era5_quinta_normal_pr.csv", skiprows=3)
+    era = pd.read_csv(DATA / "stations" / "quinta_normal_era5.csv")
     era.columns = ["date", "ERA5"]
     era["date"] = pd.to_datetime(era["date"])
     gcm = pd.read_csv(DATA / "gcm_quinta_normal.csv", parse_dates=["date"])

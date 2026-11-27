@@ -1,6 +1,12 @@
 # Cadena multi-cuenca: downscale-rs → rainflow
 
-Fecha: 2026-06-19. Reproducible con `scripts/experiment_basins.py` (vía
+Fecha: 2026-06-19. **Pendiente de regenerar (nota del 2026-11-27):** este
+experimento usa ERA5 con el día cortado a las 0 h UTC, que no calza con el
+día de observación de las estaciones chilenas (12–12 UTC, ver
+`docs/multistation.md`). El KS de la forzante casi no depende de eso, pero
+el KGE con ERA5 cruda y corregida sí puede cambiar. No se ha vuelto a
+correr porque faltan el binario `rainflow` y CAMELS-CL en este equipo, y
+falta verificar qué ventana diaria usa CR2MET. Reproducible con `scripts/experiment_basins.py` (vía
 bindings `downscale_rs` + binario `rainflow`). Cuencas CAMELS-CL
 near-natural (Alvarez-Garreton et al. 2018), forzante de precipitación de
 referencia CR2MET, caudal observado, período 1979–2016.

@@ -3,7 +3,8 @@
 estaciones que cubren el gradiente climático de Chile, del desierto de
 Atacama a Magallanes (latitud −18° a −53°).
 
-Para cada estación descarga ERA5 puntual (Open-Meteo, cacheado), parea con
+Para cada estación toma ERA5 puntual (Open-Meteo horario agregado al día
+pluviométrico 12–12 UTC, ver `era5_window.py`; cacheado), parea con
 la observación CR2, calibra EQM multiplicativo en el 70% inicial y evalúa la
 distribución corregida en el 30% restante. Muestra que el motor corrige el
 sesgo en todos los regímenes, y cómo el sesgo de ERA5 varía con el clima.
@@ -12,63 +13,26 @@ Usa el motor vía bindings; las observaciones salen de
 `scripts/...` (extraídas del archivo CR2 a data/stations/).
 """
 
-import json
-import time
-import urllib.parse
-import urllib.request
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 import downscale_rs as ds
+from era5_window import STATIONS, station_pr
 
 ROOT = Path(__file__).resolve().parent.parent
 STA = ROOT / "data" / "stations"
 WET = 0.1
 CALIB_FRAC = 0.7
 
-# slug, nombre, región, latitud, longitud — ordenadas norte → sur.
-STATIONS = [
-    ("arica", "Arica", "desierto extremo", -18.35, -70.34),
-    ("antofagasta", "Antofagasta", "desierto costero", -23.45, -70.44),
-    ("la_serena", "La Serena", "semiárido", -29.92, -71.20),
-    ("quinta_normal", "Santiago", "mediterráneo", -33.45, -70.68),
-    ("concepcion", "Concepción", "medit. húmedo", -36.78, -73.06),
-    ("valdivia", "Valdivia", "templado lluvioso", -39.65, -73.08),
-    ("puerto_montt", "Puerto Montt", "oceánico lluvioso", -41.44, -73.10),
-    ("coyhaique", "Coyhaique", "patagónico", -45.59, -72.11),
-    ("punta_arenas", "Punta Arenas", "subpolar estepario", -53.00, -70.84),
-]
 
 
 def fetch_era5(slug, lat, lon):
+    """ERA5 diario en la ventana 12–12 UTC (día pluviométrico), cacheado."""
     dest = STA / f"{slug}_era5.csv"
-    if dest.exists():
-        return dest
-    params = urllib.parse.urlencode({
-        "latitude": lat, "longitude": lon,
-        "start_date": "1950-01-01", "end_date": "2018-03-09",
-        "daily": "precipitation_sum", "timezone": "GMT",
-    })
-    url = f"https://archive-api.open-meteo.com/v1/archive?{params}"
-    print(f"  descargando ERA5 {slug} ...", flush=True)
-    for attempt in range(5):
-        try:
-            with urllib.request.urlopen(url, timeout=180) as r:
-                d = json.load(r)
-            break
-        except urllib.error.HTTPError as e:
-            if e.code == 429 and attempt < 4:
-                wait = 20 * (attempt + 1)
-                print(f"    rate limit; espera {wait}s ...", flush=True)
-                time.sleep(wait)
-            else:
-                raise
-    daily = d["daily"]
-    pd.DataFrame({"date": daily["time"], "pr": daily["precipitation_sum"]}).to_csv(
-        dest, index=False)
-    time.sleep(8)  # cortesía con la API entre descargas
+    if not dest.exists():
+        station_pr(slug, lat, lon)
     return dest
 
 
@@ -109,19 +73,18 @@ def main():
               f"{ks_raw:>7.3f}{ks_cor:>7.3f}  {b_raw:>+9.3f}{b_cor:>+9.3f}")
         rows.append((name, ks_raw, ks_cor))
 
-    # Donde ERA5 tiene sesgo sustancial (KS crudo > 0.1: climas áridos a
-    # mediterráneos), la corrección es dramática. En climas lluviosos ERA5
-    # ya parte bien y el residuo dominante es no-estacionariedad, no sesgo.
+    # Donde ERA5 tiene sesgo sustancial (KS crudo > 0.1), la corrección es
+    # dramática. En climas lluviosos ERA5 ya parte bien y el residuo viene
+    # del cambio de la relación modelo–observación entre períodos.
     biased = [(r, c) for _, r, c in rows if r > 0.1]
     impr = np.mean([1 - c / r for r, c in biased])
     print(f"\nEn las {len(biased)} estaciones con sesgo de ERA5 sustancial "
-          f"(KS crudo > 0.1, del desierto al mediterráneo), el KS de validación "
+          f"(KS crudo > 0.1), el KS de validación "
           f"baja en promedio {impr * 100:.0f}%.")
-    print("En los climas lluviosos del sur ERA5 ya reproduce bien la distribución "
-          "(KS crudo ~0.01); ahí el residuo es la no-estacionariedad del clima "
-          "(megasequía), no sesgo del modelo — y reaparece como sesgo corregido "
-          "positivo por calibrar en un pasado más lluvioso.")
-
+    print("En el sur lluvioso ERA5 ya reproduce bien la distribución; ahí el "
+          "residuo viene de que la observación cambia entre períodos y ERA5 no "
+          "(ver examples/paper_sensitivity.rs, split inverso). Con 100 cuantiles "
+          "el KS no detecta que el total corregido colapsa en los desiertos.")
 
 if __name__ == "__main__":
     main()

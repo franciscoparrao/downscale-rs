@@ -26,7 +26,7 @@ CALIB_FRAC = 0.7
 def build_split():
     PARITY.mkdir(parents=True, exist_ok=True)
     obs = pd.read_csv(DATA / "quinta_normal_330020_pr.csv", parse_dates=["date"])
-    era = pd.read_csv(DATA / "era5_quinta_normal_pr.csv", skiprows=3)
+    era = pd.read_csv(DATA / "stations" / "quinta_normal_era5.csv")
     era.columns = ["date", "pr_mm"]
     era["date"] = pd.to_datetime(era["date"])
     m = obs.merge(era, on="date", suffixes=("_obs", "_mod")).sort_values("date")
@@ -122,8 +122,65 @@ def compare():
         print(f"{name:10s} KS={ks(a, obs):.4f} sesgo={np.mean(a) - np.mean(obs):+.4f}")
 
 
+def numpy_replica(obs_cal, mod_cal, x, n=N_QUANTILES):
+    """Réplica NumPy del EQM multiplicativo del motor (nodos i/(n−1),
+    cuantil tipo 7, composición de CDFs, extrapolación constante)."""
+    probs = np.linspace(0.0, 1.0, n)
+    oq, mq = np.quantile(obs_cal, probs), np.quantile(mod_cal, probs)
+    y = np.interp(np.interp(x, mq, probs), probs, oq)
+    top = x > mq[-1]
+    y[top] = x[top] * (oq[-1] / mq[-1])
+    return y
+
+
+def extended():
+    """Cifras adicionales de docs/parity.md: percentiles y totales, réplica
+    NumPy, nodos midpoint y QDM contra xsdba."""
+    import xsdba
+
+    import downscale_rs as ds
+
+    col = lambda n: pd.read_csv(PARITY / f"{n}.csv")["value"].values
+    rust, xc, cm = col("rust_corrected"), col("xclim_corrected"), col("cmethods_corrected")
+    obs, raw = col("obs_val"), col("model_val")
+    obs_cal, mod_cal = col("obs_cal"), col("model_cal")
+
+    def diff(name, a, b):
+        d = np.abs(a - b)
+        print(
+            f"{name:22s} med={np.median(d):.4f} P90={np.percentile(d, 90):.4f} "
+            f"P99={np.percentile(d, 99):.4f} rmsd={np.sqrt(np.mean(d**2)):.4f} "
+            f"max={d.max():.4f}"
+        )
+
+    print("\n== P95 y total (holdout) ==")
+    for name, a in [("raw", raw), ("rust", rust), ("xsdba", xc), ("cmethods", cm), ("obs", obs)]:
+        print(f"{name:10s} P95={np.percentile(a, 95):.2f} total={a.sum():.0f}")
+
+    print("\n== pares adicionales ==")
+    diff("xsdba-cmethods", xc, cm)
+    diff("rust-numpy", rust, numpy_replica(obs_cal, mod_cal, raw))
+
+    mid = ds.QuantileMapping(obs_cal, mod_cal, n_quantiles=N_QUANTILES, kind="mult",
+                             nodes="midpoint").apply(raw)
+    diff("rust(midpoint)-xsdba", mid, xc)
+
+    ref, hist, sim = load_da("obs_cal"), load_da("model_cal"), load_da("model_val")
+    xq = np.asarray(
+        xsdba.QuantileDeltaMapping.train(ref, hist, nquantiles=N_QUANTILES, kind="*",
+                                         group="time")
+        .adjust(sim, interp="linear", extrapolation="constant")
+    )
+    rq = ds.QuantileDeltaMapping(obs_cal, mod_cal, n_quantiles=N_QUANTILES, kind="mult",
+                                 nodes="midpoint").apply(raw)
+    print("\n== QDM multiplicativo, nodos midpoint ==")
+    diff("rust QDM-xsdba QDM", rq, xq)
+    print(f"KS vs obs: rust {ks(rq, obs):.4f}  xsdba {ks(xq, obs):.4f}")
+
+
 if __name__ == "__main__":
     build_split()
     run_rust()
     run_references()
     compare()
+    extended()

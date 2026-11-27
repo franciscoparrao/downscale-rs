@@ -68,7 +68,7 @@ def main():
 
     # Gradiente de resolución (familia MPI: crudo LR vs HighResMIP XR vs ERA5).
     print("\nGradiente resolución → sesgo (KS crudo vs estación):")
-    era = pd.read_csv(DATA / "era5_quinta_normal_pr.csv", skiprows=3)
+    era = pd.read_csv(DATA / "stations" / "quinta_normal_era5.csv")
     era.columns = ["date", "pr"]; era["date"] = pd.to_datetime(era["date"])
     era["year"] = era["date"].dt.year
     era_v = era[era.year >= SPLIT_YEAR]["pr"].to_numpy()

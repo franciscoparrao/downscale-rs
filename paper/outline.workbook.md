@@ -25,13 +25,14 @@ del clima.
 
 | # | Insight | Evidencia | Doc |
 |---|---|---|---|
-| I1 | La implementación importa: la CDF por histograma de cmethods no corrige la frecuencia de días húmedos (KS queda en 0.1486 = crudo); xsdba y downscale-rs coinciden (KS 0.0179) y solo difieren por colocación de nodos | paridad Quinta Normal | parity.md |
+| I1 | La implementación importa: la CDF por histograma de cmethods no corrige la frecuencia de días húmedos (KS queda en 0.1561 = crudo); xsdba y downscale-rs coinciden (KS 0.018–0.019) y solo difieren por colocación de nodos | paridad Quinta Normal | parity.md |
 | I2 | El sesgo del modelo no es estacionario: el residuo tras EQM cambia de signo al invertir el split, porque la observación cambia entre períodos y ERA5 no; ni EQM ni QDM lo corrigen, y el split inverso lo diagnostica (reformulado 2026-11-27, ver 3b) | 9 estaciones, split inverso | multistation.md §Revisión |
+| I8 | La alineación del día de observación cambia las métricas puntuales y la conclusión de la comparación de métodos (corr diaria 0.526 con día GMT vs 0.689 con 12–12 UTC) | 9 estaciones, barrido de ventanas | multistation.md, predictors.md |
 | I7 | En climas hiperáridos el KS no valida: con 100 cuantiles el EQM anula la lluvia en Arica con KS 0.003; n_quantiles > 1 / fracción de días húmedos | Arica, Antofagasta | multistation.md §Revisión |
 | I3 | El sesgo crece al bajar la resolución y hacia climas áridos (KS crudo: ~10 km 0.059 < ERA5 < ~200 km 0.146; IPSL 0.675; Arica 0.617) y el mismo motor los corrige a KS < 0.03 | GCM crudos Pangeo | gcm-validation.md |
 | I4 | Un modelo hidrológico calibrado absorbe el sesgo de la forzante (compensación de parámetros): la corrección importa donde no se calibra | 4 cuencas CAMELS-CL | basins.md |
-| I5 | Trade-off RMSE ↔ distribución entre familias (regresión RMSE 3.03 con KS 0.54; análogos k=1 KS 0.0058) | predictores ERA5 | predictors.md |
-| I6 | La corrección univariada no restaura la dependencia entre variables; MBCn sí (corr pr–temp: obs −0.158, MBCn −0.175, QM −0.214, crudo −0.269) | Quinta Normal | multivariate.md |
+| I5 | Con el día alineado el EQM gana también en RMSE (2.10 vs regresión 2.44 y análogos k=10 2.67); análogos k=1 sinópticos da el mejor KS (0.0039). Reformulado, ver 3b | predictores ERA5 | predictors.md |
+| I6 | La corrección univariada no restaura la dependencia entre variables; MBCn sí (corr pr–temp: obs −0.158, MBCn −0.135, QM −0.220, crudo −0.277) | Quinta Normal | multivariate.md |
 
 Recomendación: I1 e I2 son el eje; I3–I6 son evidencia de alcance. Seis insights
 con el mismo peso diluyen el paper.
@@ -67,20 +68,20 @@ tema en la carta, conviene no repetirlo.
 - Decisiones a justificar una por una (EMS criterio 3): por qué sin dependencias, por qué nodos configurables, por qué k-d tree exacto y no aproximado.
 
 ### 4. Verification (3 párrafos + Tabla 2, Fig. 2)
-- **P1** Paridad EQM: Rust ≡ réplica NumPy (Δmax 5e-4 = redondeo CSV); Rust ≈ xsdba (KS idéntico 0.0179, P99 |Δ| ≤ 0.28 mm, causa: nodos).
-- **P2** Paridad paramétrica vs SciPy (normal 1e-8, gamma 7e-11); QDM vs xsdba (difiere el estimador de p; KS 0.0147 vs 0.0301).
+- **P1** Paridad EQM: Rust ≡ réplica NumPy (Δmax 5e-4 = redondeo CSV); Rust ≈ xsdba (KS 0.0186 vs 0.0183, P99 |Δ| ≤ 0.31 mm, causa: nodos; con nodos midpoint, máx 0.085 mm).
+- **P2** Paridad paramétrica vs SciPy (normal 1e-8, gamma 7e-11); QDM vs xsdba (coinciden dentro de 0.10 mm, mismo KS 0.0139).
 - **P3** I1: cmethods diverge y por qué (mecanismo, no solo la cifra). Tono: limitación documentada y reproducible, no ataque.
 - **Tabla 2**: método × referencia × diferencia máxima × causa de la diferencia.
 - **Fig. 2**: CDF de la cola o Q–Q de las tres implementaciones contra obs.
 
 ### 5. Evaluation (subsecciones cortas; es el cuerpo del paper)
-- **5.1 Caso base Quinta Normal**: KS 0.149 → 0.018, sesgo 0.572 → 0.052 mm/d, RMSE −17.8 %; residuo P95 +2.0 mm no es llovizna sino no-estacionariedad (primer indicio de I2).
-- **5.2 Gradiente climático, 9 estaciones**: generaliza sin cambios; reducción media de KS 81 % donde KS crudo > 0.1; empeora levemente en el sur lluvioso (I2). Fig. 3.
+- **5.1 Caso base Quinta Normal**: KS 0.156 → 0.019, sesgo 0.572 → 0.065 mm/d, RMSE −22.3 %; residuo P95 +1.5 mm (primer indicio de I2). Aquí va el barrido de ventanas diarias (I8).
+- **5.2 Gradiente climático, 9 estaciones**: generaliza sin cambios; reducción media de KS 83 % donde KS crudo > 0.1; split inverso (I2) y colapso en hiperáridos (I7). Fig. 3.
 - **5.3 GCM CMIP6**: 4 HighResMIP + 3 crudos Pangeo; metodología distribucional (no se parea día a día); llovizna universal 14–25 % vs 10 %; todos a KS < 0.03 (I3). Fig. 4.
 - **5.4 Familias de métodos y predictores**: tabla RMSE/KS (I5). Tabla 3.
 - **5.5 Multivariado**: I6. Fig. 5 o tabla.
 - **5.6 Grilla**: sesgo areal +115 → −2 mm/año, mapa de 3 paneles. Fig. 6.
-- **5.7 Cadena a hidrología**: 4 cuencas, GR4J y HBV; KGE mejora en dos, neutro en dos (I4). Tabla 4.
+- **5.7 Cadena a hidrología**: 4 cuencas, GR4J y HBV; KGE mejora en dos, neutro en dos (I4). Tabla 4. Pendiente de regenerar con ERA5 12–12 UTC.
 - Cada subsección: una pregunta, un resultado, una frase de qué enseña. Sin narrar el orden en que se hicieron los experimentos.
 
 ### 6. Performance (2–3 párrafos + Tabla 5 o Fig. 7)
@@ -129,30 +130,38 @@ Ordenados por riesgo. "Probable" = juicio a partir de la calibración y del caso
 - **G6 — Solo precipitación en casi todo** (tan probable como no). Temperatura aparece en MBCn y cuencas nivales; quizá baste con hacerlo visible.
 - **G7 — Validación split-sample única** frente a la no-estacionariedad que el propio paper destaca: un split inverso (calibrar en el período seco) reforzaría I2 con poco costo.
 
-## 3b. Resultados de G1 y G7 (2026-11-26)
+## 3b. Resultados de robustez (2026-11-27, ERA5 en ventana 12–12 UTC)
 
-Reproducir: `cargo run --release -p downscale-core --example paper_sensitivity`.
-Salidas en `paper/results/*.csv`. Determinista (semilla fija).
+Las cifras vigentes están en `docs/` (regeneradas) y en `paper/results/*.csv`.
+Reproducir: `cargo run --release -p downscale-core --example paper_sensitivity`
+y los scripts de `scripts/`.
+
+**Día de observación (nuevo, va a Methods y a Discussion)**
+- Las estaciones reportan el día de 12 a 12 UTC. ERA5 se suma desde el horario en esa ventana (`scripts/era5_window.py`). Correlación diaria obs–ERA5 en Santiago: 0.689 (12–12 UTC), 0.605 (día local), 0.526 (día GMT). Máximo en 12 UTC en 8 de 9 estaciones.
+- Efecto: KS casi igual; RMSE crudo 3.73 → 2.70 y RMSE del EQM 3.07 → 2.10 (−22.3 % sobre el crudo).
 
 **G1 — sensibilidad e incertidumbre (Quinta Normal, EQM mult, split 70/30)**
-- Cuantiles: KS 0.028–0.057 con 10; 0.017–0.018 con 100; 0.012–0.014 desde 250. El resultado es estable desde 100 cuantiles. La colocación de nodos solo importa con pocos cuantiles (≤ 25).
-- Fracción de calibración 0.4–0.8: KS corregido 0.017–0.022; KS crudo 0.147–0.151. La conclusión no depende del punto de corte.
-- Bootstrap de bloques (B = 1000, bloque 30 d, reajuste por réplica): KS crudo 0.149 [0.137, 0.163]; KS corregido 0.017 [0.010, 0.029]; reducción 0.132 [0.118, 0.144]. Sesgo corregido +0.062 mm/d [−0.018, +0.165]: **no se distingue de cero**.
+- Cuantiles: KS 0.027–0.056 con 10; 0.018–0.019 con 100; 0.011–0.018 desde 250.
+- Fracción de calibración 0.4–0.8: KS corregido 0.017–0.021.
+- Bootstrap de bloques (B = 1000, 30 d): KS crudo 0.156 [0.142, 0.170]; KS corregido 0.018 [0.010, 0.030]; sesgo corregido +0.065 mm/d [−0.010, +0.166], no se distingue de cero.
 
 **G7 — split inverso 50/50, 9 estaciones**
-- El sesgo residual del EQM cambia de signo al invertir el sentido, con magnitud similar: Santiago +12.4 % / −11.7 %; Concepción +17.5 / −16.1; Valdivia +13.5 / −12.2; Puerto Montt +16.8 / −14.7; Coyhaique +38.7 / −28.5; Punta Arenas +11.2 / −12.3; La Serena +26.3 / −18.8. Un sesgo estructural del método no sería antisimétrico: el residuo viene de un cambio entre períodos.
-- **Corrige I2**: en el sur la observación cae 13–23 % entre mitades y ERA5 cambia menos de ±4 %. El residuo no es "el clima cambió y EQM no lo sigue", sino que **ERA5 no reproduce el cambio observado**: el sesgo del modelo no es estacionario. En el split 70/30 pasa lo mismo (Santiago: obs −11.4 %, ERA5 −0.8 %).
-- **QDM no lo arregla**: su sesgo residual es casi igual al de EQM (Santiago +8.8 / −8.3; Coyhaique +36.7 / −28.0). QDM preserva la señal de cambio del modelo, y esa señal es justo lo que está mal. La frase "motiva QDM" de `docs/multistation.md` no se sostiene con estos datos. QDM sí baja el KS en el sur (Valdivia 0.075 → 0.048).
-- Causa abierta: megasequía no capturada por ERA5 o inhomogeneidad de las estaciones (Coyhaique −23 % obs vs +1 % ERA5 pide revisar el registro).
+- El sesgo residual del EQM cambia de signo al invertir el sentido: Santiago +12.2 % / −12.3 %; Concepción +18.3 / −16.7; Valdivia +12.6 / −11.8; Puerto Montt +17.2 / −14.8; Coyhaique +37.5 / −28.1; Punta Arenas +10.3 / −11.8; La Serena +35.4 / −24.6.
+- La observación cae 9–17 % entre períodos (split 70/30) y ERA5 menos de ±5 %: el sesgo del modelo no es estacionario. QDM deja el mismo sesgo medio; solo mejora el KS en el sur (Valdivia 0.072 → 0.046).
+- Mismo mecanismo en los GCM: obs −7.9 %; MRI −2.3 % → residuo positivo; EC-Earth, MPI y CMCC −10 a −13 % → residuo negativo (`gcm-validation.md`).
+- Causa abierta: megasequía que ERA5 no reproduce o inhomogeneidad de las estaciones (revisar Coyhaique).
 
-**Hallazgo nuevo — climas hiperáridos y resolución de cuantiles**
-- Arica (0.32 % de días húmedos): con 100 cuantiles el total corregido es −100 % (queda en cero) y el KS es 0.003. Con 1000 cuantiles, −31 %. Antofagasta: −78 % con 100, +9 % con 1000.
-- El KS no detecta el colapso porque casi todo son ceros. `docs/multistation.md` reporta a Arica como éxito por KS; hay que corregirlo. Regla práctica para el paper: se necesitan más cuantiles que 1 / (fracción de días húmedos).
+**Climas hiperáridos**
+- Arica (0.32 % de días húmedos): con 100 cuantiles el total corregido es −100 % y el KS 0.003; con 1000, −28 %. Antofagasta: −75 % con 100, −7 % con 1000.
 
-**Inconsistencia de datos**
-- KS crudo 0.1494 aquí vs 0.1486 en `docs/parity.md`. Hay dos descargas de ERA5 para Quinta Normal: `data/era5_quinta_normal_pr.csv` (día en hora de Santiago) y `data/stations/quinta_normal_era5.csv` (día GMT). Verificado: difieren en 4.076 de 24.905 días, con el mismo total.
-- **Decisión (2026-11-27): la oficial es la de día GMT.** Pendiente: migrar `parity_quinta_normal.py`, `experiment_predictors.py`, `experiment_gcm.py`, `experiment_gcm_raw.py` y `experiment_mbcn.py` (este también usa tmean en día local) y regenerar las cifras de `parity.md`, `predictors.md`, `gcm-validation.md` y `multivariate.md`. Bloqueado hasta tener un entorno Python con los bindings.
-- `gcm-validation.md` también atribuye su residuo a la megasequía; no se volvió a probar con GCM.
+**Cambios en afirmaciones previas (afectan el outline)**
+- **I5 cambia.** Con el día alineado el EQM tiene el mejor RMSE de la tabla (2.10), bajo la regresión (2.39–2.44) y los análogos k=10 (2.67). "La regresión gana en RMSE" era un efecto de la desalineación. Sigue en pie que análogos k=1 con predictores sinópticos da el mejor KS (0.0039).
+- **I6 se mantiene**: corr pr–temp obs −0.158, MBCn −0.135, QM −0.220, crudo −0.277.
+- **Paridad QDM**: rust y xsdba coinciden dentro de 0.10 mm con el mismo KS (0.0139). La cifra antigua (xsdba 0.0301 vs rust 0.0147) no se reproduce y quedó retirada; en la sección 4 del outline no va "nuestro estimador reproduce mejor".
+- **I8 (nuevo, candidato a eje)**: la alineación del día cambia la conclusión de una comparación de métodos. Es generalizable a cualquier evaluación día a día de reanálisis contra estaciones.
+
+**Pendiente**
+- `docs/basins.md` (I4, KGE) sigue con ERA5 en día GMT: faltan `rainflow` y CAMELS-CL en este equipo y verificar la ventana de CR2MET. No usar sus cifras de KGE hasta regenerar.
 
 ## 4. Bitácora de footprint
 

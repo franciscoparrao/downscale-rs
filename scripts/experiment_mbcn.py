@@ -35,10 +35,10 @@ def load():
     t_o = pd.read_csv(DATA / "quinta_normal_330020_temp.csv", parse_dates=["date"]).rename(
         columns={"temp": "t_obs"}
     )
-    pr_e = pd.read_csv(DATA / "era5_quinta_normal_pr.csv", skiprows=3)
+    pr_e = pd.read_csv(DATA / "stations" / "quinta_normal_era5.csv")
     pr_e.columns = ["date", "pr_mod"]
     pr_e["date"] = pd.to_datetime(pr_e["date"])
-    t_e = pd.read_csv(DATA / "era5_quinta_normal_tmean.csv", skiprows=3)
+    t_e = pd.read_csv(DATA / "stations" / "quinta_normal_era5_tmean.csv")
     t_e.columns = ["date", "t_mod"]
     t_e["date"] = pd.to_datetime(t_e["date"])
     df = pr_o.merge(t_o, on="date").merge(pr_e, on="date").merge(t_e, on="date")
