@@ -148,9 +148,9 @@ bindings ≡ CLI en Quinta Normal). Build: `maturin build --release` +
 pip install del wheel.
 
 Hallazgo en Quinta Normal: el sesgo residual P95 (+2.0 mm) NO es llovizna
-(la adaptación de umbral no lo cambia) sino **no-estacionariedad**: la
-calibración 1950–1997 es más lluviosa que la validación 1997–2018
-(megasequía). Relevante para la discusión del paper.
+(la adaptación de umbral no lo cambia) sino **no-estacionariedad del sesgo**:
+entre calibración y validación la observación cae 11 % y ERA5 no cambia
+(precisado 2026-11-27, ver "Robustez para el paper").
 
 ## Prueba sobre datos reales (2026-06-10)
 Quinta Normal 330020 (CR2 prDaily) vs ERA5 puntual (Open-Meteo), 24.900 días
@@ -193,9 +193,10 @@ subpolar, lat −18 a −53, 2 a 1743 mm/año). EQM mult, split 70/30. Hallazgos
 (2) sesgo de ERA5 con gradiente latitudinal claro — catastrófico en desierto
 (Arica KS crudo 0.617, "moja" Atacama) → bueno en sur lluvioso (KS ~0.013);
 (3) en las 5 con sesgo sustancial (KS>0.1), reducción media 81%; (4) clave:
-sesgo del modelo ≠ no-estacionariedad — en el sur lluvioso el EQM empeora
-levemente (megasequía: cal 1950-2000 más lluviosa que val), residuo es cambio
-del clima no sesgo → motiva QDM (trend-preserving). scripts/experiment_multistation.py.
+en el sur lluvioso el EQM empeora levemente; el residuo es sesgo NO
+estacionario de ERA5 (obs cae 9–17 %, ERA5 <±5 %) y QDM no lo corrige
+(corregido 2026-11-27; antes se atribuía a megasequía → QDM).
+scripts/experiment_multistation.py.
 
 ## Validación con GCMs reales CMIP6 (2026-06-15) — `docs/gcm-validation.md`
 4 GCMs CMIP6 (MRI-AGCM3-2-S, EC-Earth3P-HR, MPI-ESM1-2-XR, CMCC-CM2-VHR4)
@@ -208,6 +209,32 @@ obs), el QM corrige a ~10%; (2) el motor corrige los 4 GCMs tan bien como
 ERA5 (KS val 0.008-0.018); (3) sesgo corregido levemente negativo = misma
 no-estacionariedad (megasequía post-2010). Limitación cerrada con GCMs crudos
 (abajo). scripts/fetch_gcm.py + experiment_gcm.py.
+
+## Robustez para el paper (2026-11-27) — `docs/multistation.md` §Revisión
+`examples/paper_sensitivity.rs` (cargo example, determinista, salidas en
+`paper/results/*.csv`). Hallazgos que cambian afirmaciones previas:
+- **Split inverso 50/50**: el sesgo residual del EQM es antisimétrico al
+  invertir el sentido (Santiago +12.4 % / −11.7 %; Coyhaique +38.7 / −28.5).
+  La obs cae y ERA5 no: el sesgo del modelo no es estacionario. **QDM deja
+  el mismo sesgo medio** (preserva la señal del modelo, que es la que falla);
+  solo mejora el KS en el sur. No escribir "motiva QDM".
+- **Hiperárido**: con 100 cuantiles el EQM anula la lluvia en Arica (−100 %)
+  con KS 0.003. Regla: n_quantiles > 1 / fracción de días húmedos. El KS
+  solo no valida en climas áridos.
+- **Sensibilidad** (Quinta Normal): estable desde 100 cuantiles y para
+  fracción de calibración 0.4–0.8; bootstrap de bloques KS corregido
+  0.017 [0.010, 0.029], sesgo corregido no distinguible de cero.
+- **ERA5 oficial de Quinta Normal = día GMT**
+  (`data/stations/quinta_normal_era5.csv`). La descarga original
+  `data/era5_quinta_normal_{pr,pet,tmean}.csv` usa día en hora de Santiago
+  (4.076 días difieren, mismo total) y es la que leen parity, predictors,
+  gcm, gcm_raw y mbcn. **Pendiente**: migrar esos 5 scripts a GMT y
+  regenerar sus cifras en docs/ antes de usarlas en el paper (KS crudo
+  0.1486 local vs 0.1494 GMT).
+- **Entorno**: el equipo no tiene `python3-venv` ni `maturin`, así que los
+  scripts con bindings no corren hasta instalarlo; `cargo` está en
+  `~/.cargo/bin` (fuera del PATH).
+- Outline del paper y vacíos por cerrar: `paper/outline.workbook.md`.
 
 ## Corrección de grillas raster (2026-06-20) — `docs/grid.md`
 `grid.rs::correct_grid` (core): corrige campo grillado aplanado [n_time×n_cells]

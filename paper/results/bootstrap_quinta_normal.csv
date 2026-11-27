@@ -1,0 +1,6 @@
+statistic,point,ci_low,ci_high
+ks_raw,0.149398,0.136546,0.163186
+ks_corrected,0.017403,0.009639,0.029183
+ks_reduction,0.131995,0.117938,0.144053
+bias_raw,0.571901,0.484161,0.655225
+bias_corrected,0.061805,-0.017590,0.164915
