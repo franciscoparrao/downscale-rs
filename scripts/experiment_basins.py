@@ -12,26 +12,28 @@ cruda, ERA5 corregida (QM multiplicativo)— y se calibra GR4J con el
 split-sample de Klemeš (rainflow), comparando el KGE de validación.
 
 Requiere: wheel downscale_rs, binario rainflow, CAMELS-CL en rainflow,
-acceso a Open-Meteo. ERA5 se cachea en data/basins/.
+acceso a Open-Meteo. ERA5 horario se cachea en data/stations/hourly/.
+RAINFLOW_HOME indica la raíz del proyecto rainflow.
 """
 
-import json
+import os
 import re
 import subprocess
-import time
-import urllib.parse
-import urllib.request
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 import downscale_rs as ds
+from era5_window import daily_window, fetch_hourly
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "basins"
-CAMELS = Path.home() / "proyectos/rainflow/data/camels-cl"
-RAINFLOW = Path.home() / "proyectos/rainflow/target/release/rainflow"
+# Raíz del proyecto rainflow (binario + CAMELS-CL); configurable con
+# la variable de entorno RAINFLOW_HOME.
+RAINFLOW_HOME = Path(os.environ.get("RAINFLOW_HOME", Path.home() / "proyectos/rainflow"))
+CAMELS = RAINFLOW_HOME / "data/camels-cl"
+RAINFLOW = RAINFLOW_HOME / "target/release/rainflow"
 
 # cuencas near-natural; pluviales (GR4J) y nivales del Norte Chico (HBV +
 # temperatura). gauge lat/lon aproximado.
@@ -43,31 +45,15 @@ BASINS = [
 ]
 
 
-def fetch_era5(gid, lat, lon, daily, tag):
-    dest = OUT / f"{gid}_{tag}_dl.csv"
-    if dest.exists():
-        return pd.read_csv(dest, parse_dates=["date"])
-    params = urllib.parse.urlencode({
-        "latitude": lat, "longitude": lon,
-        "start_date": "1979-01-01", "end_date": "2016-12-31",
-        "daily": daily, "timezone": "GMT",
-    })
-    url = f"https://archive-api.open-meteo.com/v1/archive?{params}"
-    print(f"  ERA5 {gid} {tag} ...", flush=True)
-    for attempt in range(5):
-        try:
-            with urllib.request.urlopen(url, timeout=180) as r:
-                d = json.load(r)
-            break
-        except urllib.error.HTTPError as e:
-            if e.code == 429 and attempt < 4:
-                time.sleep(20 * (attempt + 1))
-            else:
-                raise
-    df = pd.DataFrame({"date": pd.to_datetime(d["daily"]["time"]), tag: d["daily"][daily]})
-    df.to_csv(dest, index=False)
-    time.sleep(8)
-    return df
+def fetch_era5(gid, lat, lon, variable, tag):
+    """ERA5 diario en la cuenca desde el horario (cacheado), agregado en la
+    ventana 12–12 UTC que usan las estaciones y CR2MET (`era5_window.py`):
+    suma para la precipitación, media para la temperatura."""
+    h = fetch_hourly(f"basin_{gid}", lat, lon, ["precipitation", "temperature_2m"],
+                     start="1979-01-01", end="2017-01-02", chunk_years=20)
+    how = "sum" if variable == "precipitation" else "mean"
+    d = daily_window(h[variable], how)
+    return pd.DataFrame({"date": d.index, tag: d.to_numpy()})
 
 
 def write_forcing(path, df, pcol, tcol=None):
@@ -104,11 +90,11 @@ def main():
     rows = []
     for gid, name, lat, lon, model in BASINS:
         cam = pd.read_csv(CAMELS / f"{gid}.csv", parse_dates=["date"])
-        era = fetch_era5(gid, lat, lon, "precipitation_sum", "era5")
+        era = fetch_era5(gid, lat, lon, "precipitation", "era5")
         df = cam.merge(era, on="date")
         snow = model == "hbv"
         if snow:
-            et = fetch_era5(gid, lat, lon, "temperature_2m_mean", "et5")
+            et = fetch_era5(gid, lat, lon, "temperature_2m", "et5")
             df = df.merge(et, on="date")
         df = df.sort_values("date").reset_index(drop=True)
 

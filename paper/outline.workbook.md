@@ -81,7 +81,7 @@ tema en la carta, conviene no repetirlo.
 - **5.4 Familias de métodos y predictores**: tabla RMSE/KS (I5). Tabla 3.
 - **5.5 Multivariado**: I6. Fig. 5 o tabla.
 - **5.6 Grilla**: sesgo areal +115 → −2 mm/año, mapa de 3 paneles. Fig. 6.
-- **5.7 Cadena a hidrología**: 4 cuencas, GR4J y HBV; KGE mejora en dos, neutro en dos (I4). Tabla 4. Pendiente de regenerar con ERA5 12–12 UTC.
+- **5.7 Cadena a hidrología**: 4 cuencas, GR4J y HBV; KGE mejora en una, neutro en una, empeora en las dos nivales (I4). Tabla 4.
 - Cada subsección: una pregunta, un resultado, una frase de qué enseña. Sin narrar el orden en que se hicieron los experimentos.
 
 ### 6. Performance (2–3 párrafos + Tabla 5 o Fig. 7)
@@ -160,8 +160,11 @@ y los scripts de `scripts/`.
 - **Paridad QDM**: rust y xsdba coinciden dentro de 0.10 mm con el mismo KS (0.0139). La cifra antigua (xsdba 0.0301 vs rust 0.0147) no se reproduce y quedó retirada; en la sección 4 del outline no va "nuestro estimador reproduce mejor".
 - **I8 (nuevo, candidato a eje)**: la alineación del día cambia la conclusión de una comparación de métodos. Es generalizable a cualquier evaluación día a día de reanálisis contra estaciones.
 
-**Pendiente**
-- `docs/basins.md` (I4, KGE) sigue con ERA5 en día GMT: faltan `rainflow` y CAMELS-CL en este equipo y verificar la ventana de CR2MET. No usar sus cifras de KGE hasta regenerar.
+**Cadena a hidrología (regenerada 2026-11-28)**
+- CR2MET también calza con la ventana 12–12 UTC (correlación con ERA5 0.92–0.93 contra 0.73 con corte a 0 h en las pluviales).
+- KGE de validación (CR2MET / ERA5 cruda / ERA5 corregida): Itata 0.767 / 0.817 / 0.812; Perquilauquén 0.842 / 0.804 / 0.848; Las Ramadas 0.433 / 0.344 / 0.302; Choapa 0.553 / 0.758 / 0.645.
+- **I4 se refuerza y pierde un matiz**: la corrección ayuda en una cuenca de cuatro, es neutra en una y empeora en las dos nivales. Ya no vale "mejora en dos".
+- Las pluviales casi no cambian con la ventana (GR4J absorbe 12 h); las nivales cambian hasta 0.09 y también con la versión de rainflow. Presentar las nivales con esa cautela o dejarlas en material suplementario.
 
 ## 4. Bitácora de footprint
 

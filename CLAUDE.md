@@ -233,8 +233,11 @@ vs 0.526 (GMT); el máximo está en 12 UTC en 8 de 9 estaciones
 (`docs/multistation.md`). Cambia las métricas puntuales (RMSE del EQM
 3.07 → 2.10), casi nada las distribucionales. Todas las cifras de docs/ se
 regeneraron con esta ventana, salvo:
-- `docs/basins.md` (KGE): pendiente; faltan `rainflow` y CAMELS-CL en este
-  equipo, y verificar la ventana diaria de CR2MET.
+- CR2MET (cuencas CAMELS-CL) también calza con 12–12 UTC (corr 0.92–0.93
+  vs 0.73 a 0 h en las pluviales); `docs/basins.md` regenerado 2026-11-28.
+  rainflow ya no está en `~/proyectos`: respaldo en
+  `~/copias/proyectos/rainflow-2026-11-26.tar.zst` (incluye CAMELS-CL);
+  extraer, compilar y pasar la ruta con `RAINFLOW_HOME`.
 - `docs/grid.md`: GCM vs ERA5, solo distribucional; no se tocó.
 - `data/era5_quinta_normal_{pr,pet,tmean}.csv` y `data/stations/gmt/` son
   las descargas antiguas (día Santiago y GMT); obsoletas.
@@ -281,9 +284,12 @@ a CR2MET (QM mult para pr, add para tmean en nivales) → 3 forzantes → rainfl
 split-sample. Hallazgos: (1) cadena e2e funciona en GR4J y HBV; (2) corrección
 mejora forzante a KS ~0.008 en todas; sesgo crudo MAYOR en nivales semiáridas
 (0.14/0.27) que pluviales sur (0.06/0.07) = mismo gradiente árido de multistation;
-(3) impacto KGE matizado (Perquilauquén 0.813→0.851 y Las Ramadas 0.342→0.393
-mejoran; Itata/Choapa ERA5 cruda ya buena) = compensación de parámetros (modelo
-calibrado absorbe sesgo forzante vía x1/los 12 de HBV). Mensaje EMS: bias
+(3) impacto KGE (regenerado 2026-11-28, ERA5 12–12 UTC): la corrección ayuda
+solo en Perquilauquén (0.804→0.848), neutra en Itata, EMPEORA en las dos
+nivales (Las Ramadas 0.344→0.302, Choapa 0.758→0.645); ERA5 cruda supera a
+CR2MET en Itata y Choapa = compensación de parámetros (modelo calibrado
+absorbe sesgo forzante vía x1/los 12 de HBV). KGE nival inestable (cambia
+con la ventana y con la versión de rainflow). Mensaje EMS: bias
 correction importa donde NO se calibra (GCM futuro, sin aforo, análisis precip).
 scripts/experiment_basins.py. rainflow split-sample parse: regex 'val [AB].*?: ([0-9.]+)'.
 

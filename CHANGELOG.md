@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- `docs/basins.md` regenerated with hourly ERA5 aggregated over the 12–12 UTC
+  observation day, which CR2MET also follows. `scripts/experiment_basins.py`
+  reads the rainflow location from `RAINFLOW_HOME`.
+
 ## [0.1.0] - 2026-11-27
 
 First public release.
