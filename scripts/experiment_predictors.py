@@ -26,6 +26,7 @@ import numpy as np
 import pandas as pd
 
 import downscale_rs as ds
+from era5_window import PERIOD_START
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -43,7 +44,7 @@ def load_aligned():
     syn = pd.read_csv(DATA / "predictors_quinta_normal.csv", parse_dates=["date"])
 
     df = obs.merge(era, on="date").merge(syn, on="date").sort_values("date")
-    df = df.dropna().reset_index(drop=True)
+    df = df[df["date"] >= PERIOD_START].dropna().reset_index(drop=True)
     # Armónicos del día del año.
     doy = df["date"].dt.dayofyear.to_numpy()
     df["sin"] = np.sin(2 * np.pi * doy / 365.25)

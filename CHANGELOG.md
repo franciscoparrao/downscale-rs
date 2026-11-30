@@ -6,11 +6,31 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `scripts/diagnose_era5_break.py`: observation/ERA5 ratio by period and a
+  neighbour comparison for the Coyhaique record.
+- `scripts/benchmark_grid.py`: scaling of gridded correction against xsdba
+  with and without dask.
+- `scripts/parity_mbcn.py`: statistical parity of MBCn against `xsdba.MBCn`.
+- Reverse-split experiment restricted to 1979–2018 in the
+  `paper_sensitivity` example, with the full 1950–2018 record kept as a
+  diagnostic.
+
 ### Changed
 
-- `docs/basins.md` regenerated with hourly ERA5 aggregated over the 12–12 UTC
-  observation day, which CR2MET also follows. `scripts/experiment_basins.py`
-  reads the rainflow location from `RAINFLOW_HOME`.
+- All station-paired experiments now use pure ERA5 (`models=era5`; the
+  archive API otherwise blends models and returns ECMWF IFS from 2017),
+  aggregated over the 12–12 UTC observation day, for 1979–2018. ERA5 shows
+  a level shift in 1979 at several stations. Every figure in `docs/` was
+  regenerated.
+- `docs/basins.md`: `scripts/experiment_basins.py` reads the rainflow
+  location from `RAINFLOW_HOME`; CR2MET follows the same 12–12 UTC day.
+- `docs/performance.md`: the 74–156× gap against xsdba is fixed xarray
+  overhead on a single series; on grids the single-threaded engine is about
+  3.5× faster.
+- `docs/parity.md` states that `mbcn` is the two-sample form, not the
+  three-sample form with QDM of Cannon (2018).
 
 ## [0.1.0] - 2026-11-27
 

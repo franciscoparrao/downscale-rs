@@ -39,10 +39,11 @@ single-binary, no GDAL/Python chain.
 
 Cross-checked against **xclim/xsdba** and a pure-NumPy replication on a
 real case (DMC station Quinta Normal 330020 from the CR2 daily
-precipitation dataset vs point-sampled ERA5, 24 900 paired days
-1950–2018; ERA5 hourly totals summed over 12–12 UTC to match the station's
-observation day). With midpoint nodes, max |Δ| vs xsdba is 0.085 mm over
-the 7 470-day holdout (RMSD 0.012 mm), with equivalent KS. The comparison also
+precipitation dataset vs point-sampled ERA5, 14 313 paired days
+1979–2018; ERA5 hourly totals summed over 12–12 UTC to match the station's
+observation day). With midpoint nodes, the 99th percentile of |Δ| vs xsdba
+is 0.07 mm over the 4 294-day holdout (RMSD 0.03 mm, max 0.43 mm), with
+equivalent KS. The comparison also
 documents that cmethods' histogram-binned EQM fails to correct wet-day
 frequency on zero-inflated precipitation. Details and declared
 tolerances: `docs/parity.md`; reproduce with
@@ -53,7 +54,9 @@ tolerances: `docs/parity.md`; reproduce with
 A full EQM correction (calibrate + apply) over the 24 900-day Quinta Normal
 case runs in **1.5 ms** — about **11× faster than cmethods** (pure NumPy,
 algorithm-to-algorithm) and **~150× faster than the xclim/xsdba** xarray
-flow. QDM is similar (1.9 ms). Details, microbenchmarks and methodology:
+flow. QDM is similar (1.9 ms). That gap is mostly fixed xarray overhead on a
+single series: on grids of hundreds to thousands of cells the single-threaded
+engine is about 3.5× faster than xsdba. Details, microbenchmarks and methodology:
 `docs/performance.md` (`cargo bench` + `scripts/benchmark_vs_python.py`).
 
 ## Layout

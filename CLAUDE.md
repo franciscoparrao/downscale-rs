@@ -4,6 +4,76 @@
 > Familia de motores Rust del autor: SurtGIS, Hydroflux, Smelt, Anvil, Cantus, Criterium.
 > Doc madre: `~/proyectos/ideas-motores-rust.md` (idea C2).
 
+## ESTADO VIGENTE DE DATOS Y RESULTADOS (2026-11-30) — manda sobre el resto
+Las secciones fechadas en junio de 2026 más abajo conservan cifras
+históricas (ERA5 1950–2018, día mal alineado, API sin modelo fijo). **Las
+cifras vigentes están en `docs/` y en `paper/results/`**; este bloque resume
+las decisiones y los resultados actuales.
+
+**Tres reglas de datos (gotchas críticos).** Todo ERA5 que se paree con
+estaciones o CR2MET se obtiene con `scripts/era5_window.py`:
+1. **Ventana 12–12 UTC** desde ERA5 horario, etiquetada con el día de inicio
+   (día pluviométrico de CR2 y de CR2MET). Nunca `daily=` de Open-Meteo
+   (corta a 0 h UTC). Corr. diaria obs–ERA5 en Quinta Normal 0.689 vs 0.526;
+   máximo en 12 UTC en 8 de 9 estaciones y en las 4 cuencas.
+2. **`models=era5` explícito.** Sin él la API mezcla modelos: IFS desde 2017
+   en precipitación (2017 en Quinta Normal: 438 vs 558 mm) y otro modelo
+   para temperatura y variables sinópticas en todo el período.
+3. **Período 1979–2018** (`PERIOD_START`). ERA5 tiene un quiebre en 1979:
+   la razón obs/ERA5 cambia de nivel en Santiago, Concepción, Valdivia y
+   Puerto Montt. Decisión del usuario 2026-11-30. El registro 1950–2018
+   queda solo como diagnóstico. Coyhaique tiene además un salto propio
+   ~1970 (1616 → ~1000 mm/año), fuera del período.
+Cachés: `data/stations/hourly/` (vigentes); `data/stations/gmt/`,
+`data/stations/hourly/mixed_ifs/` y `data/era5_quinta_normal_*.csv`
+(obsoletos).
+
+**Resultados vigentes (Quinta Normal salvo indicación, split 70/30).**
+- Caso base EQM: KS 0.147 → 0.009 (endpoints) / 0.006 (midpoint); sesgo
+  +0.593 → +0.042 mm/d; RMSE 2.680 → 1.952 (−27 %). Bootstrap: KS corregido
+  0.006 [0.006, 0.020]; sesgo corregido no distinguible de cero.
+- Paridad (`docs/parity.md`): rust ≡ réplica NumPy (5e-4); rust vs xsdba con
+  nodos midpoint P99 0.075 mm, máx 0.43; cmethods no corrige días húmedos
+  (KS 0.147 = crudo); QDM rust vs xsdba máx 0.25 mm (KS 0.017 vs 0.021);
+  MBCn vs xsdba.MBCn estadísticamente equivalentes. **Retirado**: "QDM
+  propio mejor que xsdba (0.0147 vs 0.0301)", no se reproduce.
+- **MBCn del core es de dos muestras (obs, model)**, no la forma (ref, hist,
+  sim) con QDM de Cannon 2018. Describirlo así en el paper o implementarla.
+  Corr pr–temp: obs −0.157, MBCn −0.137, QM −0.185, crudo −0.236 (ventaja
+  modesta). Paridad vs paquete R `MBC` pendiente (R no instalado).
+- Predictores (`docs/predictors.md`): EQM (1.952), regresión-all (1.941) y
+  análogos k=10-all (1.944) EMPATAN en RMSE; solo el EQM mantiene además la
+  distribución (KS 0.009 vs 0.35 y 0.20); análogos k=1-all mejor KS (0.004).
+- 9 estaciones (`docs/multistation.md`): el EQM mejora el KS en las 9;
+  reducción media 90 % donde KS crudo > 0.1. Arica: con 100 cuantiles el
+  total corregido es −100 % con KS 0.003 (el KS no valida en hiperárido).
+- **Split inverso**: con 1950–2018 el residuo del EQM es antisimétrico
+  (±11–36 %) y QDM no lo arregla; con 1979–2018 cae a ±6 % en 6 de 7 (queda
+  Punta Arenas ±13 %) y ERA5 sí reproduce la megasequía (Santiago: obs
+  −14.9 %, ERA5 −13.9 %). El residuo era el quiebre de ERA5 y el salto de
+  Coyhaique: el split inverso sirve como control de calidad de datos.
+- GCM (`docs/gcm-validation.md`, cal 1979–1999): todos a KS ≤ 0.03; el signo
+  del residuo sigue la diferencia entre el cambio del GCM y el observado.
+- Cuencas (`docs/basins.md`): la corrección ayuda en Perquilauquén
+  (0.804 → 0.848) y Las Ramadas (0.335 → 0.371), neutra en Itata, empeora
+  en Choapa (0.687 → 0.621). Pluviales robustas (<0.01 ante cambios de
+  datos); nivales frágiles (hasta 0.09 y cambio de signo según la fuente de
+  temperatura). rainflow: respaldo en
+  `~/copias/proyectos/rainflow-2026-11-26.tar.zst` (incluye CAMELS-CL);
+  extraer, compilar y pasar la ruta con `RAINFLOW_HOME`.
+- Rendimiento (`docs/performance.md`): 74–156× vs xsdba es costo fijo de
+  xarray en UNA serie; en grillas de cientos a miles de celdas la ventaja es
+  3.3–3.6× con un hilo (`correct_grid` no está paralelizado). Medido en
+  portátil con carga: repetir en máquina dedicada antes del paper.
+
+**Scripts nuevos**: `era5_window.py`, `diagnose_era5_break.py`,
+`benchmark_grid.py`, `parity_mbcn.py`; `parity_quinta_normal.py` imprime
+todas las cifras de parity.md; `examples/paper_sensitivity.rs` (sensibilidad,
+bootstrap, split inverso). Entorno: `.venv` (Python 3.14) con
+`../../.venv/bin/maturin develop --release` desde `crates/downscale-python`
+(PyO3/numpy 0.30), xsdba 0.8.0, python-cmethods; `cargo` en `~/.cargo/bin`
+(fuera del PATH). Outline del paper: `paper/outline.workbook.md`.
+
 ## Qué es
 Motor para corrección de sesgo y downscaling estadístico de variables
 climáticas (GCM/RCM → escala local), reproducible y rápido.
@@ -221,49 +291,6 @@ Firma en todos los manifiestos: "Francisco Parra" (ficha
 DICYT; usarlo en README, Zenodo y el paper. DOI Zenodo pospuesto por decisión
 del usuario; PyPI pendiente (falta workflow de Trusted Publishing). PyO3/numpy
 0.30. `CHANGELOG.md` (Keep a Changelog) y `CITATION.cff` en la raíz.
-
-## Robustez para el paper y día de observación (2026-11-27)
-**Gotcha crítico — ventana diaria de ERA5.** Las estaciones CR2 reportan el
-día pluviométrico de 12 a 12 UTC. Toda serie ERA5 que se paree con ellas se
-construye desde el horario con `scripts/era5_window.py` (suma 12–12 UTC,
-etiquetada con el día de inicio; caché en `data/stations/hourly/`). Nunca
-usar el agregado `daily=` de Open-Meteo: corta a las 0 h UTC. Correlación
-diaria obs–ERA5 en Quinta Normal: 0.689 (12–12 UTC) vs 0.605 (día Santiago)
-vs 0.526 (GMT); el máximo está en 12 UTC en 8 de 9 estaciones
-(`docs/multistation.md`). Cambia las métricas puntuales (RMSE del EQM
-3.07 → 2.10), casi nada las distribucionales. Todas las cifras de docs/ se
-regeneraron con esta ventana, salvo:
-- CR2MET (cuencas CAMELS-CL) también calza con 12–12 UTC (corr 0.92–0.93
-  vs 0.73 a 0 h en las pluviales); `docs/basins.md` regenerado 2026-11-28.
-  rainflow ya no está en `~/proyectos`: respaldo en
-  `~/copias/proyectos/rainflow-2026-11-26.tar.zst` (incluye CAMELS-CL);
-  extraer, compilar y pasar la ruta con `RAINFLOW_HOME`.
-- `docs/grid.md`: GCM vs ERA5, solo distribucional; no se tocó.
-- `data/era5_quinta_normal_{pr,pet,tmean}.csv` y `data/stations/gmt/` son
-  las descargas antiguas (día Santiago y GMT); obsoletas.
-
-`examples/paper_sensitivity.rs` (cargo example, determinista, salidas en
-`paper/results/*.csv`). Hallazgos que cambian afirmaciones previas:
-- **Split inverso 50/50**: el sesgo residual del EQM es antisimétrico al
-  invertir el sentido (Santiago +12.2 % / −12.3 %; Coyhaique +37.5 / −28.1).
-  La obs cae 9–17 % entre períodos y ERA5 <±5 %: el sesgo del modelo no es
-  estacionario. **QDM deja el mismo sesgo medio** (preserva la señal del
-  modelo, que es la que falla); solo mejora el KS en el sur. No escribir
-  "motiva QDM". Causa abierta: megasequía que ERA5 no reproduce o
-  inhomogeneidad de estaciones (revisar Coyhaique).
-- **Hiperárido**: con 100 cuantiles el EQM anula la lluvia en Arica (−100 %)
-  con KS 0.003. Regla: n_quantiles > 1 / fracción de días húmedos. El KS
-  solo no valida en climas áridos.
-- **Sensibilidad** (Quinta Normal): estable desde 100 cuantiles y para
-  fracción de calibración 0.4–0.8; bootstrap de bloques KS corregido
-  0.018 [0.010, 0.030], sesgo corregido no distinguible de cero.
-- **Entorno Python**: `.venv` (Python 3.14) con bindings vía
-  `../../.venv/bin/maturin develop --release` desde `crates/downscale-python`
-  (PyO3/numpy 0.30 desde el release v0.1.0; con 0.23 el CI se rompió cuando
-  `ubuntu-latest` pasó a Python 3.14); xsdba 0.8.0 y python-cmethods
-  instalados. `cargo` está en `~/.cargo/bin` (fuera del PATH).
-  `parity_quinta_normal.py` imprime ahora todas las cifras de parity.md.
-- Outline del paper y vacíos por cerrar: `paper/outline.workbook.md`.
 
 ## Corrección de grillas raster (2026-06-20) — `docs/grid.md`
 `grid.rs::correct_grid` (core): corrige campo grillado aplanado [n_time×n_cells]

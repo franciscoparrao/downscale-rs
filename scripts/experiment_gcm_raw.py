@@ -16,6 +16,9 @@ import numpy as np
 import pandas as pd
 
 import downscale_rs as ds
+from era5_window import PERIOD_START
+
+START_YEAR = int(PERIOD_START[:4])
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -45,12 +48,14 @@ def split_stats(name, res, mc, mv, oc, ov):
 def main():
     obs = pd.read_csv(DATA / "quinta_normal_330020_pr.csv", parse_dates=["date"])
     obs["year"] = obs["date"].dt.year
+    obs = obs[obs.year >= START_YEAR]
     oc = obs[obs.year < SPLIT_YEAR]["pr_mm"].to_numpy()
     ov = obs[obs.year >= SPLIT_YEAR]["pr_mm"].to_numpy()
     obs_mm = np.mean(ov) * 365.25
     obs_wet = np.mean(ov >= WET) * 100
 
     raw = pd.read_csv(DATA / "gcm_raw_quinta_normal.csv")
+    raw = raw[raw.year >= START_YEAR]
     rows = []
     for m in ["IPSL-CM6A-LR", "MPI-ESM1-2-LR", "CanESM5"]:
         mc = raw[raw.year < SPLIT_YEAR][m].to_numpy()

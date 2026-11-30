@@ -5,10 +5,16 @@
 //! 2. **Incertidumbre**: intervalos de confianza del KS de validación por
 //!    bootstrap de bloques móviles (remuestrea calibración y validación,
 //!    reajusta el mapeo en cada réplica).
-//! 3. **Split inverso** en las 9 estaciones del gradiente climático: se parte
+//! 3. **Split inverso** (1979–2018) en las 9 estaciones del gradiente climático: se parte
 //!    la serie en dos mitades y se calibra en una y valida en la otra, en los
 //!    dos sentidos, con EQM y QDM. Separa sesgo del modelo de
 //!    no-estacionariedad del clima.
+//!
+//! 4. El mismo split inverso con el registro completo 1950–2018, como
+//!    diagnóstico: el residuo antisimétrico que aparece ahí proviene del
+//!    quiebre de ERA5 en 1979, no del método.
+//!
+//! Los experimentos 1 a 3 usan solo 1979 en adelante.
 //!
 //! Requiere `data/stations/<slug>_{pr,era5}.csv` (ver
 //! `scripts/experiment_multistation.py`). Desde la raíz del workspace:
@@ -58,13 +64,23 @@ fn read_csv(path: &str) -> Vec<(String, f64)> {
 }
 
 /// Parea obs y modelo por fecha, en orden cronológico → (obs, modelo).
+/// Inicio del período de análisis: ERA5 tiene un quiebre en 1979 (extensión
+/// 1950–1978 frente a la era satelital), ver la sección 4.
+const PERIOD_START: &str = "1979";
+
 fn paired(slug: &str) -> (Vec<f64>, Vec<f64>) {
+    paired_from(slug, PERIOD_START)
+}
+
+/// Como [`paired`], pero solo con fechas desde `start` (ISO, p. ej. "1979").
+fn paired_from(slug: &str, start: &str) -> (Vec<f64>, Vec<f64>) {
     let obs = read_csv(&format!("data/stations/{slug}_pr.csv"));
     let era: HashMap<String, f64> = read_csv(&format!("data/stations/{slug}_era5.csv"))
         .into_iter()
         .collect();
     let mut rows: Vec<(String, f64, f64)> = obs
         .into_iter()
+        .filter(|(d, _)| d.as_str() >= start)
         .filter_map(|(d, o)| era.get(&d).map(|&m| (d, o, m)))
         .collect();
     rows.sort_by(|a, b| a.0.cmp(&b.0));
@@ -261,8 +277,8 @@ fn bootstrap(obs: &[f64], model: &[f64]) {
     save("bootstrap_quinta_normal.csv", &csv);
 }
 
-fn reverse_split() {
-    println!("\n== 3. Split inverso 50/50 (EQM y QDM mult, 100 cuantiles, midpoint) ==");
+fn reverse_split(start: &str, title: &str, file: &str) {
+    println!("\n== {title} ==");
     println!("Δobs / Δmod: cambio relativo de la media entre calibración y validación.");
     println!(
         "{:<13} {:<8} {:>7} {:>7} {:>7} {:>7} {:>7} {:>9} {:>9} {:>9}",
@@ -282,7 +298,7 @@ fn reverse_split() {
          bias_raw_pct,bias_eqm_pct,bias_qdm_pct\n",
     );
     for (slug, name, lat) in STATIONS {
-        let (obs, model) = paired(slug);
+        let (obs, model) = paired_from(slug, start);
         let half = obs.len() / 2;
         let (o1, o2) = obs.split_at(half);
         let (m1, m2) = model.split_at(half);
@@ -312,7 +328,7 @@ fn reverse_split() {
             csv.push('\n');
         }
     }
-    save("reverse_split.csv", &csv);
+    save(file, &csv);
 }
 
 /// En climas hiperáridos la fracción de días húmedos es menor que la
@@ -383,5 +399,15 @@ fn main() {
     arid_resolution();
     period_shift();
     bootstrap(&obs, &model);
-    reverse_split();
+    reverse_split(
+        PERIOD_START,
+        "3. Split inverso 50/50, 1979–2018 (EQM y QDM mult, 100 cuantiles, midpoint)",
+        "reverse_split.csv",
+    );
+    // Registro completo: muestra el quiebre de ERA5 en 1979.
+    reverse_split(
+        "0000",
+        "4. Diagnóstico: split inverso 50/50 con el registro completo 1950–2018",
+        "reverse_split_1950.csv",
+    );
 }

@@ -19,6 +19,7 @@ import numpy as np
 import pandas as pd
 
 import downscale_rs as ds
+from era5_window import PERIOD_START
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -34,6 +35,7 @@ def load():
     era["date"] = pd.to_datetime(era["date"])
     gcm = pd.read_csv(DATA / "gcm_quinta_normal.csv", parse_dates=["date"])
     df = obs.merge(era, on="date").merge(gcm, on="date")
+    df = df[df["date"] >= PERIOD_START]
     return df
 
 

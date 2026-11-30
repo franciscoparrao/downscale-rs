@@ -19,7 +19,7 @@ import numpy as np
 import pandas as pd
 
 import downscale_rs as ds
-from era5_window import STATIONS, station_pr
+from era5_window import PERIOD_START, STATIONS, station_pr
 
 ROOT = Path(__file__).resolve().parent.parent
 STA = ROOT / "data" / "stations"
@@ -55,6 +55,7 @@ def main():
         obs = pd.read_csv(STA / f"{slug}_pr.csv", parse_dates=["date"])
         era = pd.read_csv(fetch_era5(slug, lat, lon), parse_dates=["date"])
         df = obs.merge(era, on="date", suffixes=("_o", "_m")).dropna().sort_values("date")
+        df = df[df["date"] >= PERIOD_START]
         n = len(df)
         split = round(n * CALIB_FRAC)
         o = df["pr_o"].to_numpy()
@@ -74,17 +75,16 @@ def main():
         rows.append((name, ks_raw, ks_cor))
 
     # Donde ERA5 tiene sesgo sustancial (KS crudo > 0.1), la corrección es
-    # dramática. En climas lluviosos ERA5 ya parte bien y el residuo viene
-    # del cambio de la relación modelo–observación entre períodos.
+    # dramática. En climas lluviosos ERA5 ya parte bien.
     biased = [(r, c) for _, r, c in rows if r > 0.1]
     impr = np.mean([1 - c / r for r, c in biased])
     print(f"\nEn las {len(biased)} estaciones con sesgo de ERA5 sustancial "
           f"(KS crudo > 0.1), el KS de validación "
           f"baja en promedio {impr * 100:.0f}%.")
-    print("En el sur lluvioso ERA5 ya reproduce bien la distribución; ahí el "
-          "residuo viene de que la observación cambia entre períodos y ERA5 no "
-          "(ver examples/paper_sensitivity.rs, split inverso). Con 100 cuantiles "
-          "el KS no detecta que el total corregido colapsa en los desiertos.")
+    print("El residuo que queda tras la corrección sigue la diferencia entre el "
+          "cambio observado y el de ERA5 entre calibración y validación (ver "
+          "examples/paper_sensitivity.rs, split inverso). Con 100 cuantiles el KS "
+          "no detecta que el total corregido colapsa en los desiertos.")
 
 if __name__ == "__main__":
     main()

@@ -1,7 +1,8 @@
 # Validación con GCMs reales (CMIP6)
 
-Fecha: 2026-06-15; fila de ERA5 y hallazgo 3 actualizados el 2026-11-27
-(ERA5 en ventana 12–12 UTC). Reproducible con `scripts/fetch_gcm.py` (descarga) +
+Fecha: 2026-06-15; cifras regeneradas el 2026-11-30 con el período
+1979–2018 (calibración 1979–1999) y ERA5 puro en ventana 12–12 UTC.
+Reproducible con `scripts/fetch_gcm.py` (descarga) +
 `scripts/experiment_gcm.py` (vía bindings `downscale_rs`).
 
 ## Motivación
@@ -18,7 +19,8 @@ corresponden a los días meteorológicos reales. Por eso, a diferencia de un
 reanálisis, las series **no se parean en el tiempo** y el RMSE día a día no
 tiene sentido. La evaluación es **distribucional**:
 
-- Separación por **período** (calibración 1950–1999, validación 2000–2018).
+- Separación por **período** (calibración 1979–1999, validación 2000–2018).
+  Se parte en 1979 por coherencia con los experimentos de reanálisis.
 - El quantile mapping se calibra comparando las *distribuciones* de cada
   período (no requiere pareo temporal — es su ventaja para GCMs).
 - Métricas sobre la distribución corregida del período de validación: KS de
@@ -31,11 +33,11 @@ húmedos 10.1 %.
 
 | Fuente | KS crudo | KS corr | sesgo crudo | sesgo corr | húmedos crudo | húmedos corr |
 |---|---|---|---|---|---|---|
-| ERA5 (reanálisis) | 0.152 | 0.019 | +0.576 | +0.072 | 25.3 % | 11.2 % |
-| MRI-AGCM3-2-S | 0.126 | 0.009 | +0.542 | +0.055 | 20.4 % | 10.0 % |
-| EC-Earth3P-HR | 0.121 | 0.010 | +0.452 | −0.027 | 20.5 % | 9.5 % |
-| MPI-ESM1-2-XR | 0.058 | 0.014 | +0.376 | −0.036 | 13.8 % | 10.3 % |
-| CMCC-CM2-VHR4 | 0.098 | 0.008 | +0.346 | −0.054 | 18.4 % | 9.3 % |
+| ERA5 (reanálisis) | 0.147 | 0.020 | +0.594 | −0.021 | 24.8 % | 11.0 % |
+| MRI-AGCM3-2-S | 0.126 | 0.016 | +0.542 | +0.137 | 20.4 % | 10.8 % |
+| EC-Earth3P-HR | 0.121 | 0.011 | +0.452 | −0.023 | 20.5 % | 10.1 % |
+| MPI-ESM1-2-XR | 0.058 | 0.019 | +0.376 | −0.034 | 13.8 % | 11.2 % |
+| CMCC-CM2-VHR4 | 0.098 | 0.010 | +0.346 | −0.004 | 18.4 % | 10.4 % |
 
 (QM multiplicativo, 100 cuantiles, nodos midpoint. Frecuencia húmeda
 observada = 10.1 %.)
@@ -43,19 +45,20 @@ observada = 10.1 %.)
 ## Hallazgos
 
 1. **El sesgo de "llovizna" (drizzle) es universal.** Los cinco productos
-   sobreestiman la frecuencia de días húmedos (13.8–25.3 % vs 10.1 %
+   sobreestiman la frecuencia de días húmedos (13.8–24.8 % vs 10.1 %
    observado) — un sesgo conocido y sistemático de los modelos de clima. El
-   quantile mapping multiplicativo lo lleva en todos a ~9–11 %.
+   quantile mapping multiplicativo lo lleva en todos a ~10–11 %.
 
 2. **El motor corrige los GCMs tan bien como el reanálisis.** El KS de
-   validación cae a 0.008–0.018 para los cuatro GCMs, equivalente al de ERA5
-   (0.019), y el sesgo medio queda dentro de ±0.06 mm/d.
+   validación cae a 0.010–0.019 para los cuatro GCMs, equivalente al de ERA5
+   (0.020). El sesgo medio queda dentro de ±0.04 mm/d salvo en MRI (+0.14).
 
 3. **El signo del sesgo corregido sigue la diferencia entre el cambio del
    modelo y el cambio observado.** Entre calibración y validación la
-   observación cae 7.9 %. MRI cae menos (−2.3 %) y queda con residuo
-   positivo (+0.055); EC-Earth (−9.8 %), MPI (−10.9 %) y CMCC (−12.7 %) caen
-   más y quedan con residuo negativo (−0.03 a −0.05). El mapeo de cuantiles
+   observación cae 12.7 %. MRI casi no cae (−1.1 %) y queda con el mayor
+   residuo positivo (+0.137); EC-Earth (−13.3 %), MPI (−13.8 %) y CMCC
+   (−11.5 %) caen parecido a la observación y quedan con residuo cercano a
+   cero (−0.03 a 0.00). El mapeo de cuantiles
    corrige la distribución del período de calibración y traslada al período
    de validación el cambio propio de cada modelo, que no tiene por qué
    coincidir con el observado. Es el mismo mecanismo que el split inverso
@@ -75,12 +78,12 @@ período. Observado: 291 mm/año, 10 % días húmedos.
 
 | Modelo | resolución | mm/año | días húm. | KS crudo | KS corr | sesgo crudo | sesgo corr |
 |---|---|---|---|---|---|---|---|
-| IPSL-CM6A-LR | 209 km | 1055 | 68 % | **0.675** | 0.026 | +2.09 | +0.20 |
-| MPI-ESM1-2-LR | 208 km | 306 | 15 % | 0.146 | 0.016 | +0.04 | −0.13 |
-| CanESM5 | 311 km | 318 | 26 % | 0.595 | 0.009 | +0.07 | −0.09 |
+| IPSL-CM6A-LR | 209 km | 1055 | 68 % | **0.675** | 0.028 | +2.09 | +0.13 |
+| MPI-ESM1-2-LR | 208 km | 306 | 15 % | 0.146 | 0.017 | +0.04 | −0.05 |
+| CanESM5 | 311 km | 318 | 26 % | 0.595 | 0.018 | +0.07 | +0.02 |
 
 Gradiente **resolución → sesgo** (familia MPI, KS crudo vs estación):
-ERA5 ~25 km → 0.152 · MPI HighResMIP-XR ~10 km → **0.059** · MPI crudo LR
+ERA5 ~25 km → 0.147 · MPI HighResMIP-XR ~10 km → **0.059** · MPI crudo LR
 ~200 km → 0.146.
 
 ### Hallazgos
@@ -94,7 +97,7 @@ ERA5 ~25 km → 0.152 · MPI HighResMIP-XR ~10 km → **0.059** · MPI crudo LR
    0.146, como ERA5).
 
 2. **El quantile mapping lo corrige igual.** Incluso el caso extremo de IPSL
-   (sobreestimación 3,6×) queda en KS 0.026; CanESM5 en 0.009. El motor
+   (sobreestimación 3,6×) queda en KS 0.028; CanESM5 en 0.018. El motor
    maneja el sesgo de magnitud completa de un GCM sin procesar, no solo el
    residuo suave de un producto ya downscaled.
 
@@ -104,7 +107,8 @@ ERA5 ~25 km → 0.152 · MPI HighResMIP-XR ~10 km → **0.059** · MPI crudo LR
 
 Esto cierra la validación con el caso de uso más duro: GCMs crudos reales de
 ESGF/Pangeo, no productos pre-ajustados. El residuo corregido positivo en
-IPSL (+0.20) responde al mismo mecanismo del hallazgo 3 de la sección
+IPSL (+0.13; el modelo cae 1.2 % entre períodos y la observación 12.7 %)
+responde al mismo mecanismo del hallazgo 3 de la sección
 anterior (el cambio entre períodos del modelo no coincide con el
 observado).
 

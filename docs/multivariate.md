@@ -1,12 +1,12 @@
 # Corrección multivariada: MBCn en datos reales
 
-Fecha: 2026-06-16; cifras regeneradas el 2026-11-27 con ERA5 agregado de
-12 a 12 UTC (precipitación sumada y temperatura promediada en la misma
-ventana). Reproducible con `scripts/experiment_mbcn.py` (vía
+Fecha: 2026-06-16; cifras regeneradas el 2026-11-30 con ERA5 puro
+(`models=era5`) agregado de 12 a 12 UTC (precipitación sumada y temperatura
+promediada en la misma ventana) y período 1979–2018.
+Reproducible con `scripts/experiment_mbcn.py` (vía
 bindings `downscale_rs`). Datos: precipitación + temperatura media diaria de
-la estación DMC Quinta Normal 330020 (CR2) vs ERA5 puntual, 17 793 días
-pareados 1969–2018 (la temperatura de la estación empieza en 1969), split
-temporal 70/30.
+la estación DMC Quinta Normal 330020 (CR2) vs ERA5 puntual, 14 281 días
+pareados 1979–2018, split temporal 70/30.
 
 ## Qué demuestra
 
@@ -27,39 +27,48 @@ como en el modelo (a diferencia de un GCM, ver `docs/gcm-validation.md`).
 
 | | corr(pr, temp) | dist. a obs |
 |---|---|---|
-| observado | −0.158 | — |
-| ERA5 crudo | −0.277 | 0.119 |
-| QM univariado | −0.220 | 0.062 |
-| **MBCn** | **−0.135** | **0.023** |
+| observado | −0.157 | — |
+| ERA5 crudo | −0.236 | 0.079 |
+| QM univariado | −0.185 | 0.028 |
+| **MBCn** | **−0.137** | **0.020** |
 
 ### KS marginal vs observado
 
 | variable | crudo | QM univariado | MBCn |
 |---|---|---|---|
-| pr | 0.152 | 0.006 | 0.019 |
-| temp | 0.059 | 0.027 | 0.050 |
+| pr | 0.147 | 0.009 | 0.024 |
+| temp | 0.055 | 0.044 | 0.035 |
 
 ## Hallazgos
 
 1. **MBCn recupera la correlación observada; el univariado no.** ERA5
-   sobreestima la anticorrelación pr–temp (−0.277 vs −0.158 observado). MBCn
-   la lleva a −0.135 (a 0.023 de lo observado), mientras el QM univariado
-   queda en −0.220 — más cerca del modelo que de la realidad. El QM por
+   sobreestima la anticorrelación pr–temp (−0.236 vs −0.157 observado). MBCn
+   la lleva a −0.137 (a 0.020 de lo observado), mientras el QM univariado
+   queda en −0.185 (a 0.028) — más cerca del modelo que de la realidad. El QM por
    variable es una transformación monótona que altera algo la correlación de
    Pearson, pero no la dirige hacia las observaciones; esa es justamente la
    función de MBCn.
 
 2. **Ambos corrigen bien las marginales.** El QM univariado las clava (KS pr
-   0.006); MBCn las deja casi igual de bien (KS pr 0.019, temp 0.050) — el
+   0.009); MBCn las deja casi igual de bien (KS pr 0.024, temp 0.035) — el
    pequeño costo del reordenamiento iterativo. La precipitación es donde más
-   mejora la corrección (KS 0.152 → ~0.01–0.02); la temperatura de ERA5 ya
-   parte con buena distribución (KS crudo 0.059).
+   mejora la corrección (KS 0.147 → ~0.01–0.02); la temperatura de ERA5 ya
+   parte con buena distribución (KS crudo 0.055).
 
 3. **El trade-off es claro:** si solo importan las distribuciones marginales,
    el QM univariado basta y es más simple; si el uso aguas abajo depende de
    la covariación entre variables (índices de aridez, balance hídrico,
    confort térmico, riesgo de incendio que combina sequía y calor), MBCn es
    la herramienta correcta.
+
+4. **La ventaja de MBCn en este caso es modesta.** Con 1979–2018 el QM
+   univariado ya deja la correlación a 0.028 de la observada y MBCn a
+   0.020. Con el registro 1969–2018 la diferencia parecía mayor (0.062
+   contra 0.023). El caso demuestra que el método funciona, no que sea
+   imprescindible para este par de variables en este sitio. La paridad
+   contra `xsdba.MBCn` está en `docs/parity.md`, junto con el alcance: el
+   motor implementa la forma de dos muestras, no la de tres muestras con
+   QDM de Cannon (2018).
 
 ## Lectura para el paper (EMS)
 

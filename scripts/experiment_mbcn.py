@@ -22,6 +22,7 @@ import numpy as np
 import pandas as pd
 
 import downscale_rs as ds
+from era5_window import PERIOD_START
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -42,6 +43,7 @@ def load():
     t_e.columns = ["date", "t_mod"]
     t_e["date"] = pd.to_datetime(t_e["date"])
     df = pr_o.merge(t_o, on="date").merge(pr_e, on="date").merge(t_e, on="date")
+    df = df[df["date"] >= PERIOD_START]
     return df.dropna().sort_values("date").reset_index(drop=True)
 
 

@@ -8,6 +8,10 @@ desalinea el pareo día a día con la observación. Este módulo descarga ERA5
 **horario** (cacheado) y lo agrega en ventanas de 24 h que empiezan a las
 `START_HOUR` UTC, etiquetadas con la fecha de inicio.
 
+La descarga fija `models=era5`: por defecto la API de archivo mezcla
+modelos y desde 2017 entrega ECMWF IFS (total 2017 en Quinta Normal: 438 mm
+con IFS contra 558 mm con ERA5).
+
 Barrido de ventanas en Quinta Normal (correlación diaria obs–ERA5):
 12–12 UTC 0.689 · día de Santiago 0.605 · día GMT 0.526.
 
@@ -32,6 +36,11 @@ ROOT = Path(__file__).resolve().parent.parent
 STA = ROOT / "data" / "stations"
 HOURLY = STA / "hourly"
 START_HOUR = 12  # UTC; inicio del día pluviométrico (08:00 hora local)
+# Inicio del período de análisis. ERA5 tiene un quiebre en 1979 (extensión
+# 1950–1978 frente a la era satelital): la razón obs/ERA5 cambia de nivel en
+# varias estaciones, y eso se confunde con sesgo no estacionario. Los
+# experimentos pareados con estaciones usan solo 1979 en adelante.
+PERIOD_START = "1979-01-01"
 CHUNK_YEARS = 23
 PAUSE_S = 20  # cortesía con la API entre descargas
 
@@ -88,6 +97,8 @@ def fetch_hourly(key, lat, lon, variables, start="1950-01-01", end="2018-03-10",
         params = urllib.parse.urlencode({
             "latitude": lat, "longitude": lon, "start_date": s, "end_date": e,
             "hourly": ",".join(variables), "timezone": "GMT",
+            # Sin `models`, la API entrega ECMWF IFS desde 2017 en vez de ERA5.
+            "models": "era5",
         })
         part = HOURLY / f"{key}.{y0}-{y1}.part.csv"  # caché por tramo
         if not part.exists():

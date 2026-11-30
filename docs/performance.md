@@ -55,8 +55,47 @@ se fuerza el cómputo (`.values`) porque su evaluación es perezosa (dask).
 Ambos números son reales y relevantes según con qué se compare. El mensaje
 del motor: una corrección que toma cientos de milisegundos en el ecosistema
 Python ocurre en ~1–2 ms aquí, sin cadena de dependencias y con un binario
-único — lo que habilita corridas masivas (muchas estaciones/celdas, grandes
-ensambles de GCM) que de otro modo serían costosas.
+único. Esa ventaja de dos órdenes de magnitud vale para **una serie**; con
+muchas celdas el costo fijo de xarray se amortiza y la ventaja baja a unas
+3.5× (sección siguiente).
+
+## Escalamiento con el número de celdas (2026-11-30)
+
+`scripts/benchmark_grid.py`: campo sintético de precipitación `[time,
+cell]` (gamma con masa en cero), 10.000 pasos de tiempo, EQM
+multiplicativo con 100 cuantiles y nodos midpoint. Cada implementación
+calibra y aplica sobre la misma serie del modelo, de modo que las tres
+hacen el mismo trabajo; se verificó que entregan resultados equivalentes
+(P99 de |Δ| 0.07 mm entre downscale-rs y xsdba en una grilla de prueba).
+Mediana de 5 repeticiones (3 con 4096 celdas), tras una de calentamiento.
+
+| Celdas | downscale-rs (1 hilo) | xsdba (numpy) | xsdba (dask, 4 hilos) | xsdba / downscale-rs |
+|---|---|---|---|---|
+| 1 | 1.0 ms | 71.7 ms | 149.0 ms | 74× |
+| 16 | 21.2 ms | 114.4 ms | 367.8 ms | 5.4× |
+| 256 | 0.36 s | 1.19 s | 1.18 s | 3.3× |
+| 4096 | 6.07 s | 21.9 s | 20.2 s | 3.6× (3.3× con dask) |
+
+Costo por celda: downscale-rs 1.0–1.5 ms; xsdba 4.6–5.4 ms con muchas
+celdas.
+
+### Qué dice y qué no dice
+
+- **El 74× con una celda es costo fijo de xarray** (unos 70 ms por
+  llamada), no del algoritmo. Desde unos cientos de celdas la razón se
+  estabiliza en 3.3–3.6×, que es la ventaja por celda.
+- **dask con 4 hilos no acelera a xsdba** en este tamaño (20.2 s contra
+  21.9 s sin dask): el trabajo por bloque no escala con los hilos.
+- **downscale-rs usa un solo hilo.** `correct_grid` recorre las celdas en
+  serie; como las celdas son independientes, paralelizarlo es directo, pero
+  no está hecho. El resultado de arriba es un hilo contra cuatro.
+- **Condiciones de la medición**: portátil Intel i5-8250U (4 núcleos, 8
+  hilos), trabajo limitado a 4 núcleos con `correr --cpu 4`, y con otra
+  carga en el equipo (load average ~11 al iniciar). La dispersión entre
+  repeticiones fue menor a 5 %, pero las cifras absolutas deben repetirse
+  en una máquina dedicada antes de ir a un paper.
+- Todo cabe en memoria. No se probó el caso fuera de memoria, donde dask
+  tiene una ventaja que este benchmark no mide.
 
 ## Metodología
 

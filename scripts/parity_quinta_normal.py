@@ -16,6 +16,8 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 
+from era5_window import PERIOD_START
+
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 PARITY = DATA / "parity"
@@ -30,6 +32,7 @@ def build_split():
     era.columns = ["date", "pr_mm"]
     era["date"] = pd.to_datetime(era["date"])
     m = obs.merge(era, on="date", suffixes=("_obs", "_mod")).sort_values("date")
+    m = m[m["date"] >= PERIOD_START]
     split = round(len(m) * CALIB_FRAC)  # mismo criterio que split_temporal (round)
     cal, val = m.iloc[:split], m.iloc[split:]
     for name, df, col in [
