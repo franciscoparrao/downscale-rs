@@ -5,6 +5,7 @@ Ejecutar desde la raíz del workspace con el wheel instalado:
 """
 
 import numpy as np
+import pytest
 
 import downscale_rs as ds
 
@@ -150,6 +151,31 @@ def test_mbcn_recovers_dependence():
     # Determinismo.
     out2 = ds.mbcn(obs, model, seed=42)
     assert np.array_equal(out, out2)
+
+
+def test_mbcn_projection_three_sample():
+    n = 3000
+    z1, z2 = rng.standard_normal(n), rng.standard_normal(n)
+    w1, w2 = rng.standard_normal(n), rng.standard_normal(n)
+    v1, v2 = rng.standard_normal(n), rng.standard_normal(n)
+    obs = np.column_stack([10 + 2 * z1, 20 + 0.8 * 3 * z1 + 0.6 * 3 * z2])
+    hist = np.column_stack([13 + 3 * w1, 17 - 0.3 * 4 * w1 + 0.95 * 4 * w2])
+    proj = np.column_stack([15 + 3 * v1, 20 - 0.3 * 4 * v1 + 0.95 * 4 * v2])
+    h, p = ds.mbcn_projection(obs, hist, proj, kinds=["add", "add"], seed=42)
+    assert h.shape == hist.shape and p.shape == proj.shape
+    corr = lambda m: np.corrcoef(m[:, 0], m[:, 1])[0, 1]
+    # Dependencia observada en ambos períodos.
+    assert abs(corr(h) - corr(obs)) < 0.12
+    assert abs(corr(p) - corr(obs)) < 0.12
+    # La señal de cambio del modelo se conserva (QDM aditivo).
+    raw_change = proj.mean(0) - hist.mean(0)
+    cor_change = p.mean(0) - h.mean(0)
+    assert np.all(np.abs(cor_change - raw_change) < 0.4)
+    # Determinismo y validación de `kinds`.
+    h2, p2 = ds.mbcn_projection(obs, hist, proj, kinds=["add", "add"], seed=42)
+    assert np.array_equal(p, p2) and np.array_equal(h, h2)
+    with pytest.raises(ValueError):
+        ds.mbcn_projection(obs, hist, proj, kinds=["add"])
 
 
 def test_correct_grid_3d():

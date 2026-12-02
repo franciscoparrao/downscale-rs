@@ -37,10 +37,15 @@ Cachés: `data/stations/hourly/` (vigentes); `data/stations/gmt/`,
   (KS 0.147 = crudo); QDM rust vs xsdba máx 0.25 mm (KS 0.017 vs 0.021);
   MBCn vs xsdba.MBCn estadísticamente equivalentes. **Retirado**: "QDM
   propio mejor que xsdba (0.0147 vs 0.0301)", no se reproduce.
-- **MBCn del core es de dos muestras (obs, model)**, no la forma (ref, hist,
-  sim) con QDM de Cannon 2018. Describirlo así en el paper o implementarla.
-  Corr pr–temp: obs −0.157, MBCn −0.137, QM −0.185, crudo −0.236 (ventaja
-  modesta). Paridad vs paquete R `MBC` pendiente (R no instalado).
+- **MBCn tiene dos formas** (2026-12-02): `mbcn_projection(obs, hist, proj,
+  kinds)` es la de tres muestras de Cannon 2018 con QDM (conserva la señal
+  de cambio; contrastada paso a paso con la función `MBCn` del paquete R
+  `MBC`; binding Python devuelve `(hist, proj)`); `mbcn(obs, model)` es la de
+  dos muestras. Datos reales, validación: corr pr–temp obs −0.157, MBCn-3
+  −0.175, QM −0.185, crudo −0.236; media pr obs 0.655, MBCn-3 0.755, MBCn-2
+  1.058 (la de dos muestras impone el clima de calibración). Paridad vs
+  xsdba.MBCn: medias pr 0.801 vs 0.788, temp 14.53 vs 14.54. Correr el
+  paquete R `MBC` sigue pendiente (R no instalado).
 - Predictores (`docs/predictors.md`): EQM (1.952), regresión-all (1.941) y
   análogos k=10-all (1.944) EMPATAN en RMSE; solo el EQM mantiene además la
   distribución (KS 0.009 vs 0.35 y 0.20); análogos k=1-all mejor KS (0.004).

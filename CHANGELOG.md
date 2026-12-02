@@ -8,6 +8,11 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `mbcn_projection`: three-sample MBCn (observations, historical model,
+  projected model) with quantile delta mapping as the univariate step, so
+  the projection keeps the model's change signal (Cannon 2018). Exposed in
+  the Python bindings, returning the corrected historical and projected
+  fields. The existing `mbcn` remains as the two-sample form.
 - `scripts/diagnose_era5_break.py`: observation/ERA5 ratio by period and a
   neighbour comparison for the Coyhaique record.
 - `scripts/benchmark_grid.py`: scaling of gridded correction against xsdba
@@ -29,8 +34,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 - `docs/performance.md`: the 74–156× gap against xsdba is fixed xarray
   overhead on a single series; on grids the single-threaded engine is about
   3.5× faster.
-- `docs/parity.md` states that `mbcn` is the two-sample form, not the
-  three-sample form with QDM of Cannon (2018).
+- `scripts/experiment_mbcn.py` and `scripts/parity_mbcn.py` use the
+  three-sample form.
 
 ## [0.1.0] - 2026-11-27
 

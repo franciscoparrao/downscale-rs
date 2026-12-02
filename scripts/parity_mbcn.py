@@ -7,10 +7,13 @@ sobre varias semillas: correlación entre variables, KS marginal y distancia
 de energía respecto de la muestra objetivo.
 
 Datos: precipitación + temperatura de Quinta Normal vs ERA5 (los de
-`experiment_mbcn.py`), período de calibración del split 70/30. Las dos
-implementaciones resuelven la misma tarea: corregir el modelo de ese
-período hacia las observaciones del mismo período (en xsdba, `sim = hist`,
-porque exige que `ref` y `hist` compartan el eje de tiempo).
+`experiment_mbcn.py`), partidos en dos mitades iguales (xsdba exige que el
+período proyectado tenga el largo del histórico). Las dos implementaciones usan la forma
+de tres muestras de Cannon (2018): calibran con observaciones y modelo del
+período de calibración y corrigen el modelo del período de validación
+(precipitación multiplicativa, temperatura aditiva). Las estadísticas se
+calculan sobre esa proyección corregida, contra las observaciones de
+validación.
 
 Requiere `.venv` con xsdba y los bindings `downscale_rs`.
 """
@@ -23,7 +26,7 @@ import pandas as pd
 import xarray as xr
 
 import downscale_rs as ds
-from experiment_mbcn import CALIB_FRAC, load
+from experiment_mbcn import load
 
 warnings.filterwarnings("ignore")
 N_ITER = 30
@@ -61,13 +64,14 @@ def stacked(values, dates):
     return xsdba.stack_variables(dsx)
 
 
-def xsdba_mbcn(obs_cal, mod_cal, d_cal):
+def xsdba_mbcn(obs_cal, mod_cal, mod_val, d_cal, d_val):
     import xsdba
     ref, hist = stacked(obs_cal, d_cal), stacked(mod_cal, d_cal)
+    sim = stacked(mod_val, d_val)
     base = {"nquantiles": 100, "group": "time"}
     adj = {"interp": "linear", "extrapolation": "constant"}
     m = xsdba.MBCn.train(ref, hist, base_kws=base, adj_kws=adj, n_iter=N_ITER)
-    out = m.adjust(sim=hist, ref=ref, hist=hist, base=xsdba.QuantileDeltaMapping,
+    out = m.adjust(sim=sim, ref=ref, hist=hist, base=xsdba.QuantileDeltaMapping,
                    base_kws_vars={"pr": {**base, "kind": "*"}, "tas": {**base, "kind": "+"}},
                    adj_kws=adj)
     return out.transpose("time", "multivar").values
@@ -75,28 +79,33 @@ def xsdba_mbcn(obs_cal, mod_cal, d_cal):
 
 def main():
     df = load()
-    split = round(len(df) * CALIB_FRAC)
-    cal = df.iloc[:split]
+    split = len(df) // 2
+    cal, val = df.iloc[:split], df.iloc[split:2 * split]
     obs_cal = cal[["pr_obs", "t_obs"]].to_numpy()
     mod_cal = cal[["pr_mod", "t_mod"]].to_numpy()
-    d_cal = cal["date"].to_numpy()
+    obs_val = val[["pr_obs", "t_obs"]].to_numpy()
+    mod_val = val[["pr_mod", "t_mod"]].to_numpy()
+    d_cal, d_val = cal["date"].to_numpy(), val["date"].to_numpy()
     rng = np.random.default_rng(0)
 
     def stats(m):
         return (np.corrcoef(m[:, 0], m[:, 1])[0, 1], spearman(m),
-                ks2(m[:, 0], obs_cal[:, 0]), ks2(m[:, 1], obs_cal[:, 1]),
-                energy(m, obs_cal, rng))
+                ks2(m[:, 0], obs_val[:, 0]), ks2(m[:, 1], obs_val[:, 1]),
+                energy(m, obs_val, rng), m[:, 0].mean(), m[:, 1].mean())
 
     runs = {"downscale-rs": [], "xsdba": []}
     for seed in range(N_SEEDS):
-        runs["downscale-rs"].append(stats(ds.mbcn(obs_cal, mod_cal, n_iterations=N_ITER, seed=seed)))
+        _, proj = ds.mbcn_projection(obs_cal, mod_cal, mod_val, kinds=["mult", "add"],
+                                     n_iterations=N_ITER, seed=seed)
+        runs["downscale-rs"].append(stats(proj))
         np.random.seed(seed)
-        runs["xsdba"].append(stats(xsdba_mbcn(obs_cal, mod_cal, d_cal)))
+        runs["xsdba"].append(stats(xsdba_mbcn(obs_cal, mod_cal, mod_val, d_cal, d_val)))
 
-    cols = ["pearson", "spearman", "ks_pr", "ks_temp", "energy"]
-    print(f"Objetivo (obs. de calibración): pearson {np.corrcoef(obs_cal.T)[0, 1]:+.3f}  "
-          f"spearman {spearman(obs_cal):+.3f}")
-    raw = stats(mod_cal)
+    cols = ["pearson", "spearman", "ks_pr", "ks_temp", "energy", "mean_pr", "mean_temp"]
+    print(f"Objetivo (obs. de validación): pearson {np.corrcoef(obs_val.T)[0, 1]:+.3f}  "
+          f"spearman {spearman(obs_val):+.3f}  mean_pr {obs_val[:, 0].mean():.3f}  "
+          f"mean_temp {obs_val[:, 1].mean():.3f}")
+    raw = stats(mod_val)
     print("modelo crudo:     " + "  ".join(f"{c} {v:+.3f}" for c, v in zip(cols, raw)))
     rows = [("raw", "-", *raw)]
     for name, r in runs.items():

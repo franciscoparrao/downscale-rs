@@ -101,34 +101,42 @@ reportaba una diferencia mayor (P99 2.93 mm) y un KS mucho peor para xsdba
 ninguna configuración probada. La afirmación de que la variante propia
 reproducía claramente mejor la distribución queda retirada.
 
-## MBCn vs xsdba.MBCn (2026-11-30)
+## MBCn vs xsdba.MBCn (2026-12-02)
 
 MBCn usa rotaciones aleatorias, así que dos implementaciones no coinciden
 valor a valor. Se comparan las propiedades que el método debe entregar
-(`scripts/parity_mbcn.py`): precipitación + temperatura de Quinta Normal,
-período de calibración, las dos implementaciones corrigen el modelo hacia
-las observaciones del mismo período, 30 iteraciones, 10 semillas.
+(`scripts/parity_mbcn.py`). Las dos usan la forma de tres muestras de
+Cannon (2018): calibran con observaciones y modelo de la primera mitad del
+registro (precipitación + temperatura, Quinta Normal, 1979–2018) y corrigen
+el modelo de la segunda mitad, con precipitación multiplicativa y
+temperatura aditiva. 30 iteraciones, 10 semillas. Estadísticas de la
+proyección corregida contra las observaciones de la segunda mitad:
 
-| | Pearson pr–temp | Spearman | KS pr | KS temp | Dist. de energía |
-|---|---|---|---|---|---|
-| objetivo (obs) | −0.167 | −0.189 | — | — | — |
-| modelo crudo | −0.240 | −0.249 | 0.154 | 0.087 | 0.035 |
-| **downscale-rs** (media) | −0.173 | −0.182 | 0.006 | 0.008 | 0.001 |
-| downscale-rs (rango) | −0.176 a −0.169 | −0.204 a −0.140 | 0.006 | 0.008 | 0.001–0.003 |
-| xsdba (media) | −0.196 | −0.216 | 0.010 | 0.008 | 0.001 |
+| | Pearson pr–temp | Spearman | KS pr | KS temp | Dist. de energía | Media pr (mm/d) | Media temp (°C) |
+|---|---|---|---|---|---|---|---|
+| observado | −0.158 | −0.145 | — | — | — | 0.791 | 14.95 |
+| modelo crudo | −0.237 | −0.275 | 0.148 | 0.053 | 0.015 | 1.369 | 15.59 |
+| **downscale-rs** (media) | −0.165 | −0.128 | 0.018 | 0.057 | 0.008 | 0.801 | 14.53 |
+| downscale-rs (rango) | −0.174 a −0.154 | −0.146 a −0.087 | 0.018 | 0.057 | 0.003–0.016 | 0.801 | 14.53 |
+| xsdba (media) | −0.195 | −0.181 | 0.024 | 0.055 | 0.006 | 0.788 | 14.54 |
 
-Las dos llevan la distancia de energía de 0.035 a ~0.001 y las marginales
-a KS ≤ 0.01. La correlación de Pearson queda a 0.006 del objetivo en
-downscale-rs y a 0.029 en xsdba. xsdba entrega el mismo resultado en las
-10 corridas (sus rotaciones no dependen de la semilla de NumPy).
+Las dos implementaciones entregan marginales casi idénticas (media de
+precipitación 0.801 y 0.788 mm/d; temperatura 14.53 y 14.54 °C) y una
+dependencia cercana a la observada. xsdba da el mismo resultado en las 10
+corridas (sus rotaciones no dependen de la semilla de NumPy). La
+temperatura corregida queda 0.4 °C bajo la observada en las dos: es el
+cambio entre mitades que ERA5 no reproduce, y QDM lo conserva por diseño.
 
-**Alcance.** El `mbcn` del motor es la forma de dos muestras: corrige una
-serie del modelo hacia las observaciones. No implementa la forma de tres
-muestras de Cannon (2018) —referencia, modelo histórico, modelo
-proyectado— con QDM como corrección univariada, que es la que preserva la
-señal de cambio del modelo. xsdba sí la implementa. La comparación de
-arriba usa la tarea común a ambas. No se comparó contra el paquete `MBC`
-de R (R no está instalado en este equipo).
+**Alcance.** `mbcn_projection` implementa la forma de tres muestras
+(referencia, modelo histórico, modelo proyectado) con QDM como corrección
+univariada. El algoritmo se contrastó paso a paso con la implementación de
+referencia del autor (paquete `MBC` de R, función `MBCn`). Diferencias
+declaradas: los cuantiles usan `n_quantiles` nodos (100 por defecto) en vez
+de un nodo por dato, y para variables multiplicativas con ceros no se
+aplica el tratamiento de trazas por censura de la referencia. `mbcn` es la
+forma de dos muestras, que lleva una serie a la distribución observada sin
+conservar la señal de cambio. No se corrió el paquete `MBC` (R no está
+instalado en este equipo).
 
 ## QM paramétrico vs SciPy (2026-06-19)
 

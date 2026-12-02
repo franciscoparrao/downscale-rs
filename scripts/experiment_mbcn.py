@@ -10,10 +10,13 @@ deja intacta la correlación del modelo. MBCn (Cannon 2018) corrige ambas.
 
 ERA5 es reanálisis (sincronizado día a día con la realidad), por lo que la
 correlación pr–temp día a día es significativa tanto en obs como en modelo
-(a diferencia de un GCM). Split temporal 70/30; ambos métodos corrigen hacia
-el clima de calibración y se evalúan en validación.
+(a diferencia de un GCM). Split temporal 70/30; los métodos se calibran con
+observaciones y modelo del período de calibración y se evalúan corrigiendo
+el modelo del período de validación.
 
-Usa el motor vía bindings: QuantileMapping (univariado) y mbcn.
+Usa el motor vía bindings: QuantileMapping (univariado), mbcn_projection
+(MBCn de tres muestras: observaciones, modelo histórico, modelo proyectado)
+y mbcn (dos muestras, como referencia).
 """
 
 from pathlib import Path
@@ -59,6 +62,7 @@ def main():
 
     obs_cal = cal[["pr_obs", "t_obs"]].to_numpy()
     obs_val = val[["pr_obs", "t_obs"]].to_numpy()
+    mod_cal = cal[["pr_mod", "t_mod"]].to_numpy()
     mod_val = val[["pr_mod", "t_mod"]].to_numpy()
 
     print(f"Quinta Normal pr+temp vs ERA5 — {n} días pareados "
@@ -70,8 +74,12 @@ def main():
     qm_t = ds.QuantileMapping(obs_cal[:, 1], cal["t_mod"].to_numpy(), kind="add")
     uni = np.column_stack([qm_pr.apply(mod_val[:, 0]), qm_t.apply(mod_val[:, 1])])
 
-    # Multivariado: MBCn corrige model_val hacia el clima de calibración.
-    mv = ds.mbcn(obs_cal, mod_val, n_iterations=30, seed=42)
+    # Multivariado, tres muestras: calibra con (obs_cal, mod_cal) y corrige
+    # mod_val conservando su señal de cambio (pr multiplicativa, temp aditiva).
+    _, mv = ds.mbcn_projection(obs_cal, mod_cal, mod_val, kinds=["mult", "add"],
+                               n_iterations=30, seed=42)
+    # Dos muestras: lleva mod_val directo a la distribución de obs_cal.
+    mv2 = ds.mbcn(obs_cal, mod_val, n_iterations=30, seed=42)
 
     def ks2(a, b):
         av, bv = np.sort(a), np.sort(b)
@@ -83,14 +91,20 @@ def main():
     print(f"  observado      {corr(obs_val):+.3f}")
     print(f"  ERA5 crudo     {corr(mod_val):+.3f}")
     print(f"  QM univariado  {corr(uni):+.3f}   (≈ la del modelo: no corrige la dependencia)")
-    print(f"  MBCn           {corr(mv):+.3f}   (≈ la observada: corrige la dependencia)")
+    print(f"  MBCn 3 muestras {corr(mv):+.3f}   (≈ la observada: corrige la dependencia)")
+    print(f"  MBCn 2 muestras {corr(mv2):+.3f}")
 
     print("\nKS marginal vs observado (ambos corrigen las marginales):")
     for j, name in enumerate(["pr", "temp"]):
         print(f"  {name:5s}  QM univariado {ks2(uni[:, j], obs_val[:, j]):.3f}   "
-              f"MBCn {ks2(mv[:, j], obs_val[:, j]):.3f}   "
+              f"MBCn-3 {ks2(mv[:, j], obs_val[:, j]):.3f}   "
+              f"MBCn-2 {ks2(mv2[:, j], obs_val[:, j]):.3f}   "
               f"crudo {ks2(mod_val[:, j], obs_val[:, j]):.3f}")
 
+    print("\nmedia en validación (pr mm/d, temp °C):")
+    for name, m in [("observado", obs_val), ("ERA5 crudo", mod_val), ("QM univariado", uni),
+                    ("MBCn 3 muestras", mv), ("MBCn 2 muestras", mv2)]:
+        print(f"  {name:<16} {m[:, 0].mean():6.3f}  {m[:, 1].mean():6.2f}")
 
 if __name__ == "__main__":
     main()

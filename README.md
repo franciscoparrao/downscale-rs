@@ -17,7 +17,8 @@ single-binary, no GDAL/Python chain.
 - Delta change (additive/multiplicative perturbation of observations).
 - Wet-day frequency correction by threshold adaptation (Themeßl et al. 2012).
 - Multivariate: Schaake shuffle (Clark et al. 2004) and MBCn (Cannon
-  2018) — iterative correction of the full dependence structure.
+  2018), both as a three-sample projection form that keeps the model's
+  change signal (`mbcn_projection`) and as a two-sample form (`mbcn`).
 - Gridded fields: per-cell correction of `[time, lat, lon]` fields with a
   sea mask, computed in the core with xarray handling the NetCDF I/O.
 

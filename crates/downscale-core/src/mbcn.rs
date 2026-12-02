@@ -11,10 +11,21 @@
 //! correcta) — un Schaake shuffle.
 //!
 //! Es determinista: las rotaciones provienen de un PRNG sembrado.
+//!
+//! Hay dos formas:
+//!
+//! - [`mbcn`]: dos muestras. Lleva una serie del modelo a la distribución
+//!   multivariada de las observaciones. Sirve cuando el modelo y las
+//!   observaciones describen el mismo clima.
+//! - [`mbcn_projection`]: tres muestras (observaciones, modelo histórico y
+//!   modelo proyectado), la formulación de Cannon (2018). La corrección
+//!   univariada es quantile delta mapping, de modo que la proyección
+//!   conserva, cuantil a cuantil, la señal de cambio del modelo.
 
 use crate::analog::check_matrix;
 use crate::error::{DownscaleError, Result};
 use crate::multivariate::schaake_shuffle;
+use crate::qdm::QuantileDeltaMapping;
 use crate::qm::{Kind, QuantileMapping};
 
 /// Parámetros de [`mbcn`].
@@ -107,6 +118,140 @@ pub fn mbcn(obs: &[f64], model: &[f64], n_vars: usize, opts: &MbcnOptions) -> Re
     // 4. Schaake: marginales de model_qdm con el orden de rangos de la
     //    muestra iterada (que porta la dependencia de obs).
     schaake_shuffle(&cur, &model_qdm, d)
+}
+
+/// Resultado de [`mbcn_projection`]: matrices aplanadas fila-por-día.
+#[derive(Debug, Clone, PartialEq)]
+pub struct MbcnProjection {
+    /// Modelo del período histórico corregido (`n_hist × n_vars`).
+    pub hist: Vec<f64>,
+    /// Modelo del período proyectado corregido (`n_proj × n_vars`).
+    pub proj: Vec<f64>,
+}
+
+/// MBCn de tres muestras (Cannon 2018): corrige el modelo histórico y el
+/// proyectado hacia las observaciones, en marginales y en dependencia
+/// multivariada, conservando la señal de cambio del modelo.
+///
+/// Las tres matrices van aplanadas fila-por-día (`n × n_vars`) y pueden
+/// tener distinto número de filas. `kinds` da, por variable, si el cambio se
+/// conserva en forma aditiva (temperatura) o multiplicativa (precipitación).
+///
+/// Pasos:
+///
+/// 1. Por variable: quantile delta mapping para la proyección y quantile
+///    mapping para el histórico. Estas series fijan las marginales finales.
+/// 2. Se estandarizan las observaciones con sus estadísticas y el modelo
+///    (histórico y proyección juntos) con las suyas.
+/// 3. En cada iteración se rota el espacio con una matriz ortogonal
+///    aleatoria, se corrige cada eje rotado con QDM aditivo y se rota de
+///    vuelta.
+/// 4. Las marginales del paso 1 se reordenan con los rangos de la muestra
+///    iterada, por separado para el histórico y la proyección.
+///
+/// Los cuantiles usan `opts.n_quantiles` nodos con extremos. Para variables
+/// multiplicativas con ceros, un cuantil histórico nulo deja el cuantil
+/// observado sin escalar (ver [`QuantileDeltaMapping`]); no se aplica el
+/// tratamiento de trazas por censura de la implementación de referencia.
+///
+/// # Errors
+///
+/// Dimensiones inconsistentes, `kinds.len() != n_vars`, NaN/inf, o series
+/// demasiado cortas para el quantile mapping.
+///
+/// # Ejemplo
+///
+/// ```
+/// use downscale_core::mbcn::{mbcn_projection, MbcnOptions};
+/// use downscale_core::qm::Kind;
+///
+/// let obs = [0.0, 0.0, 1.0, 0.9, 2.0, 2.1, 3.0, 2.9, 4.0, 4.1];
+/// let hist = [5.0, 0.0, 6.0, 1.0, 7.0, 2.0, 8.0, 3.0, 9.0, 4.0];
+/// let proj = [6.0, 1.0, 7.0, 2.0, 8.0, 3.0, 9.0, 4.0, 10.0, 5.0];
+/// let kinds = [Kind::Additive, Kind::Additive];
+/// let out = mbcn_projection(&obs, &hist, &proj, 2, &kinds, &MbcnOptions::default()).unwrap();
+/// assert_eq!(out.hist.len(), hist.len());
+/// assert_eq!(out.proj.len(), proj.len());
+/// ```
+pub fn mbcn_projection(
+    obs: &[f64],
+    model_hist: &[f64],
+    model_proj: &[f64],
+    n_vars: usize,
+    kinds: &[Kind],
+    opts: &MbcnOptions,
+) -> Result<MbcnProjection> {
+    let n_obs = validate_matrix(obs, n_vars)?;
+    let n_hist = validate_matrix(model_hist, n_vars)?;
+    let n_proj = validate_matrix(model_proj, n_vars)?;
+    let d = n_vars;
+    if kinds.len() != d {
+        return Err(DownscaleError::InvalidParameter {
+            name: "kinds",
+            value: kinds.len() as f64,
+            expected: "un tipo de corrección por variable",
+        });
+    }
+    let nq = opts.n_quantiles;
+
+    // 1. Corrección univariada en unidades originales: fija las marginales.
+    let mut hist_uni = model_hist.to_vec();
+    let mut proj_uni = model_proj.to_vec();
+    for (j, &kind) in kinds.iter().enumerate() {
+        let obs_col = column(obs, n_obs, d, j);
+        let hist_col = column(model_hist, n_hist, d, j);
+        let proj_col = column(model_proj, n_proj, d, j);
+        let hist_corr = QuantileMapping::fit(&obs_col, &hist_col, nq, kind)?.apply(&hist_col)?;
+        let proj_corr =
+            QuantileDeltaMapping::fit(&obs_col, &hist_col, nq, kind)?.apply(&proj_col)?;
+        set_column(&mut hist_uni, d, j, &hist_corr);
+        set_column(&mut proj_uni, d, j, &proj_corr);
+    }
+
+    // 2. Estandariza: observaciones con sus estadísticas; histórico y
+    //    proyección con las del modelo completo, para conservar su diferencia.
+    let (om, osd) = col_stats(obs, n_obs, d);
+    let obs_std = standardize(obs, n_obs, d, &om, &osd);
+    let mut pooled = hist_uni.clone();
+    pooled.extend_from_slice(&proj_uni);
+    let (mm, msd) = col_stats(&pooled, n_hist + n_proj, d);
+    let mut hist_cur = standardize(&hist_uni, n_hist, d, &mm, &msd);
+    let mut proj_cur = standardize(&proj_uni, n_proj, d, &mm, &msd);
+
+    // 3. Itera: rota, corrige cada eje con QDM aditivo, rota de vuelta.
+    let mut rng = Pcg::new(opts.seed);
+    for _ in 0..opts.n_iterations {
+        let r = random_orthogonal(d, &mut rng);
+        let obs_r = matmul(&obs_std, &r, n_obs, d, false);
+        let mut hist_r = matmul(&hist_cur, &r, n_hist, d, false);
+        let mut proj_r = matmul(&proj_cur, &r, n_proj, d, false);
+        for j in 0..d {
+            let obs_col = column(&obs_r, n_obs, d, j);
+            let hist_col = column(&hist_r, n_hist, d, j);
+            let proj_col = column(&proj_r, n_proj, d, j);
+            let hist_corr =
+                QuantileMapping::fit(&obs_col, &hist_col, nq, Kind::Additive)?.apply(&hist_col)?;
+            let proj_corr = QuantileDeltaMapping::fit(&obs_col, &hist_col, nq, Kind::Additive)?
+                .apply(&proj_col)?;
+            set_column(&mut hist_r, d, j, &hist_corr);
+            set_column(&mut proj_r, d, j, &proj_corr);
+        }
+        hist_cur = matmul(&hist_r, &r, n_hist, d, true);
+        proj_cur = matmul(&proj_r, &r, n_proj, d, true);
+    }
+
+    // 4. Marginales del paso 1 con el orden de rangos de la muestra iterada.
+    Ok(MbcnProjection {
+        hist: schaake_shuffle(&hist_cur, &hist_uni, d)?,
+        proj: schaake_shuffle(&proj_cur, &proj_uni, d)?,
+    })
+}
+
+/// Escribe `values` en la columna `j` de una matriz aplanada de `d` columnas.
+fn set_column(m: &mut [f64], d: usize, j: usize, values: &[f64]) {
+    for (i, &v) in values.iter().enumerate() {
+        m[i * d + j] = v;
+    }
 }
 
 /// Valida una matriz aplanada y devuelve su número de filas.
@@ -352,5 +497,98 @@ mod tests {
     fn rejects_bad_input() {
         assert!(mbcn(&[1.0, 2.0, 3.0], &[1.0, 2.0], 2, &MbcnOptions::default()).is_err());
         assert!(mbcn(&[1.0, 2.0], &[1.0, 2.0], 0, &MbcnOptions::default()).is_err());
+    }
+
+    /// Proyección: mismo modelo que `make_case` pero desplazado (+2 y +3),
+    /// con otra realización del ruido.
+    fn make_projection() -> Vec<f64> {
+        let n = 2500;
+        let (w1, w2) = (gaussians(5, n), gaussians(6, n));
+        let mut proj = Vec::with_capacity(n * 2);
+        for i in 0..n {
+            proj.push(13.0 + 2.0 + 3.0 * w1[i]);
+            proj.push(17.0 + 3.0 - 0.3 * 4.0 * w1[i] + 0.95 * 4.0 * w2[i]);
+        }
+        proj
+    }
+
+    fn mean(v: &[f64]) -> f64 {
+        v.iter().sum::<f64>() / v.len() as f64
+    }
+
+    const ADD2: [Kind; 2] = [Kind::Additive, Kind::Additive];
+
+    #[test]
+    fn projection_recovers_dependence_in_both_periods() {
+        let (obs, hist) = make_case();
+        let proj = make_projection();
+        let out = mbcn_projection(&obs, &hist, &proj, 2, &ADD2, &MbcnOptions::default()).unwrap();
+        let oc = cols(&obs, 2);
+        let corr_obs = correlation(&oc[0], &oc[1]);
+        for (name, m) in [("hist", &out.hist), ("proj", &out.proj)] {
+            let c = cols(m, 2);
+            let corr = correlation(&c[0], &c[1]);
+            assert!(
+                (corr - corr_obs).abs() < 0.1,
+                "{name}: corr obs={corr_obs:.3} out={corr:.3}"
+            );
+        }
+        // El histórico corregido reproduce las marginales observadas.
+        let hc = cols(&out.hist, 2);
+        for j in 0..2 {
+            let ks = ks_statistic(&hc[j], &oc[j]).unwrap();
+            assert!(ks < 0.06, "KS marginal var {j} = {ks}");
+        }
+    }
+
+    #[test]
+    fn projection_preserves_model_change() {
+        let (obs, hist) = make_case();
+        let proj = make_projection();
+        let out = mbcn_projection(&obs, &hist, &proj, 2, &ADD2, &MbcnOptions::default()).unwrap();
+        let (hc, pc) = (cols(&out.hist, 2), cols(&out.proj, 2));
+        let (hr, pr) = (cols(&hist, 2), cols(&proj, 2));
+        // QDM aditivo conserva el cambio del modelo en cada cuantil; con un
+        // desplazamiento uniforme, el cambio medio corregido iguala al crudo.
+        for j in 0..2 {
+            let raw_change = mean(&pr[j]) - mean(&hr[j]);
+            let cor_change = mean(&pc[j]) - mean(&hc[j]);
+            assert!(
+                (cor_change - raw_change).abs() < 0.35,
+                "var {j}: cambio crudo {raw_change:.2}, corregido {cor_change:.2}"
+            );
+        }
+    }
+
+    #[test]
+    fn projection_marginals_are_the_univariate_qdm() {
+        let (obs, hist) = make_case();
+        let proj = make_projection();
+        let opts = MbcnOptions::default();
+        let out = mbcn_projection(&obs, &hist, &proj, 2, &ADD2, &opts).unwrap();
+        let (oc, hc, pc) = (cols(&obs, 2), cols(&hist, 2), cols(&proj, 2));
+        let out_p = cols(&out.proj, 2);
+        for j in 0..2 {
+            let mut qdm =
+                QuantileDeltaMapping::fit(&oc[j], &hc[j], opts.n_quantiles, Kind::Additive)
+                    .unwrap()
+                    .apply(&pc[j])
+                    .unwrap();
+            let mut got = out_p[j].clone();
+            qdm.sort_by(f64::total_cmp);
+            got.sort_by(f64::total_cmp);
+            assert_eq!(got, qdm, "var {j}: las marginales no son las de QDM");
+        }
+    }
+
+    #[test]
+    fn projection_is_deterministic_and_validates_kinds() {
+        let (obs, hist) = make_case();
+        let proj = make_projection();
+        let opts = MbcnOptions::default();
+        let a = mbcn_projection(&obs, &hist, &proj, 2, &ADD2, &opts).unwrap();
+        let b = mbcn_projection(&obs, &hist, &proj, 2, &ADD2, &opts).unwrap();
+        assert_eq!(a, b);
+        assert!(mbcn_projection(&obs, &hist, &proj, 2, &[Kind::Additive], &opts).is_err());
     }
 }

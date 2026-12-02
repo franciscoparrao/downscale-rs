@@ -425,6 +425,57 @@ fn mbcn<'py>(
 /// Las celdas con algún NaN (mar/máscara) salen NaN. Pensado para enchufar
 /// con xarray: `xr.open_dataarray(...)` → `correct_grid(obs, model)` →
 /// `xr.DataArray(out, ...).to_netcdf(...)`.
+/// MBCn de tres muestras (Cannon 2018): corrige el modelo histórico y el
+/// proyectado hacia las observaciones, conservando la señal de cambio del
+/// modelo. `kinds` es una lista con "add" o "mult" por variable (por
+/// defecto, todas aditivas). Devuelve `(hist_corregido, proj_corregido)`.
+#[pyfunction]
+#[pyo3(signature = (obs, model_hist, model_proj, kinds=None, n_iterations=30, n_quantiles=100, seed=42))]
+#[allow(clippy::too_many_arguments)]
+#[allow(clippy::type_complexity)]
+fn mbcn_projection<'py>(
+    py: Python<'py>,
+    obs: PyReadonlyArray2<'_, f64>,
+    model_hist: PyReadonlyArray2<'_, f64>,
+    model_proj: PyReadonlyArray2<'_, f64>,
+    kinds: Option<Vec<String>>,
+    n_iterations: usize,
+    n_quantiles: usize,
+    seed: u64,
+) -> PyResult<(
+    Bound<'py, numpy::PyArray2<f64>>,
+    Bound<'py, numpy::PyArray2<f64>>,
+)> {
+    use numpy::ndarray::Array2;
+    let (flat_o, n_vars) = flatten_2d(&obs);
+    let (flat_h, n_vars_h) = flatten_2d(&model_hist);
+    let (flat_p, n_vars_p) = flatten_2d(&model_proj);
+    if n_vars != n_vars_h || n_vars != n_vars_p {
+        return Err(PyValueError::new_err(format!(
+            "columnas distintas: obs {n_vars}, model_hist {n_vars_h}, model_proj {n_vars_p}"
+        )));
+    }
+    let kinds: Vec<core::Kind> = match kinds {
+        Some(k) => k.iter().map(|s| parse_kind(s)).collect::<PyResult<_>>()?,
+        None => vec![core::Kind::Additive; n_vars],
+    };
+    let opts = core::MbcnOptions {
+        n_iterations,
+        n_quantiles,
+        seed,
+    };
+    let out =
+        core::mbcn_projection(&flat_o, &flat_h, &flat_p, n_vars, &kinds, &opts).map_err(err)?;
+    let to_array = |v: Vec<f64>| {
+        let rows = v.len() / n_vars;
+        Array2::from_shape_vec((rows, n_vars), v).map_err(|e| PyValueError::new_err(e.to_string()))
+    };
+    Ok((
+        to_array(out.hist)?.into_pyarray(py),
+        to_array(out.proj)?.into_pyarray(py),
+    ))
+}
+
 #[pyfunction]
 #[pyo3(signature = (obs, model, n_quantiles=100, kind="mult", nodes="midpoint"))]
 fn correct_grid<'py>(
@@ -574,6 +625,7 @@ fn downscale_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<LinearDownscaling>()?;
     m.add_function(wrap_pyfunction!(schaake_shuffle, m)?)?;
     m.add_function(wrap_pyfunction!(mbcn, m)?)?;
+    m.add_function(wrap_pyfunction!(mbcn_projection, m)?)?;
     m.add_function(wrap_pyfunction!(correct_grid, m)?)?;
     m.add_function(wrap_pyfunction!(hargreaves, m)?)?;
     m.add_function(wrap_pyfunction!(rmse, m)?)?;

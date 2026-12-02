@@ -13,8 +13,9 @@
 //!   señal de cambio del modelo cuantil a cuantil (v0.2).
 //! - [`multivariate`]: Schaake shuffle (Clark et al. 2004) — restaura la
 //!   dependencia de rangos entre variables tras la corrección univariada.
-//! - [`mbcn`]: MBCn (Cannon 2018) — corrección multivariada iterativa de
-//!   marginales y estructura de dependencia completa (v0.2).
+//! - [`mbcn`](mod@mbcn): MBCn (Cannon 2018) — corrección multivariada
+//!   iterativa de marginales y estructura de dependencia completa, en forma
+//!   de dos muestras y de tres muestras (con señal de cambio preservada).
 //! - [`pet`]: PET de Hargreaves con radiación extraterrestre FAO-56 (v0.2).
 //! - [`grid`]: corrección de sesgo de campos grillados celda por celda
 //!   (NetCDF/GeoTIFF vía las superficies), con máscara de mar.
@@ -74,7 +75,7 @@ pub use delta::DeltaChange;
 pub use error::{DownscaleError, Result};
 pub use forcing::{ForcingSeries, ForcingSet, Variable, areal_average};
 pub use grid::{GridOptions, correct_grid};
-pub use mbcn::{MbcnOptions, mbcn};
+pub use mbcn::{MbcnOptions, MbcnProjection, mbcn, mbcn_projection};
 pub use multivariate::schaake_shuffle;
 pub use parametric::{Distribution, ParametricQuantileMapping};
 pub use pet::hargreaves;

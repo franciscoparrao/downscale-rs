@@ -43,7 +43,7 @@ implementación** (todas ocurrieron en este proyecto y son reproducibles):
 | I5 | Un modelo hidrológico calibrado absorbe el sesgo de la forzante: corregir no mejora el KGE de forma sistemática (ayuda en 2 de 4, neutra en 1, empeora en 1) | 4 cuencas CAMELS-CL | basins.md |
 | I6 | El sesgo crece al bajar la resolución (KS crudo: ~10 km 0.059 < ERA5 0.147 ≈ ~200 km 0.146; IPSL 0.675) y el motor los corrige a KS < 0.03; el signo del residuo sigue la diferencia entre el cambio del modelo y el observado | 4 + 3 GCM | gcm-validation.md |
 | I7 | Entre familias, solo el EQM da a la vez error puntual bajo y buena distribución; análogos k=1 da la mejor distribución (KS 0.004) | predictores ERA5 | predictors.md |
-| I8 | MBCn recupera la dependencia pr–temp (obs −0.157; MBCn −0.137; QM −0.185; crudo −0.236), con ventaja modesta | Quinta Normal | multivariate.md |
+| I8 | MBCn acerca la dependencia pr–temp a la observada (obs −0.157; MBCn −0.175; QM −0.185; crudo −0.236), con ventaja modesta; la forma de dos muestras impone el clima de calibración (pr 1.058 vs 0.655 observado) | Quinta Normal | multivariate.md |
 
 Recomendación: I1, I2 e I3 son el eje (los tres son "la conclusión cambia si
 no controlas X"). I4–I8 son evidencia de alcance. Ocho con el mismo peso
@@ -73,7 +73,7 @@ tema en la carta.
 - **P1** Objetivos de diseño explícitos (EMS criterio 1): determinista, núcleo sin I/O, batch, multi-target.
 - **P2** Arquitectura: core (solo `thiserror`) + CLI + PyO3 + WASM (~74 KB). Fig. 1.
 - **P3** Métodos de sesgo: EQM (cuantil tipo 7, `NodePlacement`), paramétrico (gamma mixta con masa en cero), delta, umbral húmedo, QDM y QDM por ventanas.
-- **P4** Multivariado: Schaake shuffle y MBCn. **Precisión obligatoria**: el `mbcn` es de dos muestras (modelo → observación); no es la forma (referencia, histórico, proyección) con QDM de Cannon 2018. Decirlo, o implementar la forma completa antes del envío.
+- **P4** Multivariado: Schaake shuffle y MBCn en dos formas: `mbcn_projection` (tres muestras, QDM, conserva la señal de cambio; es la de Cannon 2018) y `mbcn` (dos muestras). Declarar las dos diferencias con la referencia: nodos de cuantiles y tratamiento de ceros.
 - **P5** Downscaling: análogos con k-d tree exacto, regresión OLS.
 - **P6** Grillas (`correct_grid`, celda a celda, un hilo) y contrato de forzantes hacia rainflow.
 - **P7** Ingeniería (EMS criterio 6): tests unitarios/integración/property, CI, licencia MIT/Apache, release v0.1.0, funciones especiales verificadas contra SciPy.
@@ -81,7 +81,7 @@ tema en la carta.
 ### 4. Verification (3–4 párrafos + Tabla 2, Fig. 2)
 - **P1** Paridad EQM: Rust ≡ réplica NumPy (Δmax 5e-4); Rust ≈ xsdba (endpoints P99 0.40 mm, máx 1.65; midpoint P99 0.075, máx 0.43; KS 0.009 vs 0.006).
 - **P2** Paridad paramétrica vs SciPy (normal 1e-8, gamma 7e-11); QDM vs xsdba (máx 0.25 mm; KS 0.017 vs 0.021).
-- **P3** MBCn vs xsdba.MBCn: equivalencia estadística (energía 0.035 → 0.001 en ambas; Pearson a 0.006 y 0.029 del objetivo).
+- **P3** MBCn de tres muestras vs xsdba.MBCn: medias de la proyección casi idénticas (pr 0.801 vs 0.788 mm/d; temp 14.53 vs 14.54 °C); Pearson a 0.007 y 0.037 del observado.
 - **P4** I1: cmethods diverge y por qué (mecanismo). Tono: limitación documentada y reproducible, no ataque.
 - **Tabla 2**: método × referencia × diferencia × causa.
 
@@ -110,7 +110,7 @@ tema en la carta.
 - **P1** I1 generalizado: qué debería reportar cualquier herramienta (nodos, estimador de CDF, tratamiento de ceros).
 - **P2** I2–I3 generalizados: lista corta de controles antes de evaluar una corrección (ventana diaria, modelo, homogeneidad, split inverso).
 - **P3** Cuándo importa la corrección para el modelador de impacto (I5).
-- **P4** Limitaciones: solo Chile; precipitación domina; sin NetCDF nativo; MBCn de dos muestras; grillas en un hilo; un autor; adopción inicial.
+- **P4** Limitaciones: solo Chile; precipitación domina; sin NetCDF nativo; grillas en un hilo; un autor; adopción inicial.
 
 ### 9. Conclusions · Software and data availability · Declaración de IA
 - Disponibilidad: repo, v0.1.0, DOI Zenodo (pendiente), licencia, cómo reproducir cada tabla (`scripts/`).
@@ -144,7 +144,7 @@ tema en la carta.
 | G5 Todo es Chile | Abierto. Argumento: 9 climas de desierto a subpolar. Opción cara: 2–3 estaciones GHCN-D |
 | G6 Casi solo precipitación | Abierto. Temperatura aparece en MBCn y cuencas nivales |
 | G7 Split único | **Cerrado**: split inverso, y terminó siendo un hallazgo central |
-| G8 MBCn de dos muestras (nuevo) | Abierto: describir con precisión o implementar la forma de tres muestras con QDM |
+| G8 MBCn de dos muestras (nuevo) | **Cerrado** (2026-12-02): `mbcn_projection` implementa la forma de tres muestras; paridad con xsdba.MBCn |
 | G9 Registro de Coyhaique (nuevo) | **Revisado**: salto ~1970 frente a vecinas; fuera del período 1979–2018. Sin metadatos que confirmen la causa |
 
 ## 4. Bitácora de footprint
