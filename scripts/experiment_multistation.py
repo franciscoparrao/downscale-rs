@@ -50,7 +50,7 @@ def main():
               f"{'sesgo cru':>9}{'sesgo cor':>9}")
     print(header)
     print("-" * len(header))
-    rows = []
+    rows, table = [], []
     for slug, name, region, lat, lon in STATIONS:
         obs = pd.read_csv(STA / f"{slug}_pr.csv", parse_dates=["date"])
         era = pd.read_csv(fetch_era5(slug, lat, lon), parse_dates=["date"])
@@ -73,6 +73,13 @@ def main():
         print(f"{name:<14}{region:<20}{lat:>6.1f}  {mm_year:>7.0f}{wet:>6.1f}  "
               f"{ks_raw:>7.3f}{ks_cor:>7.3f}  {b_raw:>+9.3f}{b_cor:>+9.3f}")
         rows.append((name, ks_raw, ks_cor))
+        table.append((name, region, lat, mm_year, wet, np.mean(mv >= WET) * 100,
+                      np.mean(corr >= WET) * 100, ks_raw, ks_cor, b_raw, b_cor))
+    pd.DataFrame(table, columns=[
+        "station", "regime", "lat", "obs_mm_year", "wet_pct_obs", "wet_pct_raw",
+        "wet_pct_cor", "ks_raw", "ks_cor", "bias_raw", "bias_cor",
+    ]).to_csv(ROOT / "paper" / "results" / "multistation.csv", index=False,
+              float_format="%.4f")
 
     # Donde ERA5 tiene sesgo sustancial (KS crudo > 0.1), la corrección es
     # dramática. En climas lluviosos ERA5 ya parte bien.

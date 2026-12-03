@@ -12,6 +12,15 @@ La descarga fija `models=era5`: por defecto la API de archivo mezcla
 modelos y desde 2017 entrega ECMWF IFS (total 2017 en Quinta Normal: 438 mm
 con IFS contra 558 mm con ERA5).
 
+Convención de la hora (pendiente de ajustar). La API etiqueta la
+precipitación horaria con el fin de la hora acumulada ("preceding hour
+sum"): el valor de las 13:00 es la lluvia de 12:00 a 13:00. La ventana que
+aquí empieza en la etiqueta 12 acumula entonces de 11:00 a 11:00 UTC, una
+hora antes del día pluviométrico exacto, que empezaría en la etiqueta 13.
+El efecto medido en Quinta Normal (1979–2018) es despreciable: correlación
+diaria 0.8445 contra 0.8454, RMSE del EQM 1.952 contra 1.957. Para las
+variables instantáneas (temperatura) la etiqueta 12 es la hora exacta.
+
 Barrido de ventanas en Quinta Normal (correlación diaria obs–ERA5):
 12–12 UTC 0.689 · día de Santiago 0.605 · día GMT 0.526.
 
@@ -138,12 +147,12 @@ def station_pr(slug, lat, lon):
     return out
 
 
-def sweep(slug, lat, lon):
+def sweep(slug, lat, lon, step=4):
     """Correlación diaria obs–ERA5 según la hora UTC de inicio de la ventana."""
     h = fetch_hourly(f"{slug}_pr", lat, lon, ["precipitation"])["precipitation"]
     obs = pd.read_csv(STA / f"{slug}_pr.csv", parse_dates=["date"]).set_index("date")["pr"]
     res = {}
-    for s in range(0, 25, 4):
+    for s in range(0, 25, step):
         j = pd.concat([obs, daily_window(h, "sum", s)], axis=1, sort=True).dropna()
         res[s] = np.corrcoef(j.iloc[:, 0], j.iloc[:, 1])[0, 1]
     return res
@@ -152,9 +161,14 @@ def sweep(slug, lat, lon):
 def main():
     if "--sweep" in sys.argv:
         print(f"{'estación':<14}" + "".join(f"{s:>7}h" for s in range(0, 25, 4)))
+        rows = []
         for slug, name, _, lat, lon in STATIONS:
-            r = sweep(slug, lat, lon)
-            print(f"{name:<14}" + "".join(f"{v:>8.3f}" for v in r.values()))
+            r = sweep(slug, lat, lon, step=1)
+            print(f"{name:<14}" + "".join(f"{r[s]:>8.3f}" for s in range(0, 25, 4)))
+            rows += [(name, lat, s, v) for s, v in r.items()]
+        out = ROOT / "paper" / "results" / "window_sweep.csv"
+        pd.DataFrame(rows, columns=["station", "lat", "start_hour_utc", "corr"]).to_csv(
+            out, index=False, float_format="%.4f")
         return
     for slug, name, _, lat, lon in STATIONS:
         out = station_pr(slug, lat, lon)

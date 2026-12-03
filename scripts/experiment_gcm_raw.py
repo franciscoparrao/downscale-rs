@@ -42,7 +42,8 @@ def split_stats(name, res, mc, mv, oc, ov):
             np.mean(mv) * 365.25,            # mm/año crudo
             np.mean(mv >= WET) * 100,         # días húmedos crudo
             ks(mv, ov), ks(corr, ov),
-            ds.mean_bias(mv, ov), ds.mean_bias(corr, ov))
+            ds.mean_bias(mv, ov), ds.mean_bias(corr, ov),
+            np.mean(corr >= WET) * 100)       # días húmedos corregido
 
 
 def main():
@@ -67,9 +68,12 @@ def main():
     h = (f"{'modelo':<15}{'resol.':>8}{'mm/año':>8}{'húm%':>6}  "
          f"{'KS cru':>7}{'KS cor':>7}  {'sesgo cru':>10}{'sesgo cor':>10}")
     print(h); print("-" * len(h))
-    for name, res, mm, wet, kr, kc, br, bc in rows:
+    for name, res, mm, wet, kr, kc, br, bc, _ in rows:
         print(f"{name:<15}{res:>8}{mm:>8.0f}{wet:>6.0f}  "
               f"{kr:>7.3f}{kc:>7.3f}  {br:>+10.2f}{bc:>+10.3f}")
+    pd.DataFrame(rows, columns=["model", "resolution", "mm_year_raw", "wet_pct_raw", "ks_raw",
+                                "ks_cor", "bias_raw", "bias_cor", "wet_pct_cor"]).to_csv(
+        ROOT / "paper" / "results" / "gcm_raw.csv", index=False, float_format="%.4f")
 
     # Gradiente de resolución (familia MPI: crudo LR vs HighResMIP XR vs ERA5).
     print("\nGradiente resolución → sesgo (KS crudo vs estación):")

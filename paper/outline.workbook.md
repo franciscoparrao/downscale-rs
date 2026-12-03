@@ -118,15 +118,18 @@ tema en la carta.
 
 ## 2. Plan de figuras y tablas
 
-| Ítem | Contenido | Fuente | Estado |
+Figuras en `paper/figures/` (matplotlib, estilo Elsevier); salidas en
+`paper/figures/out/`. Ver `paper/figures/README.md`.
+
+| Ítem | Contenido | Script | Estado |
 |---|---|---|---|
-| Fig. 1 | Arquitectura: core → 4 superficies → rainflow | diagrama nuevo | por hacer |
-| Fig. 2 | Paridad: cola de la distribución, 3 implementaciones vs obs | `parity_quinta_normal.py` | datos listos |
-| Fig. 3 | Correlación diaria según hora de inicio de la ventana, 9 estaciones | `era5_window.py --sweep` | datos listos |
-| Fig. 4 | Split inverso: residuo por estación, 1950–2018 vs 1979–2018; razón obs/ERA5 por período | `paper/results/reverse_split*.csv`, `obs_era5_ratio_by_period.csv` | datos listos |
-| Fig. 5 | 9 estaciones: KS crudo vs corregido por latitud | `experiment_multistation.py` | datos listos |
-| Fig. 6 | GCM: días húmedos y KS, crudo vs corregido, por resolución | `experiment_gcm*.py` | datos listos |
-| Fig. 7 | Grilla, 3 paneles | `site/grid_correction.png` | rehacer con estilo de journal |
+| Fig. 1 | Arquitectura: core → 4 superficies → rainflow | — (diagrama, `/inkscape`) | por hacer |
+| Fig. 2 | Paridad: CDF baja (días secos) y Q–Q de la cola, 3 implementaciones | `fig02_parity.py` | **hecha** |
+| Fig. 3 | Correlación diaria según hora de inicio de la ventana, 8 estaciones | `fig03_window.py` | **hecha** (ajustar si se corrige el desfase de 1 h) |
+| Fig. 4 | Split inverso: residuo por estación, 1950–2018 vs 1979–2018; razón obs/ERA5 por período | `fig04_reverse_split.py` | **hecha** |
+| Fig. 5 | 9 estaciones: KS y días húmedos, crudo vs corregido | `fig05_stations.py` | **hecha** |
+| Fig. 6 | Reanálisis y GCM por resolución: KS y días húmedos | `fig06_gcm.py` | **hecha** |
+| Fig. 7 | Grilla: modelo crudo, ERA5 y corregido (14 celdas) | `fig07_grid.py` | **hecha** |
 | Tabla 1 | Comparación de software | nueva | por hacer |
 | Tabla 2 | Paridad por método | parity.md | lista |
 | Tabla 3 | Familias × predictores | predictors.md | lista |

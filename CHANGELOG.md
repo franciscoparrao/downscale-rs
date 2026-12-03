@@ -13,6 +13,9 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
   the projection keeps the model's change signal (Cannon 2018). Exposed in
   the Python bindings, returning the corrected historical and projected
   fields. The existing `mbcn` remains as the two-sample form.
+- `paper/figures/`: publication figures 2–7 (matplotlib, vector PDF), each
+  regenerated from the tables in `paper/results/`; the experiment scripts
+  now write those tables.
 - `scripts/diagnose_era5_break.py`: observation/ERA5 ratio by period and a
   neighbour comparison for the Coyhaique record.
 - `scripts/benchmark_grid.py`: scaling of gridded correction against xsdba

@@ -71,6 +71,7 @@ def main():
     print("-" * len(header))
     lines = [header, "-" * len(header)]
     obs_wet = wet_freq(obs_val) * 100
+    table = [("obs", np.nan, np.nan, np.nan, np.nan, obs_wet, obs_wet)]
     for s in sources:
         mc, mv = cal[s].to_numpy(), val[s].to_numpy()
         raw = describe(mv, obs_val)
@@ -83,6 +84,11 @@ def main():
                 f"{raw['wet'] * 100:>8.1f}% {cor['wet'] * 100:>8.1f}%")
         print(line)
         lines.append(line)
+        table.append((s, raw["ks"], cor["ks"], raw["bias"], cor["bias"],
+                      raw["wet"] * 100, cor["wet"] * 100))
+    pd.DataFrame(table, columns=["source", "ks_raw", "ks_cor", "bias_raw", "bias_cor",
+                                 "wet_pct_raw", "wet_pct_cor"]).to_csv(
+        ROOT / "paper" / "results" / "gcm_highres.csv", index=False, float_format="%.4f")
     print(f"\n(referencia: días húmedos observados = {obs_wet:.1f}%)")
     return lines
 

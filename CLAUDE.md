@@ -16,6 +16,11 @@ estaciones o CR2MET se obtiene con `scripts/era5_window.py`:
    (día pluviométrico de CR2 y de CR2MET). Nunca `daily=` de Open-Meteo
    (corta a 0 h UTC). Corr. diaria obs–ERA5 en Quinta Normal 0.689 vs 0.526;
    máximo en 12 UTC en 8 de 9 estaciones y en las 4 cuencas.
+   **Desfase de 1 h pendiente**: la API etiqueta la precipitación horaria
+   con el FIN de la hora ("preceding hour sum"), así que la ventana actual
+   (etiquetas 12..11) acumula 11:00–11:00 UTC; el 12–12 exacto empezaría en
+   la etiqueta 13. Efecto despreciable (corr 0.8445 vs 0.8454; RMSE EQM
+   1.952 vs 1.957) pero hay que corregirlo o declararlo antes del paper.
 2. **`models=era5` explícito.** Sin él la API mezcla modelos: IFS desde 2017
    en precipitación (2017 en Quinta Normal: 438 vs 558 mm) y otro modelo
    para temperatura y variables sinópticas en todo el período.
@@ -70,6 +75,13 @@ Cachés: `data/stations/hourly/` (vigentes); `data/stations/gmt/`,
   xarray en UNA serie; en grillas de cientos a miles de celdas la ventaja es
   3.3–3.6× con un hilo (`correct_grid` no está paralelizado). Medido en
   portátil con carga: repetir en máquina dedicada antes del paper.
+
+**Figuras del paper** (2026-12-03): `paper/figures/` con `style.py`
+(Elsevier, paleta Wong, Liberation Sans descargada a `fonts/`, no
+versionada), `fig02`–`fig07` y `Makefile`; salen a `paper/figures/out/` como
+PDF vectorial + PNG de vista previa. Cada figura lee CSV de `paper/results/`
+(los experimentos ahora los escriben). Falta la Fig. 1 (diagrama de
+arquitectura, no es de datos). R no está instalado: figuras en matplotlib.
 
 **Scripts nuevos**: `era5_window.py`, `diagnose_era5_break.py`,
 `benchmark_grid.py`, `parity_mbcn.py`; `parity_quinta_normal.py` imprime

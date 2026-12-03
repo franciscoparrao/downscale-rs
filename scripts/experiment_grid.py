@@ -48,6 +48,8 @@ def fetch_era5_grid(lats, lons, n_time_hint):
         "latitude": flat_lat, "longitude": flat_lon,
         "start_date": "1980-01-01", "end_date": "2014-12-31",
         "daily": "precipitation_sum", "timezone": "GMT",
+        # Sin `models`, la API mezcla modelos (ver scripts/era5_window.py).
+        "models": "era5",
     })
     url = f"https://archive-api.open-meteo.com/v1/archive?{params}"
     print("  ERA5 grilla (bulk) ...", flush=True)
@@ -76,6 +78,9 @@ def main():
 
     mean_mm = lambda f: np.nanmean(f, axis=0) * 365.25
     g_map, e_map, c_map = mean_mm(gcm), mean_mm(era), mean_mm(corr)
+    # Mapas medios para la figura del paper (paper/figures/fig07_grid.py).
+    np.savez(ROOT / "paper" / "results" / "grid_case.npz", lats=lats, lons=lons,
+             gcm=g_map, era5=e_map, corrected=c_map)
 
     import matplotlib
     matplotlib.use("Agg")
