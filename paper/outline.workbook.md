@@ -28,7 +28,7 @@ implementación** (todas ocurrieron en este proyecto y son reproducibles):
 | Conclusión inicial | Causa real | Conclusión corregida |
 |---|---|---|
 | "cmethods y xsdba hacen lo mismo" | CDF por histograma en cmethods | cmethods no corrige días húmedos (KS 0.147 = crudo) |
-| "La regresión gana en RMSE al EQM" | día de ERA5 cortado a 0 h UTC; el de la estación va de 12 a 12 UTC | EQM, regresión y análogos k=10 empatan en RMSE (1.94–1.95); solo el EQM mantiene la distribución |
+| "La regresión gana en RMSE al EQM" | día de ERA5 cortado a 0 h UTC; el de la estación va de 12 a 12 UTC | análogos k=10, regresión y EQM empatan en RMSE (1.93–1.97); solo el EQM mantiene la distribución |
 | "El EQM deja un sesgo no estacionario (megasequía), hace falta QDM" | quiebre de ERA5 en 1979 y salto de la estación Coyhaique ~1970 | con 1979–2018 el residuo cae de ±11–36 % a ±6 % en 6 de 7 estaciones; QDM no era la solución |
 | "ERA5 vía API" | la API mezcla modelos si no se fija `models=era5` | IFS desde 2017 (438 vs 558 mm en 2017); temperatura de otro modelo |
 
@@ -36,14 +36,14 @@ implementación** (todas ocurrieron en este proyecto y son reproducibles):
 
 | # | Insight | Evidencia | Doc |
 |---|---|---|---|
-| I1 | La implementación importa: cmethods no corrige la frecuencia de días húmedos; xsdba y downscale-rs coinciden (P99 0.075 mm con nodos midpoint) | paridad Quinta Normal | parity.md |
+| I1 | La implementación importa: cmethods no corrige la frecuencia de días húmedos; xsdba y downscale-rs coinciden (P99 0.073 mm con nodos midpoint) | paridad Quinta Normal | parity.md |
 | I2 | El split inverso es un control de calidad: un residuo antisimétrico delata un cambio en la relación modelo–observación; aquí reveló un quiebre del reanálisis y una inhomogeneidad de estación, sin metadatos | 9 estaciones, 1950–2018 vs 1979–2018 | multistation.md |
-| I3 | La alineación del día de observación cambia las métricas puntuales y la conclusión de una comparación de métodos (corr. diaria 0.526 con día GMT vs 0.689 con 12–12 UTC) | 9 estaciones + 4 cuencas CR2MET | multistation.md, predictors.md, basins.md |
+| I3 | La alineación del día de observación cambia las métricas puntuales y la conclusión de una comparación de métodos (Santiago: corr. diaria 0.548 con día GMT vs 0.690 con 12–12 UTC) | 9 estaciones + 4 cuencas CR2MET | multistation.md, predictors.md, basins.md |
 | I4 | En climas hiperáridos el KS no valida: con 100 cuantiles el EQM anula la lluvia de Arica con KS 0.003 | Arica, Antofagasta | multistation.md |
 | I5 | Un modelo hidrológico calibrado absorbe el sesgo de la forzante: corregir no mejora el KGE de forma sistemática (ayuda en 2 de 4, neutra en 1, empeora en 1) | 4 cuencas CAMELS-CL | basins.md |
 | I6 | El sesgo crece al bajar la resolución (KS crudo: ~10 km 0.059 < ERA5 0.147 ≈ ~200 km 0.146; IPSL 0.675) y el motor los corrige a KS < 0.03; el signo del residuo sigue la diferencia entre el cambio del modelo y el observado | 4 + 3 GCM | gcm-validation.md |
-| I7 | Entre familias, solo el EQM da a la vez error puntual bajo y buena distribución; análogos k=1 da la mejor distribución (KS 0.004) | predictores ERA5 | predictors.md |
-| I8 | MBCn acerca la dependencia pr–temp a la observada (obs −0.157; MBCn −0.175; QM −0.185; crudo −0.236), con ventaja modesta; la forma de dos muestras impone el clima de calibración (pr 1.058 vs 0.655 observado) | Quinta Normal | multivariate.md |
+| I7 | Entre familias, solo el EQM da a la vez error puntual bajo y buena distribución; análogos k=1 da la mejor distribución (KS 0.006) | predictores ERA5 | predictors.md |
+| I8 | MBCn acerca la dependencia pr–temp a la observada (obs −0.157; MBCn −0.174; QM −0.181; crudo −0.231), con ventaja modesta; la forma de dos muestras impone el clima de calibración (pr 1.043 vs 0.655 observado) | Quinta Normal | multivariate.md |
 
 Recomendación: I1, I2 e I3 son el eje (los tres son "la conclusión cambia si
 no controlas X"). I4–I8 son evidencia de alcance. Ocho con el mismo peso
@@ -79,9 +79,9 @@ tema en la carta.
 - **P7** Ingeniería (EMS criterio 6): tests unitarios/integración/property, CI, licencia MIT/Apache, release v0.1.0, funciones especiales verificadas contra SciPy.
 
 ### 4. Verification (3–4 párrafos + Tabla 2, Fig. 2)
-- **P1** Paridad EQM: Rust ≡ réplica NumPy (Δmax 5e-4); Rust ≈ xsdba (endpoints P99 0.40 mm, máx 1.65; midpoint P99 0.075, máx 0.43; KS 0.009 vs 0.006).
+- **P1** Paridad EQM: Rust ≡ réplica NumPy (Δmax 5e-4); Rust ≈ xsdba (endpoints P99 0.43 mm, máx 0.90; midpoint P99 0.073, máx 0.43; KS 0.011 vs 0.008).
 - **P2** Paridad paramétrica vs SciPy (normal 1e-8, gamma 7e-11); QDM vs xsdba (máx 0.25 mm; KS 0.017 vs 0.021).
-- **P3** MBCn de tres muestras vs xsdba.MBCn: medias de la proyección casi idénticas (pr 0.801 vs 0.788 mm/d; temp 14.53 vs 14.54 °C); Pearson a 0.007 y 0.037 del observado.
+- **P3** MBCn de tres muestras vs xsdba.MBCn: medias de la proyección casi idénticas (pr 0.795 vs 0.791 mm/d; temp 14.53 vs 14.54 °C); Pearson a 0.006 y 0.032 del observado.
 - **P4** I1: cmethods diverge y por qué (mecanismo). Tono: limitación documentada y reproducible, no ataque.
 - **Tabla 2**: método × referencia × diferencia × causa.
 
@@ -92,8 +92,8 @@ tema en la carta.
 - Sin narrar el orden en que se descubrió: presentar el diagnóstico y lo que encuentra.
 
 ### 6. Evaluation (1979–2018)
-- **6.1 Caso base Quinta Normal**: KS 0.147 → 0.006–0.009, sesgo +0.593 → +0.042 mm/d, RMSE −27 %; sensibilidad a cuantiles y a la fracción de calibración; bootstrap.
-- **6.2 Gradiente climático, 9 estaciones**: mejora el KS en las 9; reducción media 90 % donde KS crudo > 0.1; hiperáridos (I4). Fig. 5.
+- **6.1 Caso base Quinta Normal**: KS 0.148 → 0.008–0.011, sesgo +0.592 → +0.035 mm/d, RMSE −27 %; sensibilidad a cuantiles y a la fracción de calibración; bootstrap.
+- **6.2 Gradiente climático, 9 estaciones**: mejora el KS en las 9; reducción media 91 % donde KS crudo > 0.1; hiperáridos (I4). Fig. 5.
 - **6.3 GCM CMIP6**: 4 HighResMIP + 3 crudos; metodología distribucional; todos a KS < 0.03 (I6). Fig. 6.
 - **6.4 Familias de métodos y predictores**: tabla RMSE/KS (I7). Tabla 3.
 - **6.5 Multivariado**: I8, con su alcance.
@@ -125,7 +125,7 @@ Figuras en `paper/figures/` (matplotlib, estilo Elsevier); salidas en
 |---|---|---|---|
 | Fig. 1 | Arquitectura: core → 4 superficies → rainflow | — (diagrama, `/inkscape`) | por hacer |
 | Fig. 2 | Paridad: CDF baja (días secos) y Q–Q de la cola, 3 implementaciones | `fig02_parity.py` | **hecha** |
-| Fig. 3 | Correlación diaria según hora de inicio de la ventana, 8 estaciones | `fig03_window.py` | **hecha** (ajustar si se corrige el desfase de 1 h) |
+| Fig. 3 | Correlación diaria según hora de inicio de la ventana, 8 estaciones | `fig03_window.py` | **hecha** |
 | Fig. 4 | Split inverso: residuo por estación, 1950–2018 vs 1979–2018; razón obs/ERA5 por período | `fig04_reverse_split.py` | **hecha** |
 | Fig. 5 | 9 estaciones: KS y días húmedos, crudo vs corregido | `fig05_stations.py` | **hecha** |
 | Fig. 6 | Reanálisis y GCM por resolución: KS y días húmedos | `fig06_gcm.py` | **hecha** |

@@ -4,23 +4,28 @@
 > Familia de motores Rust del autor: SurtGIS, Hydroflux, Smelt, Anvil, Cantus, Criterium.
 > Doc madre: `~/proyectos/ideas-motores-rust.md` (idea C2).
 
-## ESTADO VIGENTE DE DATOS Y RESULTADOS (2026-11-30) — manda sobre el resto
+## ESTADO VIGENTE DE DATOS Y RESULTADOS (2026-12-04) — manda sobre el resto
 Las secciones fechadas en junio de 2026 más abajo conservan cifras
 históricas (ERA5 1950–2018, día mal alineado, API sin modelo fijo). **Las
 cifras vigentes están en `docs/` y en `paper/results/`**; este bloque resume
 las decisiones y los resultados actuales.
 
+**Flujo de cifras.** Cada experimento escribe su CSV en `paper/results/`;
+`python scripts/docs_tables.py` rellena las tablas de `docs/` (entre
+marcadores `<!-- table:NOMBRE -->`) y `--check` falla si alguna quedó
+desactualizada. No editar esas tablas a mano. Las cifras de la PROSA de los
+docs sí son manuales: revisarlas contra las tablas tras regenerar.
+
 **Tres reglas de datos (gotchas críticos).** Todo ERA5 que se paree con
 estaciones o CR2MET se obtiene con `scripts/era5_window.py`:
 1. **Ventana 12–12 UTC** desde ERA5 horario, etiquetada con el día de inicio
    (día pluviométrico de CR2 y de CR2MET). Nunca `daily=` de Open-Meteo
-   (corta a 0 h UTC). Corr. diaria obs–ERA5 en Quinta Normal 0.689 vs 0.526;
-   máximo en 12 UTC en 8 de 9 estaciones y en las 4 cuencas.
-   **Desfase de 1 h pendiente**: la API etiqueta la precipitación horaria
-   con el FIN de la hora ("preceding hour sum"), así que la ventana actual
-   (etiquetas 12..11) acumula 11:00–11:00 UTC; el 12–12 exacto empezaría en
-   la etiqueta 13. Efecto despreciable (corr 0.8445 vs 0.8454; RMSE EQM
-   1.952 vs 1.957) pero hay que corregirlo o declararlo antes del paper.
+   (corta a 0 h UTC). La API etiqueta la precipitación horaria con el FIN de
+   la hora ("preceding hour sum"): `daily_window(how="sum")` usa las
+   etiquetas 13..12; las variables instantáneas (`how="mean"`), 12..11.
+   Corregido el 2026-12-04 (antes las sumas acumulaban 11–11 UTC). Máximo
+   de la correlación diaria obs–ERA5 a las 12 UTC en 6 de 9 estaciones (13
+   y 11 en otras dos); Quinta Normal 0.690 a las 12 h vs 0.548 a las 0 h.
 2. **`models=era5` explícito.** Sin él la API mezcla modelos: IFS desde 2017
    en precipitación (2017 en Quinta Normal: 438 vs 558 mm) y otro modelo
    para temperatura y variables sinópticas en todo el período.
@@ -34,12 +39,12 @@ Cachés: `data/stations/hourly/` (vigentes); `data/stations/gmt/`,
 (obsoletos).
 
 **Resultados vigentes (Quinta Normal salvo indicación, split 70/30).**
-- Caso base EQM: KS 0.147 → 0.009 (endpoints) / 0.006 (midpoint); sesgo
-  +0.593 → +0.042 mm/d; RMSE 2.680 → 1.952 (−27 %). Bootstrap: KS corregido
-  0.006 [0.006, 0.020]; sesgo corregido no distinguible de cero.
+- Caso base EQM: KS 0.148 → 0.011 (endpoints) / 0.008 (midpoint); sesgo
+  +0.592 → +0.035 mm/d; RMSE 2.694 → 1.957 (−27 %). Bootstrap: KS corregido
+  0.008 [0.006, 0.022]; sesgo corregido no distinguible de cero.
 - Paridad (`docs/parity.md`): rust ≡ réplica NumPy (5e-4); rust vs xsdba con
-  nodos midpoint P99 0.075 mm, máx 0.43; cmethods no corrige días húmedos
-  (KS 0.147 = crudo); QDM rust vs xsdba máx 0.25 mm (KS 0.017 vs 0.021);
+  nodos midpoint P99 0.073 mm, máx 0.43; cmethods no corrige días húmedos
+  (KS 0.148 = crudo); QDM rust vs xsdba máx 0.17 mm (KS 0.018 vs 0.021);
   MBCn vs xsdba.MBCn estadísticamente equivalentes. **Retirado**: "QDM
   propio mejor que xsdba (0.0147 vs 0.0301)", no se reproduce.
 - **MBCn tiene dos formas** (2026-12-02): `mbcn_projection(obs, hist, proj,
@@ -47,26 +52,27 @@ Cachés: `data/stations/hourly/` (vigentes); `data/stations/gmt/`,
   de cambio; contrastada paso a paso con la función `MBCn` del paquete R
   `MBC`; binding Python devuelve `(hist, proj)`); `mbcn(obs, model)` es la de
   dos muestras. Datos reales, validación: corr pr–temp obs −0.157, MBCn-3
-  −0.175, QM −0.185, crudo −0.236; media pr obs 0.655, MBCn-3 0.755, MBCn-2
-  1.058 (la de dos muestras impone el clima de calibración). Paridad vs
-  xsdba.MBCn: medias pr 0.801 vs 0.788, temp 14.53 vs 14.54. Correr el
+  −0.174, QM −0.181, crudo −0.231; media pr obs 0.655, MBCn-3 0.752, MBCn-2
+  1.043 (la de dos muestras impone el clima de calibración). Paridad vs
+  xsdba.MBCn: medias pr 0.795 vs 0.791, temp 14.53 vs 14.54. Correr el
   paquete R `MBC` sigue pendiente (R no instalado).
-- Predictores (`docs/predictors.md`): EQM (1.952), regresión-all (1.941) y
-  análogos k=10-all (1.944) EMPATAN en RMSE; solo el EQM mantiene además la
-  distribución (KS 0.009 vs 0.35 y 0.20); análogos k=1-all mejor KS (0.004).
+- Predictores (`docs/predictors.md`): análogos k=10-all (1.931), regresión
+  (1.937–1.965) y EQM (1.957) EMPATAN en RMSE; solo el EQM mantiene además
+  la distribución (KS 0.011 vs 0.20 y 0.12–0.36); análogos k=1-all mejor KS
+  (0.0056).
 - 9 estaciones (`docs/multistation.md`): el EQM mejora el KS en las 9;
-  reducción media 90 % donde KS crudo > 0.1. Arica: con 100 cuantiles el
+  reducción media 91 % donde KS crudo > 0.1. Arica: con 100 cuantiles el
   total corregido es −100 % con KS 0.003 (el KS no valida en hiperárido).
 - **Split inverso**: con 1950–2018 el residuo del EQM es antisimétrico
   (±11–36 %) y QDM no lo arregla; con 1979–2018 cae a ±6 % en 6 de 7 (queda
-  Punta Arenas ±13 %) y ERA5 sí reproduce la megasequía (Santiago: obs
+  Punta Arenas ±13–14 %) y ERA5 sí reproduce la megasequía (Santiago: obs
   −14.9 %, ERA5 −13.9 %). El residuo era el quiebre de ERA5 y el salto de
   Coyhaique: el split inverso sirve como control de calidad de datos.
 - GCM (`docs/gcm-validation.md`, cal 1979–1999): todos a KS ≤ 0.03; el signo
   del residuo sigue la diferencia entre el cambio del GCM y el observado.
 - Cuencas (`docs/basins.md`): la corrección ayuda en Perquilauquén
-  (0.804 → 0.848) y Las Ramadas (0.335 → 0.371), neutra en Itata, empeora
-  en Choapa (0.687 → 0.621). Pluviales robustas (<0.01 ante cambios de
+  (0.805 → 0.848) y Las Ramadas (0.336 → 0.395), neutra en Itata, empeora
+  en Choapa (0.684 → 0.573). Pluviales robustas (<0.01 ante cambios de
   datos); nivales frágiles (hasta 0.09 y cambio de signo según la fuente de
   temperatura). rainflow: respaldo en
   `~/copias/proyectos/rainflow-2026-11-26.tar.zst` (incluye CAMELS-CL);
@@ -83,7 +89,7 @@ PDF vectorial + PNG de vista previa. Cada figura lee CSV de `paper/results/`
 (los experimentos ahora los escriben). Falta la Fig. 1 (diagrama de
 arquitectura, no es de datos). R no está instalado: figuras en matplotlib.
 
-**Scripts nuevos**: `era5_window.py`, `diagnose_era5_break.py`,
+**Scripts nuevos**: `docs_tables.py`, `era5_window.py`, `diagnose_era5_break.py`,
 `benchmark_grid.py`, `parity_mbcn.py`; `parity_quinta_normal.py` imprime
 todas las cifras de parity.md; `examples/paper_sensitivity.rs` (sensibilidad,
 bootstrap, split inverso). Entorno: `.venv` (Python 3.14) con

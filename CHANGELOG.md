@@ -32,6 +32,13 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
   aggregated over the 12–12 UTC observation day, for 1979–2018. ERA5 shows
   a level shift in 1979 at several stations. Every figure in `docs/` was
   regenerated.
+- The hourly ERA5 aggregation now accounts for the API stamping each
+  precipitation value with the end of its accumulation hour, so the
+  12–12 UTC window uses stamps 13:00 to 12:00 (it previously summed
+  11:00–11:00 UTC). Figures change in the third decimal.
+- Every table in `docs/` is generated from `paper/results/*.csv` by
+  `scripts/docs_tables.py`; `--check` fails when a table is stale. The
+  parity, predictor, multivariate and basin experiments now write CSV.
 - `docs/basins.md`: `scripts/experiment_basins.py` reads the rainflow
   location from `RAINFLOW_HOME`; CR2MET follows the same 12–12 UTC day.
 - `docs/performance.md`: the 74–156× gap against xsdba is fixed xarray

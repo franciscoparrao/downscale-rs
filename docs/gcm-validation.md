@@ -1,6 +1,7 @@
 # Validación con GCMs reales (CMIP6)
 
-Fecha: 2026-06-15; cifras regeneradas el 2026-11-30 con el período
+Fecha: 2026-06-15; tablas generadas desde `paper/results/gcm_*.csv` con
+`scripts/docs_tables.py` (última regeneración 2026-12-04). Cifras con el período
 1979–2018 (calibración 1979–1999) y ERA5 puro en ventana 12–12 UTC.
 Reproducible con `scripts/fetch_gcm.py` (descarga) +
 `scripts/experiment_gcm.py` (vía bindings `downscale_rs`).
@@ -31,13 +32,15 @@ húmedos 10.1 %.
 
 ## Resultados
 
+<!-- table:gcm_highres -->
 | Fuente | KS crudo | KS corr | sesgo crudo | sesgo corr | húmedos crudo | húmedos corr |
 |---|---|---|---|---|---|---|
-| ERA5 (reanálisis) | 0.147 | 0.020 | +0.594 | −0.021 | 24.8 % | 11.0 % |
+| ERA5 (reanálisis) | 0.147 | 0.020 | +0.594 | −0.022 | 24.8 % | 11.4 % |
 | MRI-AGCM3-2-S | 0.126 | 0.016 | +0.542 | +0.137 | 20.4 % | 10.8 % |
 | EC-Earth3P-HR | 0.121 | 0.011 | +0.452 | −0.023 | 20.5 % | 10.1 % |
-| MPI-ESM1-2-XR | 0.058 | 0.019 | +0.376 | −0.034 | 13.8 % | 11.2 % |
+| MPI-ESM1-2-XR | 0.058 | 0.019 | +0.377 | −0.035 | 13.8 % | 11.2 % |
 | CMCC-CM2-VHR4 | 0.098 | 0.010 | +0.346 | −0.004 | 18.4 % | 10.4 % |
+<!-- /table -->
 
 (QM multiplicativo, 100 cuantiles, nodos midpoint. Frecuencia húmeda
 observada = 10.1 %.)
@@ -76,11 +79,13 @@ Pangeo CMIP6, zarr, sin autenticación) + `scripts/experiment_gcm_raw.py`;
 precipitación diaria, escenario `historical`, miembro `r1i1p1f1`, split por
 período. Observado: 291 mm/año, 10 % días húmedos.
 
+<!-- table:gcm_raw -->
 | Modelo | resolución | mm/año | días húm. | KS crudo | KS corr | sesgo crudo | sesgo corr |
 |---|---|---|---|---|---|---|---|
-| IPSL-CM6A-LR | 209 km | 1055 | 68 % | **0.675** | 0.028 | +2.09 | +0.13 |
+| IPSL-CM6A-LR | 209 km | 1055 | 68 % | 0.675 | 0.028 | +2.09 | +0.13 |
 | MPI-ESM1-2-LR | 208 km | 306 | 15 % | 0.146 | 0.017 | +0.04 | −0.05 |
 | CanESM5 | 311 km | 318 | 26 % | 0.595 | 0.018 | +0.07 | +0.02 |
+<!-- /table -->
 
 Gradiente **resolución → sesgo** (familia MPI, KS crudo vs estación):
 ERA5 ~25 km → 0.147 · MPI HighResMIP-XR ~10 km → **0.059** · MPI crudo LR

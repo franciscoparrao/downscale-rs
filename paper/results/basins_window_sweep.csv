@@ -1,0 +1,151 @@
+gauge,name,variable,start_hour_utc,corr
+8123001,Río Itata en Cholguán,p,0,0.7570
+8123001,Río Itata en Cholguán,p,1,0.7814
+8123001,Río Itata en Cholguán,p,2,0.8047
+8123001,Río Itata en Cholguán,p,3,0.8258
+8123001,Río Itata en Cholguán,p,4,0.8454
+8123001,Río Itata en Cholguán,p,5,0.8629
+8123001,Río Itata en Cholguán,p,6,0.8780
+8123001,Río Itata en Cholguán,p,7,0.8913
+8123001,Río Itata en Cholguán,p,8,0.9029
+8123001,Río Itata en Cholguán,p,9,0.9118
+8123001,Río Itata en Cholguán,p,10,0.9180
+8123001,Río Itata en Cholguán,p,11,0.9212
+8123001,Río Itata en Cholguán,p,12,0.9208
+8123001,Río Itata en Cholguán,p,13,0.9171
+8123001,Río Itata en Cholguán,p,14,0.9106
+8123001,Río Itata en Cholguán,p,15,0.9017
+8123001,Río Itata en Cholguán,p,16,0.8903
+8123001,Río Itata en Cholguán,p,17,0.8769
+8123001,Río Itata en Cholguán,p,18,0.8604
+8123001,Río Itata en Cholguán,p,19,0.8425
+8123001,Río Itata en Cholguán,p,20,0.8215
+8123001,Río Itata en Cholguán,p,21,0.7980
+8123001,Río Itata en Cholguán,p,22,0.7739
+8123001,Río Itata en Cholguán,p,23,0.7497
+8123001,Río Itata en Cholguán,p,24,0.7262
+7330001,Río Perquilauquén en San Manuel,p,0,0.7581
+7330001,Río Perquilauquén en San Manuel,p,1,0.7828
+7330001,Río Perquilauquén en San Manuel,p,2,0.8058
+7330001,Río Perquilauquén en San Manuel,p,3,0.8268
+7330001,Río Perquilauquén en San Manuel,p,4,0.8463
+7330001,Río Perquilauquén en San Manuel,p,5,0.8642
+7330001,Río Perquilauquén en San Manuel,p,6,0.8799
+7330001,Río Perquilauquén en San Manuel,p,7,0.8939
+7330001,Río Perquilauquén en San Manuel,p,8,0.9065
+7330001,Río Perquilauquén en San Manuel,p,9,0.9172
+7330001,Río Perquilauquén en San Manuel,p,10,0.9255
+7330001,Río Perquilauquén en San Manuel,p,11,0.9311
+7330001,Río Perquilauquén en San Manuel,p,12,0.9335
+7330001,Río Perquilauquén en San Manuel,p,13,0.9328
+7330001,Río Perquilauquén en San Manuel,p,14,0.9284
+7330001,Río Perquilauquén en San Manuel,p,15,0.9200
+7330001,Río Perquilauquén en San Manuel,p,16,0.9079
+7330001,Río Perquilauquén en San Manuel,p,17,0.8937
+7330001,Río Perquilauquén en San Manuel,p,18,0.8772
+7330001,Río Perquilauquén en San Manuel,p,19,0.8590
+7330001,Río Perquilauquén en San Manuel,p,20,0.8377
+7330001,Río Perquilauquén en San Manuel,p,21,0.8148
+7330001,Río Perquilauquén en San Manuel,p,22,0.7915
+7330001,Río Perquilauquén en San Manuel,p,23,0.7671
+7330001,Río Perquilauquén en San Manuel,p,24,0.7416
+4511002,Río Grande en Las Ramadas,p,0,0.5615
+4511002,Río Grande en Las Ramadas,p,1,0.5847
+4511002,Río Grande en Las Ramadas,p,2,0.6070
+4511002,Río Grande en Las Ramadas,p,3,0.6298
+4511002,Río Grande en Las Ramadas,p,4,0.6528
+4511002,Río Grande en Las Ramadas,p,5,0.6769
+4511002,Río Grande en Las Ramadas,p,6,0.6997
+4511002,Río Grande en Las Ramadas,p,7,0.7206
+4511002,Río Grande en Las Ramadas,p,8,0.7416
+4511002,Río Grande en Las Ramadas,p,9,0.7616
+4511002,Río Grande en Las Ramadas,p,10,0.7789
+4511002,Río Grande en Las Ramadas,p,11,0.7923
+4511002,Río Grande en Las Ramadas,p,12,0.8024
+4511002,Río Grande en Las Ramadas,p,13,0.8081
+4511002,Río Grande en Las Ramadas,p,14,0.8101
+4511002,Río Grande en Las Ramadas,p,15,0.8085
+4511002,Río Grande en Las Ramadas,p,16,0.8034
+4511002,Río Grande en Las Ramadas,p,17,0.7952
+4511002,Río Grande en Las Ramadas,p,18,0.7843
+4511002,Río Grande en Las Ramadas,p,19,0.7723
+4511002,Río Grande en Las Ramadas,p,20,0.7566
+4511002,Río Grande en Las Ramadas,p,21,0.7385
+4511002,Río Grande en Las Ramadas,p,22,0.7197
+4511002,Río Grande en Las Ramadas,p,23,0.7011
+4511002,Río Grande en Las Ramadas,p,24,0.6827
+4511002,Río Grande en Las Ramadas,tmean,0,0.8693
+4511002,Río Grande en Las Ramadas,tmean,1,0.8714
+4511002,Río Grande en Las Ramadas,tmean,2,0.8738
+4511002,Río Grande en Las Ramadas,tmean,3,0.8767
+4511002,Río Grande en Las Ramadas,tmean,4,0.8799
+4511002,Río Grande en Las Ramadas,tmean,5,0.8832
+4511002,Río Grande en Las Ramadas,tmean,6,0.8864
+4511002,Río Grande en Las Ramadas,tmean,7,0.8895
+4511002,Río Grande en Las Ramadas,tmean,8,0.8923
+4511002,Río Grande en Las Ramadas,tmean,9,0.8948
+4511002,Río Grande en Las Ramadas,tmean,10,0.8968
+4511002,Río Grande en Las Ramadas,tmean,11,0.8987
+4511002,Río Grande en Las Ramadas,tmean,12,0.8998
+4511002,Río Grande en Las Ramadas,tmean,13,0.9000
+4511002,Río Grande en Las Ramadas,tmean,14,0.8995
+4511002,Río Grande en Las Ramadas,tmean,15,0.8986
+4511002,Río Grande en Las Ramadas,tmean,16,0.8974
+4511002,Río Grande en Las Ramadas,tmean,17,0.8958
+4511002,Río Grande en Las Ramadas,tmean,18,0.8939
+4511002,Río Grande en Las Ramadas,tmean,19,0.8916
+4511002,Río Grande en Las Ramadas,tmean,20,0.8889
+4511002,Río Grande en Las Ramadas,tmean,21,0.8861
+4511002,Río Grande en Las Ramadas,tmean,22,0.8830
+4511002,Río Grande en Las Ramadas,tmean,23,0.8803
+4511002,Río Grande en Las Ramadas,tmean,24,0.8781
+4703002,Río Choapa en Cuncumén,p,0,0.7169
+4703002,Río Choapa en Cuncumén,p,1,0.7394
+4703002,Río Choapa en Cuncumén,p,2,0.7608
+4703002,Río Choapa en Cuncumén,p,3,0.7813
+4703002,Río Choapa en Cuncumén,p,4,0.8014
+4703002,Río Choapa en Cuncumén,p,5,0.8204
+4703002,Río Choapa en Cuncumén,p,6,0.8383
+4703002,Río Choapa en Cuncumén,p,7,0.8553
+4703002,Río Choapa en Cuncumén,p,8,0.8714
+4703002,Río Choapa en Cuncumén,p,9,0.8857
+4703002,Río Choapa en Cuncumén,p,10,0.8976
+4703002,Río Choapa en Cuncumén,p,11,0.9066
+4703002,Río Choapa en Cuncumén,p,12,0.9123
+4703002,Río Choapa en Cuncumén,p,13,0.9148
+4703002,Río Choapa en Cuncumén,p,14,0.9144
+4703002,Río Choapa en Cuncumén,p,15,0.9114
+4703002,Río Choapa en Cuncumén,p,16,0.9052
+4703002,Río Choapa en Cuncumén,p,17,0.8963
+4703002,Río Choapa en Cuncumén,p,18,0.8838
+4703002,Río Choapa en Cuncumén,p,19,0.8691
+4703002,Río Choapa en Cuncumén,p,20,0.8516
+4703002,Río Choapa en Cuncumén,p,21,0.8319
+4703002,Río Choapa en Cuncumén,p,22,0.8106
+4703002,Río Choapa en Cuncumén,p,23,0.7877
+4703002,Río Choapa en Cuncumén,p,24,0.7638
+4703002,Río Choapa en Cuncumén,tmean,0,0.9090
+4703002,Río Choapa en Cuncumén,tmean,1,0.9117
+4703002,Río Choapa en Cuncumén,tmean,2,0.9143
+4703002,Río Choapa en Cuncumén,tmean,3,0.9169
+4703002,Río Choapa en Cuncumén,tmean,4,0.9195
+4703002,Río Choapa en Cuncumén,tmean,5,0.9221
+4703002,Río Choapa en Cuncumén,tmean,6,0.9246
+4703002,Río Choapa en Cuncumén,tmean,7,0.9269
+4703002,Río Choapa en Cuncumén,tmean,8,0.9290
+4703002,Río Choapa en Cuncumén,tmean,9,0.9310
+4703002,Río Choapa en Cuncumén,tmean,10,0.9327
+4703002,Río Choapa en Cuncumén,tmean,11,0.9341
+4703002,Río Choapa en Cuncumén,tmean,12,0.9351
+4703002,Río Choapa en Cuncumén,tmean,13,0.9357
+4703002,Río Choapa en Cuncumén,tmean,14,0.9359
+4703002,Río Choapa en Cuncumén,tmean,15,0.9357
+4703002,Río Choapa en Cuncumén,tmean,16,0.9354
+4703002,Río Choapa en Cuncumén,tmean,17,0.9347
+4703002,Río Choapa en Cuncumén,tmean,18,0.9337
+4703002,Río Choapa en Cuncumén,tmean,19,0.9323
+4703002,Río Choapa en Cuncumén,tmean,20,0.9307
+4703002,Río Choapa en Cuncumén,tmean,21,0.9289
+4703002,Río Choapa en Cuncumén,tmean,22,0.9269
+4703002,Río Choapa en Cuncumén,tmean,23,0.9252
+4703002,Río Choapa en Cuncumén,tmean,24,0.9236

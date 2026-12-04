@@ -1,226 +1,226 @@
 station,lat,start_hour_utc,corr
-Arica,-18.3500,0,0.0508
-Arica,-18.3500,1,0.0520
-Arica,-18.3500,2,0.0537
-Arica,-18.3500,3,0.0547
-Arica,-18.3500,4,0.0565
-Arica,-18.3500,5,0.0566
-Arica,-18.3500,6,0.0589
-Arica,-18.3500,7,0.0598
-Arica,-18.3500,8,0.0619
-Arica,-18.3500,9,0.0626
-Arica,-18.3500,10,0.0628
-Arica,-18.3500,11,0.0642
-Arica,-18.3500,12,0.0639
-Arica,-18.3500,13,0.0647
-Arica,-18.3500,14,0.0675
-Arica,-18.3500,15,0.0691
-Arica,-18.3500,16,0.0696
-Arica,-18.3500,17,0.0689
-Arica,-18.3500,18,0.0681
-Arica,-18.3500,19,0.0672
-Arica,-18.3500,20,0.0667
-Arica,-18.3500,21,0.0657
-Arica,-18.3500,22,0.0653
-Arica,-18.3500,23,0.0643
+Arica,-18.3500,0,0.0520
+Arica,-18.3500,1,0.0537
+Arica,-18.3500,2,0.0547
+Arica,-18.3500,3,0.0565
+Arica,-18.3500,4,0.0566
+Arica,-18.3500,5,0.0589
+Arica,-18.3500,6,0.0598
+Arica,-18.3500,7,0.0619
+Arica,-18.3500,8,0.0626
+Arica,-18.3500,9,0.0628
+Arica,-18.3500,10,0.0642
+Arica,-18.3500,11,0.0639
+Arica,-18.3500,12,0.0647
+Arica,-18.3500,13,0.0675
+Arica,-18.3500,14,0.0691
+Arica,-18.3500,15,0.0696
+Arica,-18.3500,16,0.0689
+Arica,-18.3500,17,0.0681
+Arica,-18.3500,18,0.0672
+Arica,-18.3500,19,0.0667
+Arica,-18.3500,20,0.0657
+Arica,-18.3500,21,0.0653
+Arica,-18.3500,22,0.0643
+Arica,-18.3500,23,0.0633
 Arica,-18.3500,24,0.0633
-Antofagasta,-23.4500,0,0.2462
-Antofagasta,-23.4500,1,0.2504
-Antofagasta,-23.4500,2,0.2535
-Antofagasta,-23.4500,3,0.2518
-Antofagasta,-23.4500,4,0.2459
-Antofagasta,-23.4500,5,0.2506
-Antofagasta,-23.4500,6,0.2694
-Antofagasta,-23.4500,7,0.3137
-Antofagasta,-23.4500,8,0.3498
-Antofagasta,-23.4500,9,0.3819
-Antofagasta,-23.4500,10,0.4124
-Antofagasta,-23.4500,11,0.4382
-Antofagasta,-23.4500,12,0.4585
-Antofagasta,-23.4500,13,0.4621
-Antofagasta,-23.4500,14,0.4575
-Antofagasta,-23.4500,15,0.4494
-Antofagasta,-23.4500,16,0.4348
-Antofagasta,-23.4500,17,0.4146
-Antofagasta,-23.4500,18,0.3926
-Antofagasta,-23.4500,19,0.3677
-Antofagasta,-23.4500,20,0.3533
-Antofagasta,-23.4500,21,0.3338
-Antofagasta,-23.4500,22,0.3231
-Antofagasta,-23.4500,23,0.3189
-Antofagasta,-23.4500,24,0.3158
-La Serena,-29.9200,0,0.4212
-La Serena,-29.9200,1,0.4408
-La Serena,-29.9200,2,0.4595
-La Serena,-29.9200,3,0.4771
-La Serena,-29.9200,4,0.4951
-La Serena,-29.9200,5,0.5130
-La Serena,-29.9200,6,0.5318
-La Serena,-29.9200,7,0.5505
-La Serena,-29.9200,8,0.5684
-La Serena,-29.9200,9,0.5826
-La Serena,-29.9200,10,0.5939
-La Serena,-29.9200,11,0.6017
-La Serena,-29.9200,12,0.6084
-La Serena,-29.9200,13,0.6118
-La Serena,-29.9200,14,0.6100
-La Serena,-29.9200,15,0.6038
-La Serena,-29.9200,16,0.5954
-La Serena,-29.9200,17,0.5831
-La Serena,-29.9200,18,0.5726
-La Serena,-29.9200,19,0.5599
-La Serena,-29.9200,20,0.5467
-La Serena,-29.9200,21,0.5310
-La Serena,-29.9200,22,0.5135
-La Serena,-29.9200,23,0.4962
-La Serena,-29.9200,24,0.4783
-Santiago,-33.4500,0,0.5263
-Santiago,-33.4500,1,0.5483
-Santiago,-33.4500,2,0.5692
-Santiago,-33.4500,3,0.5886
-Santiago,-33.4500,4,0.6054
-Santiago,-33.4500,5,0.6204
-Santiago,-33.4500,6,0.6334
-Santiago,-33.4500,7,0.6449
-Santiago,-33.4500,8,0.6576
-Santiago,-33.4500,9,0.6683
-Santiago,-33.4500,10,0.6776
-Santiago,-33.4500,11,0.6845
-Santiago,-33.4500,12,0.6888
-Santiago,-33.4500,13,0.6901
-Santiago,-33.4500,14,0.6887
-Santiago,-33.4500,15,0.6849
-Santiago,-33.4500,16,0.6787
-Santiago,-33.4500,17,0.6697
-Santiago,-33.4500,18,0.6582
-Santiago,-33.4500,19,0.6437
-Santiago,-33.4500,20,0.6258
-Santiago,-33.4500,21,0.6060
-Santiago,-33.4500,22,0.5859
-Santiago,-33.4500,23,0.5656
-Santiago,-33.4500,24,0.5451
-Concepción,-36.7800,0,0.4894
-Concepción,-36.7800,1,0.5124
-Concepción,-36.7800,2,0.5354
-Concepción,-36.7800,3,0.5586
-Concepción,-36.7800,4,0.5813
-Concepción,-36.7800,5,0.6042
-Concepción,-36.7800,6,0.6259
-Concepción,-36.7800,7,0.6452
-Concepción,-36.7800,8,0.6631
-Concepción,-36.7800,9,0.6801
-Concepción,-36.7800,10,0.6953
-Concepción,-36.7800,11,0.7082
-Concepción,-36.7800,12,0.7175
-Concepción,-36.7800,13,0.7230
-Concepción,-36.7800,14,0.7245
-Concepción,-36.7800,15,0.7222
-Concepción,-36.7800,16,0.7171
-Concepción,-36.7800,17,0.7093
-Concepción,-36.7800,18,0.6996
-Concepción,-36.7800,19,0.6879
-Concepción,-36.7800,20,0.6740
-Concepción,-36.7800,21,0.6579
-Concepción,-36.7800,22,0.6410
-Concepción,-36.7800,23,0.6227
-Concepción,-36.7800,24,0.6028
-Valdivia,-39.6500,0,0.5386
-Valdivia,-39.6500,1,0.5597
-Valdivia,-39.6500,2,0.5806
-Valdivia,-39.6500,3,0.6009
-Valdivia,-39.6500,4,0.6201
-Valdivia,-39.6500,5,0.6388
-Valdivia,-39.6500,6,0.6560
-Valdivia,-39.6500,7,0.6716
-Valdivia,-39.6500,8,0.6870
-Valdivia,-39.6500,9,0.7009
-Valdivia,-39.6500,10,0.7127
-Valdivia,-39.6500,11,0.7218
-Valdivia,-39.6500,12,0.7275
-Valdivia,-39.6500,13,0.7299
-Valdivia,-39.6500,14,0.7296
-Valdivia,-39.6500,15,0.7265
-Valdivia,-39.6500,16,0.7204
-Valdivia,-39.6500,17,0.7116
-Valdivia,-39.6500,18,0.6998
-Valdivia,-39.6500,19,0.6857
-Valdivia,-39.6500,20,0.6705
-Valdivia,-39.6500,21,0.6531
-Valdivia,-39.6500,22,0.6352
-Valdivia,-39.6500,23,0.6166
-Valdivia,-39.6500,24,0.5973
-Puerto Montt,-41.4400,0,0.4802
-Puerto Montt,-41.4400,1,0.5005
-Puerto Montt,-41.4400,2,0.5201
-Puerto Montt,-41.4400,3,0.5389
-Puerto Montt,-41.4400,4,0.5567
-Puerto Montt,-41.4400,5,0.5730
-Puerto Montt,-41.4400,6,0.5882
-Puerto Montt,-41.4400,7,0.6029
-Puerto Montt,-41.4400,8,0.6183
-Puerto Montt,-41.4400,9,0.6325
-Puerto Montt,-41.4400,10,0.6447
-Puerto Montt,-41.4400,11,0.6541
-Puerto Montt,-41.4400,12,0.6601
-Puerto Montt,-41.4400,13,0.6628
-Puerto Montt,-41.4400,14,0.6619
-Puerto Montt,-41.4400,15,0.6577
-Puerto Montt,-41.4400,16,0.6507
-Puerto Montt,-41.4400,17,0.6412
-Puerto Montt,-41.4400,18,0.6294
-Puerto Montt,-41.4400,19,0.6160
-Puerto Montt,-41.4400,20,0.5999
-Puerto Montt,-41.4400,21,0.5820
-Puerto Montt,-41.4400,22,0.5628
-Puerto Montt,-41.4400,23,0.5433
-Puerto Montt,-41.4400,24,0.5241
-Coyhaique,-45.5900,0,0.4423
-Coyhaique,-45.5900,1,0.4620
-Coyhaique,-45.5900,2,0.4803
-Coyhaique,-45.5900,3,0.4972
-Coyhaique,-45.5900,4,0.5133
-Coyhaique,-45.5900,5,0.5283
-Coyhaique,-45.5900,6,0.5414
-Coyhaique,-45.5900,7,0.5526
-Coyhaique,-45.5900,8,0.5633
-Coyhaique,-45.5900,9,0.5724
-Coyhaique,-45.5900,10,0.5800
-Coyhaique,-45.5900,11,0.5851
-Coyhaique,-45.5900,12,0.5875
-Coyhaique,-45.5900,13,0.5874
-Coyhaique,-45.5900,14,0.5844
-Coyhaique,-45.5900,15,0.5787
-Coyhaique,-45.5900,16,0.5706
-Coyhaique,-45.5900,17,0.5608
-Coyhaique,-45.5900,18,0.5488
-Coyhaique,-45.5900,19,0.5342
-Coyhaique,-45.5900,20,0.5173
-Coyhaique,-45.5900,21,0.4989
-Coyhaique,-45.5900,22,0.4799
-Coyhaique,-45.5900,23,0.4607
-Coyhaique,-45.5900,24,0.4416
-Punta Arenas,-53.0000,0,0.2879
-Punta Arenas,-53.0000,1,0.3058
-Punta Arenas,-53.0000,2,0.3227
-Punta Arenas,-53.0000,3,0.3393
-Punta Arenas,-53.0000,4,0.3555
-Punta Arenas,-53.0000,5,0.3717
-Punta Arenas,-53.0000,6,0.3859
-Punta Arenas,-53.0000,7,0.3992
-Punta Arenas,-53.0000,8,0.4127
-Punta Arenas,-53.0000,9,0.4246
-Punta Arenas,-53.0000,10,0.4342
-Punta Arenas,-53.0000,11,0.4406
-Punta Arenas,-53.0000,12,0.4444
-Punta Arenas,-53.0000,13,0.4449
-Punta Arenas,-53.0000,14,0.4420
-Punta Arenas,-53.0000,15,0.4359
-Punta Arenas,-53.0000,16,0.4276
-Punta Arenas,-53.0000,17,0.4175
-Punta Arenas,-53.0000,18,0.4052
-Punta Arenas,-53.0000,19,0.3909
-Punta Arenas,-53.0000,20,0.3744
-Punta Arenas,-53.0000,21,0.3576
-Punta Arenas,-53.0000,22,0.3403
-Punta Arenas,-53.0000,23,0.3226
-Punta Arenas,-53.0000,24,0.3041
+Antofagasta,-23.4500,0,0.2504
+Antofagasta,-23.4500,1,0.2535
+Antofagasta,-23.4500,2,0.2518
+Antofagasta,-23.4500,3,0.2459
+Antofagasta,-23.4500,4,0.2506
+Antofagasta,-23.4500,5,0.2694
+Antofagasta,-23.4500,6,0.3137
+Antofagasta,-23.4500,7,0.3498
+Antofagasta,-23.4500,8,0.3819
+Antofagasta,-23.4500,9,0.4124
+Antofagasta,-23.4500,10,0.4382
+Antofagasta,-23.4500,11,0.4585
+Antofagasta,-23.4500,12,0.4621
+Antofagasta,-23.4500,13,0.4575
+Antofagasta,-23.4500,14,0.4494
+Antofagasta,-23.4500,15,0.4348
+Antofagasta,-23.4500,16,0.4146
+Antofagasta,-23.4500,17,0.3926
+Antofagasta,-23.4500,18,0.3677
+Antofagasta,-23.4500,19,0.3533
+Antofagasta,-23.4500,20,0.3338
+Antofagasta,-23.4500,21,0.3231
+Antofagasta,-23.4500,22,0.3189
+Antofagasta,-23.4500,23,0.3158
+Antofagasta,-23.4500,24,0.3133
+La Serena,-29.9200,0,0.4408
+La Serena,-29.9200,1,0.4595
+La Serena,-29.9200,2,0.4771
+La Serena,-29.9200,3,0.4951
+La Serena,-29.9200,4,0.5130
+La Serena,-29.9200,5,0.5318
+La Serena,-29.9200,6,0.5505
+La Serena,-29.9200,7,0.5684
+La Serena,-29.9200,8,0.5826
+La Serena,-29.9200,9,0.5939
+La Serena,-29.9200,10,0.6017
+La Serena,-29.9200,11,0.6084
+La Serena,-29.9200,12,0.6118
+La Serena,-29.9200,13,0.6100
+La Serena,-29.9200,14,0.6038
+La Serena,-29.9200,15,0.5954
+La Serena,-29.9200,16,0.5831
+La Serena,-29.9200,17,0.5726
+La Serena,-29.9200,18,0.5599
+La Serena,-29.9200,19,0.5467
+La Serena,-29.9200,20,0.5310
+La Serena,-29.9200,21,0.5135
+La Serena,-29.9200,22,0.4962
+La Serena,-29.9200,23,0.4783
+La Serena,-29.9200,24,0.4579
+Santiago,-33.4500,0,0.5483
+Santiago,-33.4500,1,0.5692
+Santiago,-33.4500,2,0.5886
+Santiago,-33.4500,3,0.6054
+Santiago,-33.4500,4,0.6204
+Santiago,-33.4500,5,0.6334
+Santiago,-33.4500,6,0.6449
+Santiago,-33.4500,7,0.6576
+Santiago,-33.4500,8,0.6683
+Santiago,-33.4500,9,0.6776
+Santiago,-33.4500,10,0.6845
+Santiago,-33.4500,11,0.6888
+Santiago,-33.4500,12,0.6901
+Santiago,-33.4500,13,0.6887
+Santiago,-33.4500,14,0.6849
+Santiago,-33.4500,15,0.6787
+Santiago,-33.4500,16,0.6697
+Santiago,-33.4500,17,0.6582
+Santiago,-33.4500,18,0.6437
+Santiago,-33.4500,19,0.6258
+Santiago,-33.4500,20,0.6060
+Santiago,-33.4500,21,0.5859
+Santiago,-33.4500,22,0.5656
+Santiago,-33.4500,23,0.5451
+Santiago,-33.4500,24,0.5239
+Concepción,-36.7800,0,0.5124
+Concepción,-36.7800,1,0.5354
+Concepción,-36.7800,2,0.5586
+Concepción,-36.7800,3,0.5813
+Concepción,-36.7800,4,0.6042
+Concepción,-36.7800,5,0.6259
+Concepción,-36.7800,6,0.6452
+Concepción,-36.7800,7,0.6631
+Concepción,-36.7800,8,0.6801
+Concepción,-36.7800,9,0.6953
+Concepción,-36.7800,10,0.7082
+Concepción,-36.7800,11,0.7175
+Concepción,-36.7800,12,0.7230
+Concepción,-36.7800,13,0.7245
+Concepción,-36.7800,14,0.7222
+Concepción,-36.7800,15,0.7171
+Concepción,-36.7800,16,0.7093
+Concepción,-36.7800,17,0.6996
+Concepción,-36.7800,18,0.6879
+Concepción,-36.7800,19,0.6740
+Concepción,-36.7800,20,0.6579
+Concepción,-36.7800,21,0.6410
+Concepción,-36.7800,22,0.6227
+Concepción,-36.7800,23,0.6028
+Concepción,-36.7800,24,0.5822
+Valdivia,-39.6500,0,0.5597
+Valdivia,-39.6500,1,0.5806
+Valdivia,-39.6500,2,0.6009
+Valdivia,-39.6500,3,0.6201
+Valdivia,-39.6500,4,0.6388
+Valdivia,-39.6500,5,0.6560
+Valdivia,-39.6500,6,0.6716
+Valdivia,-39.6500,7,0.6870
+Valdivia,-39.6500,8,0.7009
+Valdivia,-39.6500,9,0.7127
+Valdivia,-39.6500,10,0.7218
+Valdivia,-39.6500,11,0.7275
+Valdivia,-39.6500,12,0.7299
+Valdivia,-39.6500,13,0.7296
+Valdivia,-39.6500,14,0.7265
+Valdivia,-39.6500,15,0.7204
+Valdivia,-39.6500,16,0.7116
+Valdivia,-39.6500,17,0.6998
+Valdivia,-39.6500,18,0.6857
+Valdivia,-39.6500,19,0.6705
+Valdivia,-39.6500,20,0.6531
+Valdivia,-39.6500,21,0.6352
+Valdivia,-39.6500,22,0.6166
+Valdivia,-39.6500,23,0.5973
+Valdivia,-39.6500,24,0.5779
+Puerto Montt,-41.4400,0,0.5005
+Puerto Montt,-41.4400,1,0.5201
+Puerto Montt,-41.4400,2,0.5389
+Puerto Montt,-41.4400,3,0.5567
+Puerto Montt,-41.4400,4,0.5730
+Puerto Montt,-41.4400,5,0.5882
+Puerto Montt,-41.4400,6,0.6029
+Puerto Montt,-41.4400,7,0.6183
+Puerto Montt,-41.4400,8,0.6325
+Puerto Montt,-41.4400,9,0.6447
+Puerto Montt,-41.4400,10,0.6541
+Puerto Montt,-41.4400,11,0.6601
+Puerto Montt,-41.4400,12,0.6628
+Puerto Montt,-41.4400,13,0.6619
+Puerto Montt,-41.4400,14,0.6577
+Puerto Montt,-41.4400,15,0.6507
+Puerto Montt,-41.4400,16,0.6412
+Puerto Montt,-41.4400,17,0.6294
+Puerto Montt,-41.4400,18,0.6160
+Puerto Montt,-41.4400,19,0.5999
+Puerto Montt,-41.4400,20,0.5820
+Puerto Montt,-41.4400,21,0.5628
+Puerto Montt,-41.4400,22,0.5433
+Puerto Montt,-41.4400,23,0.5241
+Puerto Montt,-41.4400,24,0.5046
+Coyhaique,-45.5900,0,0.4620
+Coyhaique,-45.5900,1,0.4803
+Coyhaique,-45.5900,2,0.4972
+Coyhaique,-45.5900,3,0.5133
+Coyhaique,-45.5900,4,0.5283
+Coyhaique,-45.5900,5,0.5414
+Coyhaique,-45.5900,6,0.5526
+Coyhaique,-45.5900,7,0.5633
+Coyhaique,-45.5900,8,0.5724
+Coyhaique,-45.5900,9,0.5800
+Coyhaique,-45.5900,10,0.5851
+Coyhaique,-45.5900,11,0.5875
+Coyhaique,-45.5900,12,0.5874
+Coyhaique,-45.5900,13,0.5844
+Coyhaique,-45.5900,14,0.5787
+Coyhaique,-45.5900,15,0.5706
+Coyhaique,-45.5900,16,0.5608
+Coyhaique,-45.5900,17,0.5488
+Coyhaique,-45.5900,18,0.5342
+Coyhaique,-45.5900,19,0.5173
+Coyhaique,-45.5900,20,0.4989
+Coyhaique,-45.5900,21,0.4799
+Coyhaique,-45.5900,22,0.4607
+Coyhaique,-45.5900,23,0.4416
+Coyhaique,-45.5900,24,0.4221
+Punta Arenas,-53.0000,0,0.3058
+Punta Arenas,-53.0000,1,0.3227
+Punta Arenas,-53.0000,2,0.3393
+Punta Arenas,-53.0000,3,0.3555
+Punta Arenas,-53.0000,4,0.3717
+Punta Arenas,-53.0000,5,0.3859
+Punta Arenas,-53.0000,6,0.3992
+Punta Arenas,-53.0000,7,0.4127
+Punta Arenas,-53.0000,8,0.4246
+Punta Arenas,-53.0000,9,0.4342
+Punta Arenas,-53.0000,10,0.4406
+Punta Arenas,-53.0000,11,0.4444
+Punta Arenas,-53.0000,12,0.4449
+Punta Arenas,-53.0000,13,0.4420
+Punta Arenas,-53.0000,14,0.4359
+Punta Arenas,-53.0000,15,0.4276
+Punta Arenas,-53.0000,16,0.4175
+Punta Arenas,-53.0000,17,0.4052
+Punta Arenas,-53.0000,18,0.3909
+Punta Arenas,-53.0000,19,0.3744
+Punta Arenas,-53.0000,20,0.3576
+Punta Arenas,-53.0000,21,0.3403
+Punta Arenas,-53.0000,22,0.3226
+Punta Arenas,-53.0000,23,0.3041
+Punta Arenas,-53.0000,24,0.2855

@@ -21,6 +21,8 @@ from era5_window import PERIOD_START
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 PARITY = DATA / "parity"
+RESULTS = ROOT / "paper" / "results"
+QUALITY, DIFFS = [], []  # filas de paper/results/parity_quality.csv y parity_diffs.csv
 N_QUANTILES = 100
 CALIB_FRAC = 0.7
 
@@ -113,16 +115,23 @@ def compare():
 
     print("\n== diferencias entre implementaciones ==")
     for name, a, b in [("rust-xsdba", rust, xc), ("rust-cmethods", rust, cm)]:
-        d = np.abs(a - b)
-        print(
-            f"{name:15s} med={np.median(d):.4f} P90={np.percentile(d, 90):.4f} "
-            f"P99={np.percentile(d, 99):.4f} rmsd={np.sqrt(np.mean(d**2)):.4f} "
-            f"max={d.max():.4f}"
-        )
+        record_diff(name, a, b)
 
     print("\n== calidad vs obs (holdout) ==")
     for name, a in [("raw", raw), ("rust", rust), ("xsdba", xc), ("cmethods", cm)]:
         print(f"{name:10s} KS={ks(a, obs):.4f} sesgo={np.mean(a) - np.mean(obs):+.4f}")
+        QUALITY.append((name, ks(a, obs), np.mean(a) - np.mean(obs),
+                        np.percentile(a, 95), a.sum()))
+    QUALITY.append(("obs", np.nan, np.nan, np.percentile(obs, 95), obs.sum()))
+
+
+def record_diff(name, a, b):
+    d = np.abs(a - b)
+    row = (name, np.median(d), np.percentile(d, 90), np.percentile(d, 99),
+           np.sqrt(np.mean(d**2)), d.max())
+    print(f"{name:22s} med={row[1]:.4f} P90={row[2]:.4f} P99={row[3]:.4f} "
+          f"rmsd={row[4]:.4f} max={row[5]:.4f}")
+    DIFFS.append(row)
 
 
 def numpy_replica(obs_cal, mod_cal, x, n=N_QUANTILES):
@@ -148,13 +157,7 @@ def extended():
     obs, raw = col("obs_val"), col("model_val")
     obs_cal, mod_cal = col("obs_cal"), col("model_cal")
 
-    def diff(name, a, b):
-        d = np.abs(a - b)
-        print(
-            f"{name:22s} med={np.median(d):.4f} P90={np.percentile(d, 90):.4f} "
-            f"P99={np.percentile(d, 99):.4f} rmsd={np.sqrt(np.mean(d**2)):.4f} "
-            f"max={d.max():.4f}"
-        )
+    diff = record_diff
 
     print("\n== P95 y total (holdout) ==")
     for name, a in [("raw", raw), ("rust", rust), ("xsdba", xc), ("cmethods", cm), ("obs", obs)]:
@@ -179,6 +182,14 @@ def extended():
     print("\n== QDM multiplicativo, nodos midpoint ==")
     diff("rust QDM-xsdba QDM", rq, xq)
     print(f"KS vs obs: rust {ks(rq, obs):.4f}  xsdba {ks(xq, obs):.4f}")
+    QUALITY.extend([("rust QDM", ks(rq, obs), np.mean(rq) - np.mean(obs),
+                     np.percentile(rq, 95), rq.sum()),
+                    ("xsdba QDM", ks(xq, obs), np.mean(xq) - np.mean(obs),
+                     np.percentile(xq, 95), xq.sum())])
+    pd.DataFrame(QUALITY, columns=["series", "ks", "mean_bias", "p95", "total"]).to_csv(
+        RESULTS / "parity_quality.csv", index=False, float_format="%.5f")
+    pd.DataFrame(DIFFS, columns=["pair", "median", "p90", "p99", "rmsd", "max"]).to_csv(
+        RESULTS / "parity_diffs.csv", index=False, float_format="%.5f")
 
 
 if __name__ == "__main__":

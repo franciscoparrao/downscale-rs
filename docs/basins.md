@@ -1,8 +1,9 @@
 # Cadena multi-cuenca: downscale-rs → rainflow
 
-Fecha: 2026-06-19; cifras regeneradas el 2026-11-30 con ERA5 puro
+Fecha: 2026-06-19; cifras regeneradas el 2026-12-04 con ERA5 puro
 (`models=era5`) horario, agregado de 12 a 12 UTC, y rainflow en el commit
-`0e6d775`.
+`0e6d775`. Las tablas de ventana, KS y KGE se generan desde
+`paper/results/basins*.csv` con `scripts/docs_tables.py`.
 Reproducible con `scripts/experiment_basins.py` (vía
 bindings `downscale_rs` + binario `rainflow`; la variable `RAINFLOW_HOME`
 indica la raíz de ese proyecto). Cuencas CAMELS-CL
@@ -30,37 +31,44 @@ cruda / ERA5 corregida) calibran el modelo con el split-sample de Klemeš.
 Correlación diaria entre CR2MET y ERA5 según la hora UTC en que empieza la
 ventana de 24 h de ERA5:
 
-| cuenca | variable | 0 h | 4 h | 8 h | 12 h | 16 h | 20 h |
-|---|---|---|---|---|---|---|---|
-| Itata | precipitación | 0.731 | 0.826 | 0.891 | **0.921** | 0.902 | 0.843 |
-| Perquilauquén | precipitación | 0.732 | 0.827 | 0.894 | **0.931** | 0.920 | 0.859 |
-| Las Ramadas | precipitación | 0.537 | 0.630 | 0.721 | 0.792 | **0.808** | 0.772 |
-| Las Ramadas | temperatura | 0.893 | 0.901 | 0.910 | **0.916** | 0.911 | 0.902 |
-| Choapa | precipitación | 0.692 | 0.781 | 0.855 | 0.907 | **0.911** | 0.869 |
-| Choapa | temperatura | 0.929 | 0.938 | 0.944 | **0.948** | 0.945 | 0.938 |
+<!-- table:basins_window -->
+| cuenca | variable | 0 h | 4 h | 8 h | 12 h | 16 h | 20 h | Máximo (h) |
+|---|---|---|---|---|---|---|---|---|
+| Itata | precipitación | 0.757 | 0.845 | 0.903 | 0.921 | 0.890 | 0.822 | 11 |
+| Perquilauquén | precipitación | 0.758 | 0.846 | 0.906 | 0.933 | 0.908 | 0.838 | 12 |
+| Las Ramadas | precipitación | 0.561 | 0.653 | 0.742 | 0.802 | 0.803 | 0.757 | 14 |
+| Las Ramadas | temperatura | 0.869 | 0.880 | 0.892 | 0.900 | 0.897 | 0.889 | 13 |
+| Choapa | precipitación | 0.717 | 0.801 | 0.871 | 0.912 | 0.905 | 0.852 | 13 |
+| Choapa | temperatura | 0.909 | 0.919 | 0.929 | 0.935 | 0.935 | 0.931 | 14 |
+<!-- /table -->
 
-El máximo está entre las 12 y las 16 UTC, igual que en las estaciones
+El máximo de la precipitación está entre las 11 y las 14 UTC y el de la
+temperatura entre las 13 y las 14 UTC, como en las estaciones
 (`docs/multistation.md`). Se usa 12 UTC para todo.
 
 ## Resultados
 
 ### (A) Sesgo de la precipitación de cuenca vs CR2MET (KS)
 
+<!-- table:basins_ks -->
 | cuenca | modelo | ERA5 cruda | ERA5 corregida |
 |---|---|---|---|
-| Itata | GR4J | 0.077 | **0.005** |
-| Perquilauquén | GR4J | 0.060 | **0.010** |
-| Las Ramadas | HBV | 0.142 | **0.008** |
-| Choapa | HBV | 0.266 | **0.007** |
+| Itata | GR4J | 0.079 | **0.007** |
+| Perquilauquén | GR4J | 0.059 | **0.011** |
+| Las Ramadas | HBV | 0.142 | **0.007** |
+| Choapa | HBV | 0.265 | **0.008** |
+<!-- /table -->
 
 ### (B) Impacto en el modelo (KGE de validación, split-sample)
 
+<!-- table:basins_kge -->
 | cuenca | modelo | CR2MET | ERA5 cruda | ERA5 corregida |
 |---|---|---|---|---|
-| Itata | GR4J | 0.767 | 0.817 | 0.812 |
-| Perquilauquén | GR4J | 0.842 | 0.804 | 0.848 |
-| Las Ramadas | HBV | 0.433 | 0.335 | 0.371 |
-| Choapa | HBV | 0.553 | 0.687 | 0.621 |
+| Itata | GR4J | 0.767 | 0.818 | 0.812 |
+| Perquilauquén | GR4J | 0.842 | 0.805 | 0.848 |
+| Las Ramadas | HBV | 0.433 | 0.336 | 0.395 |
+| Choapa | HBV | 0.553 | 0.684 | 0.573 |
+<!-- /table -->
 
 La calibración es determinista: dos corridas seguidas dan cifras idénticas.
 
@@ -70,25 +78,29 @@ Mismo rainflow, mismas cuencas; solo cambia cómo se construye ERA5.
 
 KGE con ERA5 cruda:
 
-| cuenca | día 0 h UTC | 12–12 UTC, API por defecto | 12–12 UTC, ERA5 puro |
-|---|---|---|---|
-| Itata | 0.827 | 0.817 | 0.817 |
-| Perquilauquén | 0.813 | 0.804 | 0.804 |
-| Las Ramadas | 0.341 | 0.344 | 0.335 |
-| Choapa | 0.676 | 0.758 | 0.687 |
+| cuenca | día 0 h UTC | 11–11 UTC, API por defecto | 11–11 UTC, ERA5 puro | 12–12 UTC, ERA5 puro |
+|---|---|---|---|---|
+| Itata | 0.827 | 0.817 | 0.817 | 0.818 |
+| Perquilauquén | 0.813 | 0.804 | 0.804 | 0.805 |
+| Las Ramadas | 0.341 | 0.344 | 0.335 | 0.336 |
+| Choapa | 0.676 | 0.758 | 0.687 | 0.684 |
 
 KGE con ERA5 corregida:
 
-| cuenca | día 0 h UTC | 12–12 UTC, API por defecto | 12–12 UTC, ERA5 puro |
-|---|---|---|---|
-| Itata | 0.811 | 0.812 | 0.812 |
-| Perquilauquén | 0.851 | 0.848 | 0.848 |
-| Las Ramadas | 0.393 | 0.302 | 0.371 |
-| Choapa | 0.586 | 0.645 | 0.621 |
+| cuenca | día 0 h UTC | 11–11 UTC, API por defecto | 11–11 UTC, ERA5 puro | 12–12 UTC, ERA5 puro |
+|---|---|---|---|---|
+| Itata | 0.811 | 0.812 | 0.812 | 0.812 |
+| Perquilauquén | 0.851 | 0.848 | 0.848 | 0.848 |
+| Las Ramadas | 0.393 | 0.302 | 0.371 | 0.395 |
+| Choapa | 0.586 | 0.645 | 0.621 | 0.573 |
 
 "API por defecto" es la descarga sin `models=era5`: la precipitación era
 ERA5 en este período, pero la temperatura provenía de otro modelo. En las
-pluviales (sin temperatura) las dos últimas columnas coinciden.
+pluviales (sin temperatura) esa columna coincide con la siguiente. Las
+columnas "11–11 UTC" sumaban la precipitación una hora antes del día de
+observación, porque la API etiqueta cada valor horario con el fin de la
+hora acumulada; la última columna corrige esa hora y es la de las tablas
+de arriba.
 
 ## Hallazgos
 
@@ -98,25 +110,25 @@ pluviales (sin temperatura) las dos últimas columnas coinciden.
    temperatura).
 
 2. **La corrección mejora claramente la forzante, y el sesgo de partida
-   sigue el gradiente climático.** El KS de precipitación cae a 0.005–0.010
+   sigue el gradiente climático.** El KS de precipitación cae a 0.008–0.011
    en las cuatro. El sesgo crudo es mayor en las nivales del Norte Chico
    semiárido (0.14 y 0.27) que en las pluviales del centro-sur (0.06–0.08).
 
 3. **Corregir la forzante no mejora el caudal de forma sistemática.** La
-   corrección ayuda en Perquilauquén (KGE 0.804 → 0.848) y en Las Ramadas
-   (0.335 → 0.371), es neutra en Itata (0.817 → 0.812) y empeora en Choapa
-   (0.687 → 0.621). En Itata y Choapa la ERA5 cruda supera a CR2MET. Un
+   corrección ayuda en Perquilauquén (KGE 0.805 → 0.848) y en Las Ramadas
+   (0.336 → 0.395), es neutra en Itata (0.818 → 0.812) y empeora en Choapa
+   (0.684 → 0.573). En Itata y Choapa la ERA5 cruda supera a CR2MET. Un
    modelo conceptual calibrado contra el caudal **absorbe el sesgo de
    volumen de la forzante** con sus parámetros (x1 en GR4J; los 12 de HBV
    aún más): compensación de parámetros. Corregir hacia CR2MET solo puede
    ayudar si CR2MET es mejor forzante que ERA5 para esa cuenca.
 
 4. **Las pluviales son robustas; las nivales no.** En GR4J el KGE cambia
-   menos de 0.01 entre las tres formas de construir ERA5: el hidrograma
+   menos de 0.01 entre las cuatro formas de construir ERA5: el hidrograma
    unitario absorbe un desfase de 12 horas. En HBV con nieve cambia hasta
    0.09, y en Las Ramadas el signo del efecto de la corrección depende de
    la fuente de la temperatura (0.344 → 0.302 con la temperatura por
-   defecto de la API; 0.335 → 0.371 con ERA5 puro). Los KGE de las nivales
+   defecto de la API; 0.336 → 0.395 con ERA5 puro). Los KGE de las nivales
    son bajos y sensibles a la ventana, a la temperatura y a la versión del
    modelo: no sostienen conclusiones finas.
 

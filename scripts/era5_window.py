@@ -12,14 +12,14 @@ La descarga fija `models=era5`: por defecto la API de archivo mezcla
 modelos y desde 2017 entrega ECMWF IFS (total 2017 en Quinta Normal: 438 mm
 con IFS contra 558 mm con ERA5).
 
-Convención de la hora (pendiente de ajustar). La API etiqueta la
-precipitación horaria con el fin de la hora acumulada ("preceding hour
-sum"): el valor de las 13:00 es la lluvia de 12:00 a 13:00. La ventana que
-aquí empieza en la etiqueta 12 acumula entonces de 11:00 a 11:00 UTC, una
-hora antes del día pluviométrico exacto, que empezaría en la etiqueta 13.
-El efecto medido en Quinta Normal (1979–2018) es despreciable: correlación
-diaria 0.8445 contra 0.8454, RMSE del EQM 1.952 contra 1.957. Para las
-variables instantáneas (temperatura) la etiqueta 12 es la hora exacta.
+Convención de la hora. La API etiqueta la precipitación horaria con el fin
+de la hora acumulada ("preceding hour sum"): el valor de las 13:00 es la
+lluvia de 12:00 a 13:00. Para sumas, la ventana que empieza a las 12:00 UTC
+usa entonces las etiquetas 13:00 a 12:00 del día siguiente. Las variables
+instantáneas (temperatura y predictores sinópticos) usan las etiquetas
+12:00 a 11:00. (Hasta el 2026-12-04 las sumas usaban las etiquetas 12:00 a
+11:00, es decir, acumulaban de 11:00 a 11:00 UTC; el efecto era menor:
+correlación diaria en Quinta Normal 0.8445 contra 0.8454.)
 
 Barrido de ventanas en Quinta Normal (correlación diaria obs–ERA5):
 12–12 UTC 0.689 · día de Santiago 0.605 · día GMT 0.526.
@@ -129,9 +129,16 @@ def fetch_hourly(key, lat, lon, variables, start="1950-01-01", end="2018-03-10",
 def daily_window(hourly, how, start_hour=START_HOUR):
     """Agrega una serie horaria (UTC) en ventanas de 24 h que empiezan a
     `start_hour` UTC, etiquetadas con la fecha de inicio. Solo devuelve
-    ventanas completas (24 valores)."""
+    ventanas completas (24 valores).
+
+    `how="sum"` trata los valores como acumulados de la hora anterior a su
+    etiqueta (convención de la API para la precipitación) y usa las
+    etiquetas `start_hour + 1` a `start_hour + 24`. `how="mean"` trata los
+    valores como instantáneos y usa las etiquetas `start_hour` a
+    `start_hour + 23`."""
     x = hourly.copy()
-    x.index = x.index - pd.Timedelta(hours=start_hour)
+    shift = start_hour + (1 if how == "sum" else 0)
+    x.index = x.index - pd.Timedelta(hours=shift)
     g = x.resample("1D")
     out = g.sum() if how == "sum" else g.mean()
     return out[g.count() == 24]

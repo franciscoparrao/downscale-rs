@@ -107,7 +107,9 @@ def main():
           f"mean_temp {obs_val[:, 1].mean():.3f}")
     raw = stats(mod_val)
     print("modelo crudo:     " + "  ".join(f"{c} {v:+.3f}" for c, v in zip(cols, raw)))
-    rows = [("raw", "-", *raw)]
+    rows = [("obs", "-", np.corrcoef(obs_val.T)[0, 1], spearman(obs_val), np.nan, np.nan,
+             np.nan, obs_val[:, 0].mean(), obs_val[:, 1].mean()),
+            ("raw", "-", *raw)]
     for name, r in runs.items():
         a = np.array(r)
         print(f"{name:<13} media: " + "  ".join(f"{c} {v:+.3f}" for c, v in zip(cols, a.mean(0))))

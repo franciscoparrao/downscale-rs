@@ -102,9 +102,16 @@ def main():
               f"crudo {ks2(mod_val[:, j], obs_val[:, j]):.3f}")
 
     print("\nmedia en validación (pr mm/d, temp °C):")
-    for name, m in [("observado", obs_val), ("ERA5 crudo", mod_val), ("QM univariado", uni),
-                    ("MBCn 3 muestras", mv), ("MBCn 2 muestras", mv2)]:
+    table = []
+    for key, name, m in [("obs", "observado", obs_val), ("raw", "ERA5 crudo", mod_val),
+                         ("qm", "QM univariado", uni), ("mbcn3", "MBCn 3 muestras", mv),
+                         ("mbcn2", "MBCn 2 muestras", mv2)]:
         print(f"  {name:<16} {m[:, 0].mean():6.3f}  {m[:, 1].mean():6.2f}")
+        table.append((key, corr(m), ks2(m[:, 0], obs_val[:, 0]), ks2(m[:, 1], obs_val[:, 1]),
+                      m[:, 0].mean(), m[:, 1].mean()))
+    pd.DataFrame(table, columns=["method", "corr", "ks_pr", "ks_temp", "mean_pr",
+                                 "mean_temp"]).to_csv(
+        ROOT / "paper" / "results" / "multivariate.csv", index=False, float_format="%.5f")
 
 if __name__ == "__main__":
     main()

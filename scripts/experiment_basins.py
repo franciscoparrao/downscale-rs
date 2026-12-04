@@ -87,7 +87,7 @@ def main():
     print("Cadena downscale-rs → rainflow · cuencas CAMELS-CL (pluvial GR4J, nival HBV)\n")
     print("(A) Sesgo de la precipitación de cuenca vs CR2MET (KS):")
     print(f"    {'cuenca':<32}{'modelo':>7}{'ERA5 cru':>10}{'ERA5 cor':>10}")
-    rows = []
+    rows, table, sweep = [], [], []
     for gid, name, lat, lon, model in BASINS:
         cam = pd.read_csv(CAMELS / f"{gid}.csv", parse_dates=["date"])
         era = fetch_era5(gid, lat, lon, "precipitation", "era5")
@@ -116,12 +116,30 @@ def main():
             write_forcing(f, df, pcol, tcol if snow else None)
             kge[tag] = split_sample_kge(f, model)
         rows.append((name, model, kge))
+        table.append((gid, name, model, ks_raw, ks_cor, kge["cr2met"], kge["era5"],
+                      kge["era5_corr"]))
+        # Ventana diaria: correlación CR2MET–ERA5 según la hora de inicio.
+        h = fetch_hourly(f"basin_{gid}", lat, lon, ["precipitation", "temperature_2m"],
+                         start="1979-01-01", end="2017-01-02", chunk_years=20)
+        ref_s = cam.set_index("date")
+        for var, col, how in [("precipitation", "p", "sum")] + (
+                [("temperature_2m", "tmean", "mean")] if snow else []):
+            for s in range(0, 25):
+                j = pd.concat([ref_s[col], daily_window(h[var], how, s)], axis=1,
+                              sort=True).dropna()
+                sweep.append((gid, name, col, s, np.corrcoef(j.iloc[:, 0], j.iloc[:, 1])[0, 1]))
 
     print("\n(B) Impacto en el modelo (KGE de validación, split-sample de Klemeš):")
     print(f"    {'cuenca':<32}{'modelo':>7}{'CR2MET':>9}{'ERA5 cru':>10}{'ERA5 cor':>10}")
     for name, model, kge in rows:
         print(f"    {name:<32}{model:>7}{kge['cr2met']:>9.3f}"
               f"{kge['era5']:>10.3f}{kge['era5_corr']:>10.3f}")
+    res = ROOT / "paper" / "results"
+    pd.DataFrame(table, columns=["gauge", "name", "model", "ks_raw", "ks_cor", "kge_cr2met",
+                                 "kge_era5_raw", "kge_era5_cor"]).to_csv(
+        res / "basins.csv", index=False, float_format="%.4f")
+    pd.DataFrame(sweep, columns=["gauge", "name", "variable", "start_hour_utc", "corr"]).to_csv(
+        res / "basins_window_sweep.csv", index=False, float_format="%.4f")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,5 @@
+gauge,name,model,ks_raw,ks_cor,kge_cr2met,kge_era5_raw,kge_era5_cor
+8123001,Río Itata en Cholguán,gr4j,0.0793,0.0075,0.7671,0.8178,0.8122
+7330001,Río Perquilauquén en San Manuel,gr4j,0.0590,0.0109,0.8418,0.8054,0.8478
+4511002,Río Grande en Las Ramadas,hbv,0.1421,0.0075,0.4330,0.3356,0.3951
+4703002,Río Choapa en Cuncumén,hbv,0.2648,0.0084,0.5534,0.6840,0.5726

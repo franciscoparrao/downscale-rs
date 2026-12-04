@@ -1,8 +1,9 @@
 # Paridad numérica — EQM vs xclim/xsdba y cmethods
 
-Fecha: 2026-06-10; cifras regeneradas el 2026-11-30 con ERA5 puro
+Fecha: 2026-06-10; cifras regeneradas el 2026-12-04 con ERA5 puro
 (`models=era5`) agregado al día pluviométrico (12–12 UTC), período
-1979–2018 y xsdba 0.8.0. Reproducible con `scripts/parity_quinta_normal.py`,
+1979–2018 y xsdba 0.8.0. Las tablas se generan desde `paper/results/` con
+`scripts/docs_tables.py`. Reproducible con `scripts/parity_quinta_normal.py`,
 que imprime todas las cifras de este documento, y `scripts/parity_mbcn.py`
 (requieren `.venv` con `xsdba`, `python-cmethods`, `pandas`, los bindings
 `downscale_rs` y los datos de `data/README.md`).
@@ -24,21 +25,25 @@ que imprime todas las cifras de este documento, y `scripts/parity_mbcn.py`
 
 ### Calidad de la corrección (validación holdout vs obs)
 
+<!-- table:parity_quality -->
 | Serie | KS | Sesgo medio (mm/d) | P95 (mm) | Total (mm) |
 |---|---|---|---|---|
-| raw ERA5 | 0.1472 | +0.593 | 7.70 | 5 422 |
-| **rust** | **0.0091** | **+0.042** | 3.17 | 3 057 |
-| xclim/xsdba | 0.0061 | +0.028 | 3.19 | 2 996 |
-| cmethods | 0.1472 | +0.167 | 3.25 | 3 594 |
+| raw ERA5 | 0.1479 | +0.592 | 7.40 | 5 422 |
+| **rust** | 0.0105 | +0.035 | 2.77 | 3 028 |
+| xclim/xsdba | 0.0079 | +0.025 | 2.94 | 2 986 |
+| cmethods | 0.1479 | +0.166 | 2.91 | 3 592 |
 | obs | — | — | 2.50 | 2 878 |
+<!-- /table -->
 
 ### Diferencias entre implementaciones (serie corregida, 4.294 días)
 
+<!-- table:parity_diffs -->
 | Par | mediana \|Δ\| | P90 \|Δ\| | P99 \|Δ\| | RMSD | max \|Δ\| |
 |---|---|---|---|---|---|
-| rust vs xsdba | 0.000 | 0.007 | 0.402 | 0.125 | 1.65 |
-| rust vs cmethods | 0.000 | 0.557 | 1.256 | 0.366 | 5.38 |
-| xsdba vs cmethods | 0.000 | 0.557 | 1.266 | 0.391 | 5.83 |
+| rust vs xsdba | 0.000 | 0.012 | 0.426 | 0.085 | 0.90 |
+| rust vs cmethods | 0.000 | 0.556 | 1.253 | 0.397 | 8.41 |
+| xsdba vs cmethods | 0.000 | 0.556 | 1.256 | 0.400 | 8.12 |
+<!-- /table -->
 
 (mm; la mediana 0.000 refleja los días secos, idénticos y exactos en todas.)
 
@@ -52,14 +57,14 @@ que imprime todas las cifras de este documento, y `scripts/parity_mbcn.py`
 2. **Rust ≈ xsdba; la diferencia residual viene de la colocación de nodos
    y de la formulación.** xsdba usa nodos en puntos medios `(i+0.5)/n`
    (sin 0 ni 1); el default del motor es `i/(n-1)` (con min y max). Eso
-   desplaza dónde empieza la extrapolación de cola (máximo 1.65 mm, en los
-   días más extremos). Ambas logran KS y sesgo medio equivalentes (0.0091 y
-   0.0061; +0.042 y +0.028 mm/d).
+   desplaza dónde empieza la extrapolación de cola (máximo 0.90 mm, en los
+   días más extremos). Ambas logran KS y sesgo medio equivalentes (0.0105 y
+   0.0079; +0.035 y +0.025 mm/d).
 
 3. **cmethods NO corrige la frecuencia de días húmedos.** Su EQM construye
    la CDF con histogramas binned sobre `[min, max]`; con precipitación
    inflada en cero los días de llovizna de ERA5 quedan en valores pequeños
-   no nulos → el KS no mejora (0.1472, igual que raw) y retiene +0.17 mm/d
+   no nulos → el KS no mejora (0.1479, igual que raw) y retiene +0.17 mm/d
    de sesgo. Para precipitación, xsdba es la referencia válida de paridad;
    la divergencia de cmethods es una limitación documentada del incumbente,
    no un error nuestro.
@@ -69,10 +74,12 @@ que imprime todas las cifras de este documento, y `scripts/parity_mbcn.py`
 Con `--nodes midpoint` (nodos `(i+0.5)/n`, la convención de xsdba) la
 paridad se estrecha, confirmando el diagnóstico del hallazgo 2:
 
+<!-- table:parity_midpoint -->
 | rust vs xsdba | P90 \|Δ\| | P99 \|Δ\| | RMSD | max \|Δ\| |
 |---|---|---|---|---|
-| nodos endpoints | 0.007 | 0.402 | 0.125 | 1.655 |
-| **nodos midpoint** | **0.000** | **0.075** | **0.031** | **0.434** |
+| nodos endpoints | 0.012 | 0.426 | 0.085 | 0.90 |
+| **nodos midpoint** | 0.000 | 0.073 | 0.031 | 0.43 |
+<!-- /table -->
 
 El residuo se debe a que xsdba interpola *factores de ajuste*
 (af = obs_q/sim_q) mientras nosotros componemos las CDFs; ambas son
@@ -85,15 +92,17 @@ determinada y el máximo sube a 0.43 mm.)
 Mismo dataset y split, QDM multiplicativo, 100 cuantiles, nodos midpoint,
 aplicado al período de validación:
 
+<!-- table:parity_qdm -->
 | rust QDM vs xsdba QDM | mediana \|Δ\| | P90 \|Δ\| | P99 \|Δ\| | RMSD | max \|Δ\| |
 |---|---|---|---|---|---|
-| | 0.000 | 0.002 | 0.057 | 0.013 | 0.252 |
+|  | 0.000 | 0.002 | 0.077 | 0.014 | 0.17 |
 
-KS contra las observaciones del holdout: **rust 0.0170, xsdba 0.0205**.
+KS contra las observaciones del holdout: **rust 0.0177, xsdba 0.0214**.
+<!-- /table -->
 
 La fórmula es la misma (Cannon 2015; `obs_q(p)·x/hist_q(p)` ≡
 `x·[obs_q(p)/hist_q(p)]`) y las dos implementaciones coinciden dentro de
-0.25 mm, con xsdba en `interp="linear"`, `extrapolation="constant"`.
+0.17 mm, con xsdba en `interp="linear"`, `extrapolation="constant"`.
 
 **Corrección (2026-11-27).** Una versión anterior de esta sección
 reportaba una diferencia mayor (P99 2.93 mm) y un KS mucho peor para xsdba
@@ -112,16 +121,19 @@ el modelo de la segunda mitad, con precipitación multiplicativa y
 temperatura aditiva. 30 iteraciones, 10 semillas. Estadísticas de la
 proyección corregida contra las observaciones de la segunda mitad:
 
-| | Pearson pr–temp | Spearman | KS pr | KS temp | Dist. de energía | Media pr (mm/d) | Media temp (°C) |
+<!-- table:parity_mbcn -->
+|  | Pearson pr–temp | Spearman | KS pr | KS temp | Dist. de energía | Media pr (mm/d) | Media temp (°C) |
 |---|---|---|---|---|---|---|---|
 | observado | −0.158 | −0.145 | — | — | — | 0.791 | 14.95 |
-| modelo crudo | −0.237 | −0.275 | 0.148 | 0.053 | 0.015 | 1.369 | 15.59 |
-| **downscale-rs** (media) | −0.165 | −0.128 | 0.018 | 0.057 | 0.008 | 0.801 | 14.53 |
-| downscale-rs (rango) | −0.174 a −0.154 | −0.146 a −0.087 | 0.018 | 0.057 | 0.003–0.016 | 0.801 | 14.53 |
-| xsdba (media) | −0.195 | −0.181 | 0.024 | 0.055 | 0.006 | 0.788 | 14.54 |
+| modelo crudo | −0.232 | −0.267 | 0.147 | 0.053 | 0.015 | 1.369 | 15.59 |
+| **downscale-rs** (media) | −0.163 | −0.118 | 0.018 | 0.057 | 0.009 | 0.795 | 14.53 |
+| downscale-rs (rango) | −0.170 a −0.158 | −0.147 a −0.074 | 0.018 | 0.057 | 0.003–0.016 |  |  |
+| xsdba (media) | −0.189 | −0.176 | 0.024 | 0.055 | 0.006 | 0.791 | 14.54 |
+| xsdba (rango) | −0.189 | −0.176 | 0.024 | 0.055 | 0.003–0.010 |  |  |
+<!-- /table -->
 
 Las dos implementaciones entregan marginales casi idénticas (media de
-precipitación 0.801 y 0.788 mm/d; temperatura 14.53 y 14.54 °C) y una
+precipitación 0.795 y 0.791 mm/d; temperatura 14.53 y 14.54 °C) y una
 dependencia cercana a la observada. xsdba da el mismo resultado en las 10
 corridas (sus rotaciones no dependen de la semilla de NumPy). La
 temperatura corregida queda 0.4 °C bajo la observada en las dos: es el
@@ -159,7 +171,7 @@ quantile mapping del motor.
 ## Tolerancias declaradas (vs xsdba EQM, este dataset)
 
 - Días secos: exactos (Δ = 0).
-- Nodos endpoints: P90 de |Δ| ≤ 0.03 mm; P99 ≤ 0.41 mm; RMSD ≤ 0.20 mm;
-  cola extrema hasta ~2 mm por diseño de nodos.
+- Nodos endpoints: P90 de |Δ| ≤ 0.03 mm; P99 ≤ 0.43 mm; RMSD ≤ 0.20 mm;
+  cola extrema hasta ~1 mm por diseño de nodos.
 - Nodos midpoint: P99 ≤ 0.08 mm; máximo ≤ 0.45 mm.
 - KS y sesgo medio finales estadísticamente indistinguibles.
