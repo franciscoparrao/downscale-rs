@@ -7,6 +7,7 @@ every figure (`METHOD_COLOR`, `PERIOD_COLOR`).
 
 | Figure | Script | Input | Produced by |
 |---|---|---|---|
+| 1 Architecture | `fig01_architecture.py` | — (diagram) | written as SVG, converted to PDF with PyMuPDF |
 | 2 Parity | `fig02_parity.py` | `data/parity/*.csv` | `scripts/parity_quinta_normal.py` |
 | 3 Daily window | `fig03_window.py` | `paper/results/window_sweep.csv` | `scripts/era5_window.py --sweep` |
 | 4 Reverse split | `fig04_reverse_split.py` | `reverse_split.csv`, `reverse_split_1950.csv`, `obs_era5_ratio_by_period.csv` | `cargo run --release -p downscale-core --example paper_sensitivity`; `scripts/diagnose_era5_break.py` |
@@ -14,8 +15,9 @@ every figure (`METHOD_COLOR`, `PERIOD_COLOR`).
 | 6 GCMs | `fig06_gcm.py` | `gcm_highres.csv`, `gcm_raw.csv` | `scripts/experiment_gcm.py`, `scripts/experiment_gcm_raw.py` |
 | 7 Grid | `fig07_grid.py` | `grid_case.npz` | `scripts/experiment_grid.py` |
 
-Figure 1 (architecture diagram) is not a data figure and is not generated
-here.
+Figure 1 is a diagram, written as SVG (`out/fig01_architecture.svg`, editable
+in Inkscape) and converted to PDF with PyMuPDF; its text uses the PDF base
+Helvetica.
 
 ## Font
 
@@ -32,4 +34,4 @@ Without them matplotlib falls back to Arial, Helvetica or DejaVu Sans.
 
 ## Dependencies
 
-`matplotlib`, `numpy`, `pandas`, `cmocean`.
+`matplotlib`, `numpy`, `pandas`, `cmocean`; `pymupdf` for Fig. 1.

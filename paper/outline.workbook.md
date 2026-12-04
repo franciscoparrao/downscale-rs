@@ -123,14 +123,14 @@ Figuras en `paper/figures/` (matplotlib, estilo Elsevier); salidas en
 
 | Ítem | Contenido | Script | Estado |
 |---|---|---|---|
-| Fig. 1 | Arquitectura: core → 4 superficies → rainflow | — (diagrama, `/inkscape`) | por hacer |
+| Fig. 1 | Arquitectura: entradas → core → 4 interfaces → rainflow; capa de verificación | `fig01_architecture.py` (SVG → PDF) | **hecha** |
 | Fig. 2 | Paridad: CDF baja (días secos) y Q–Q de la cola, 3 implementaciones | `fig02_parity.py` | **hecha** |
 | Fig. 3 | Correlación diaria según hora de inicio de la ventana, 8 estaciones | `fig03_window.py` | **hecha** |
 | Fig. 4 | Split inverso: residuo por estación, 1950–2018 vs 1979–2018; razón obs/ERA5 por período | `fig04_reverse_split.py` | **hecha** |
 | Fig. 5 | 9 estaciones: KS y días húmedos, crudo vs corregido | `fig05_stations.py` | **hecha** |
 | Fig. 6 | Reanálisis y GCM por resolución: KS y días húmedos | `fig06_gcm.py` | **hecha** |
 | Fig. 7 | Grilla: modelo crudo, ERA5 y corregido (14 celdas) | `fig07_grid.py` | **hecha** |
-| Tabla 1 | Comparación de software | nueva | por hacer |
+| Tabla 1 | Comparación de software (7 paquetes, con fuentes) | `paper/tables/table1_software.md` | **hecha** |
 | Tabla 2 | Paridad por método | parity.md | lista |
 | Tabla 3 | Familias × predictores | predictors.md | lista |
 | Tabla 4 | Cuencas: KS forzante y KGE | basins.md | lista |

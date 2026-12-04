@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="190mm" height="97mm" viewBox="0 0 190 97">
+<rect width="190" height="97" fill="white"/>
+<text x="17" y="10" font-family="Helvetica, Arial, sans-serif" font-size="2.3" font-weight="bold" font-style="normal" text-anchor="middle" fill="#555555">Inputs</text>
+<rect x="2" y="16" width="30" height="22" rx="1.2" fill="#F3F3F3" stroke="#8C8C8C" stroke-width="0.35"/>
+<text x="17.0" y="25.05" font-family="Helvetica, Arial, sans-serif" font-size="2.3" font-weight="bold" font-style="normal" text-anchor="middle" fill="#222222">Station data</text>
+<text x="17.0" y="27.85" font-family="Helvetica, Arial, sans-serif" font-size="2.0" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333333">daily series</text>
+<text x="17.0" y="30.450000000000003" font-family="Helvetica, Arial, sans-serif" font-size="2.0" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333333">(CSV)</text>
+<rect x="2" y="44" width="30" height="26" rx="1.2" fill="#F3F3F3" stroke="#8C8C8C" stroke-width="0.35"/>
+<text x="17.0" y="53.7" font-family="Helvetica, Arial, sans-serif" font-size="2.3" font-weight="bold" font-style="normal" text-anchor="middle" fill="#222222">Model output</text>
+<text x="17.0" y="56.5" font-family="Helvetica, Arial, sans-serif" font-size="2.0" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333333">reanalysis, GCM, RCM</text>
+<text x="17.0" y="59.1" font-family="Helvetica, Arial, sans-serif" font-size="2.0" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333333">series or</text>
+<text x="17.0" y="61.7" font-family="Helvetica, Arial, sans-serif" font-size="2.0" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333333">[time, lat, lon] fields</text>
+<line x1="32" y1="27" x2="38.6" y2="27.0" stroke="#8C8C8C" stroke-width="0.35"/>
+<polygon points="40,27 38.6,27.63 38.6,26.37" fill="#8C8C8C"/>
+<line x1="32" y1="57" x2="38.6" y2="57.0" stroke="#8C8C8C" stroke-width="0.35"/>
+<polygon points="40,57 38.6,57.63 38.6,56.37" fill="#8C8C8C"/>
+<rect x="40" y="5" width="86" height="74" rx="1.2" fill="#EAF3FA" stroke="#0072B2" stroke-width="0.5"/>
+<text x="83" y="10.8" font-family="Helvetica, Arial, sans-serif" font-size="2.9" font-weight="bold" font-style="normal" text-anchor="middle" fill="#0072B2">downscale-core</text>
+<text x="83" y="14.9" font-family="Helvetica, Arial, sans-serif" font-size="2.0" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333333">Rust · no I/O · one dependency (thiserror) · deterministic</text>
+<rect x="43" y="19.0" width="39" height="17" rx="1.2" fill="#FFFFFF" stroke="#9CC3E0" stroke-width="0.35"/>
+<text x="62.5" y="24.2" font-family="Helvetica, Arial, sans-serif" font-size="2.2" font-weight="bold" font-style="normal" text-anchor="middle" fill="#222222">Univariate bias correction</text>
+<text x="62.5" y="27.0" font-family="Helvetica, Arial, sans-serif" font-size="1.95" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333333">EQM · parametric QM</text>
+<text x="62.5" y="29.6" font-family="Helvetica, Arial, sans-serif" font-size="1.95" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333333">QDM (also by windows)</text>
+<text x="62.5" y="32.2" font-family="Helvetica, Arial, sans-serif" font-size="1.95" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333333">delta change · wet-day threshold</text>
+<rect x="84" y="19.0" width="39" height="17" rx="1.2" fill="#FFFFFF" stroke="#9CC3E0" stroke-width="0.35"/>
+<text x="103.5" y="25.55" font-family="Helvetica, Arial, sans-serif" font-size="2.2" font-weight="bold" font-style="normal" text-anchor="middle" fill="#222222">Multivariate</text>
+<text x="103.5" y="28.35" font-family="Helvetica, Arial, sans-serif" font-size="1.95" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333333">Schaake shuffle</text>
+<text x="103.5" y="30.950000000000003" font-family="Helvetica, Arial, sans-serif" font-size="1.95" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333333">MBCn, two- and three-sample</text>
+<rect x="43" y="38.5" width="39" height="17" rx="1.2" fill="#FFFFFF" stroke="#9CC3E0" stroke-width="0.35"/>
+<text x="62.5" y="45.05" font-family="Helvetica, Arial, sans-serif" font-size="2.2" font-weight="bold" font-style="normal" text-anchor="middle" fill="#222222">Statistical downscaling</text>
+<text x="62.5" y="47.849999999999994" font-family="Helvetica, Arial, sans-serif" font-size="1.95" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333333">analogues (exact k-d tree)</text>
+<text x="62.5" y="50.449999999999996" font-family="Helvetica, Arial, sans-serif" font-size="1.95" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333333">linear regression</text>
+<rect x="84" y="38.5" width="39" height="17" rx="1.2" fill="#FFFFFF" stroke="#9CC3E0" stroke-width="0.35"/>
+<text x="103.5" y="45.05" font-family="Helvetica, Arial, sans-serif" font-size="2.2" font-weight="bold" font-style="normal" text-anchor="middle" fill="#222222">Gridded fields</text>
+<text x="103.5" y="47.849999999999994" font-family="Helvetica, Arial, sans-serif" font-size="1.95" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333333">cell-by-cell correction</text>
+<text x="103.5" y="50.449999999999996" font-family="Helvetica, Arial, sans-serif" font-size="1.95" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333333">with missing-data mask</text>
+<rect x="43" y="58.0" width="39" height="17" rx="1.2" fill="#FFFFFF" stroke="#9CC3E0" stroke-width="0.35"/>
+<text x="62.5" y="64.55" font-family="Helvetica, Arial, sans-serif" font-size="2.2" font-weight="bold" font-style="normal" text-anchor="middle" fill="#222222">Validation</text>
+<text x="62.5" y="67.35" font-family="Helvetica, Arial, sans-serif" font-size="1.95" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333333">temporal split</text>
+<text x="62.5" y="69.94999999999999" font-family="Helvetica, Arial, sans-serif" font-size="1.95" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333333">RMSE · KS · quantile bias</text>
+<rect x="84" y="58.0" width="39" height="17" rx="1.2" fill="#FFFFFF" stroke="#9CC3E0" stroke-width="0.35"/>
+<text x="103.5" y="64.55" font-family="Helvetica, Arial, sans-serif" font-size="2.2" font-weight="bold" font-style="normal" text-anchor="middle" fill="#222222">Forcing interface</text>
+<text x="103.5" y="67.35" font-family="Helvetica, Arial, sans-serif" font-size="1.95" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333333">contiguous daily axis</text>
+<text x="103.5" y="69.94999999999999" font-family="Helvetica, Arial, sans-serif" font-size="1.95" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333333">areal average · Hargreaves PET</text>
+<text x="149" y="10" font-family="Helvetica, Arial, sans-serif" font-size="2.3" font-weight="bold" font-style="normal" text-anchor="middle" fill="#555555">Interfaces</text>
+<rect x="134" y="14" width="30" height="14" rx="1.2" fill="#FDF3E1" stroke="#E69F00" stroke-width="0.35"/>
+<text x="149.0" y="20.4" font-family="Helvetica, Arial, sans-serif" font-size="2.15" font-weight="bold" font-style="normal" text-anchor="middle" fill="#222222">Rust library</text>
+<text x="149.0" y="23.2" font-family="Helvetica, Arial, sans-serif" font-size="1.95" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333333">crate downscale-core</text>
+<rect x="134" y="31" width="30" height="14" rx="1.2" fill="#FDF3E1" stroke="#E69F00" stroke-width="0.35"/>
+<text x="149.0" y="37.4" font-family="Helvetica, Arial, sans-serif" font-size="2.15" font-weight="bold" font-style="normal" text-anchor="middle" fill="#222222">CLI: downscale</text>
+<text x="149.0" y="40.199999999999996" font-family="Helvetica, Arial, sans-serif" font-size="1.95" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333333">CSV in, CSV out</text>
+<rect x="134" y="48" width="30" height="14" rx="1.2" fill="#FDF3E1" stroke="#E69F00" stroke-width="0.35"/>
+<text x="149.0" y="53.05" font-family="Helvetica, Arial, sans-serif" font-size="2.15" font-weight="bold" font-style="normal" text-anchor="middle" fill="#222222">Python: downscale_rs</text>
+<text x="149.0" y="55.849999999999994" font-family="Helvetica, Arial, sans-serif" font-size="1.95" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333333">PyO3, NumPy arrays;</text>
+<text x="149.0" y="58.449999999999996" font-family="Helvetica, Arial, sans-serif" font-size="1.95" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333333">NetCDF via xarray</text>
+<rect x="134" y="65" width="30" height="14" rx="1.2" fill="#FDF3E1" stroke="#E69F00" stroke-width="0.35"/>
+<text x="149.0" y="71.4" font-family="Helvetica, Arial, sans-serif" font-size="2.15" font-weight="bold" font-style="normal" text-anchor="middle" fill="#222222">WebAssembly</text>
+<text x="149.0" y="74.2" font-family="Helvetica, Arial, sans-serif" font-size="1.95" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333333">in-browser demo</text>
+<line x1="126" y1="42" x2="130" y2="42" stroke="#8C8C8C" stroke-width="0.35"/>
+<line x1="130" y1="21" x2="130" y2="72" stroke="#8C8C8C" stroke-width="0.35"/>
+<line x1="130" y1="21" x2="132.6" y2="21.0" stroke="#8C8C8C" stroke-width="0.35"/>
+<polygon points="134,21 132.6,21.63 132.6,20.37" fill="#8C8C8C"/>
+<line x1="130" y1="38" x2="132.6" y2="38.0" stroke="#8C8C8C" stroke-width="0.35"/>
+<polygon points="134,38 132.6,38.63 132.6,37.37" fill="#8C8C8C"/>
+<line x1="130" y1="55" x2="132.6" y2="55.0" stroke="#8C8C8C" stroke-width="0.35"/>
+<polygon points="134,55 132.6,55.63 132.6,54.37" fill="#8C8C8C"/>
+<line x1="130" y1="72" x2="132.6" y2="72.0" stroke="#8C8C8C" stroke-width="0.35"/>
+<polygon points="134,72 132.6,72.63 132.6,71.37" fill="#8C8C8C"/>
+<text x="179" y="30" font-family="Helvetica, Arial, sans-serif" font-size="2.3" font-weight="bold" font-style="normal" text-anchor="middle" fill="#555555">Impact</text>
+<text x="179" y="33" font-family="Helvetica, Arial, sans-serif" font-size="2.3" font-weight="bold" font-style="normal" text-anchor="middle" fill="#555555">models</text>
+<rect x="170" y="37" width="18" height="17" rx="1.2" fill="#E5F4EE" stroke="#009E73" stroke-width="0.35"/>
+<text x="179.0" y="44.9" font-family="Helvetica, Arial, sans-serif" font-size="2.2" font-weight="bold" font-style="normal" text-anchor="middle" fill="#222222">rainflow</text>
+<text x="179.0" y="47.699999999999996" font-family="Helvetica, Arial, sans-serif" font-size="1.95" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333333">GR4J, HBV</text>
+<line x1="164" y1="38" x2="167" y2="38" stroke="#8C8C8C" stroke-width="0.35"/>
+<line x1="164" y1="55" x2="167" y2="55" stroke="#8C8C8C" stroke-width="0.35"/>
+<line x1="167" y1="38" x2="167" y2="55" stroke="#8C8C8C" stroke-width="0.35"/>
+<line x1="167" y1="45.5" x2="168.6" y2="45.5" stroke="#8C8C8C" stroke-width="0.35"/>
+<polygon points="170,45.5 168.6,46.13 168.6,44.87" fill="#8C8C8C"/>
+<text x="179" y="58.0" font-family="Helvetica, Arial, sans-serif" font-size="1.85" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444444">forcing CSV</text>
+<text x="179" y="60.4" font-family="Helvetica, Arial, sans-serif" font-size="1.85" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444444">date, pr, pet,</text>
+<text x="179" y="62.8" font-family="Helvetica, Arial, sans-serif" font-size="1.85" font-weight="normal" font-style="italic" text-anchor="middle" fill="#444444">tmean</text>
+<rect x="40" y="83" width="124" height="12" rx="1.2" fill="#F7F7F7" stroke="#AAAAAA" stroke-width="0.35" stroke-dasharray="1.2,0.8"/>
+<text x="102" y="87.6" font-family="Helvetica, Arial, sans-serif" font-size="1.95" font-weight="normal" font-style="normal" text-anchor="middle" fill="#222222">Verification: unit, integration and property tests; continuous integration (fmt, clippy, tests, Python, WASM)</text>
+<text x="102" y="91.4" font-family="Helvetica, Arial, sans-serif" font-size="1.95" font-weight="normal" font-style="normal" text-anchor="middle" fill="#222222">Numerical parity with xsdba (EQM, QDM, MBCn), a NumPy replica of EQM and SciPy (parametric QM)</text>
+</svg>

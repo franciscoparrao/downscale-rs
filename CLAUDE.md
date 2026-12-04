@@ -86,8 +86,11 @@ Cachés: `data/stations/hourly/` (vigentes); `data/stations/gmt/`,
 (Elsevier, paleta Wong, Liberation Sans descargada a `fonts/`, no
 versionada), `fig02`–`fig07` y `Makefile`; salen a `paper/figures/out/` como
 PDF vectorial + PNG de vista previa. Cada figura lee CSV de `paper/results/`
-(los experimentos ahora los escriben). Falta la Fig. 1 (diagrama de
-arquitectura, no es de datos). R no está instalado: figuras en matplotlib.
+(los experimentos ahora los escriben). Fig. 1 es un diagrama en SVG
+(`fig01_architecture.py`, convertido a PDF con PyMuPDF; no hay Inkscape ni
+LaTeX en el equipo). Tabla 1 (comparación con xsdba, cmethods, ibicus, SBCK,
+qmap, MBC; cada dato con su fuente) en `paper/tables/table1_software.md`.
+R no está instalado: figuras en matplotlib.
 
 **Scripts nuevos**: `docs_tables.py`, `era5_window.py`, `diagnose_era5_break.py`,
 `benchmark_grid.py`, `parity_mbcn.py`; `parity_quinta_normal.py` imprime

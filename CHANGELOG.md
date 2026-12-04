@@ -13,6 +13,9 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
   the projection keeps the model's change signal (Cannon 2018). Exposed in
   the Python bindings, returning the corrected historical and projected
   fields. The existing `mbcn` remains as the two-sample form.
+- `paper/figures/fig01_architecture.py` (architecture diagram, SVG and PDF) and
+  `paper/tables/table1_software.md` (comparison with six open-source
+  bias-correction packages, each entry checked against its source).
 - `paper/figures/`: publication figures 2–7 (matplotlib, vector PDF), each
   regenerated from the tables in `paper/results/`; the experiment scripts
   now write those tables.
