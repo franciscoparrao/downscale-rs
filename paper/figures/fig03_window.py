@@ -33,17 +33,17 @@ def main():
     # Direct labels on the right, nudged apart where curves end close together.
     ends.sort()
     for k in range(1, len(ends)):
-        ends[k][0] = max(ends[k][0], ends[k - 1][0] + 0.036)
+        ends[k][0] = max(ends[k][0], ends[k - 1][0] + 0.058)
     for y, name, c in ends:
         ax.text(24.5, y, name, color=c, fontsize=7, va="center")
 
     ax.set_xlim(0, 24)
     ax.set_xticks(range(0, 25, 4))
-    ax.set_ylim(0.2, 0.82)
+    ax.set_ylim(0.2, 1.0)
     ax.set_xlabel("Start of the 24-h window (hour, UTC)")
     ax.set_ylabel("Daily correlation, station vs ERA5")
-    ax.text(0.7, 0.812, "API daily aggregate", fontsize=7, va="top", color="#444444")
-    ax.text(12.4, 0.812, "Station day (12–12 UTC)", fontsize=7, va="top", color="#444444")
+    ax.text(0.7, 0.985, "UTC day", fontsize=7, va="top", color="#444444")
+    ax.text(12.4, 0.985, "Station day (12–12 UTC)", fontsize=7, va="top", color="#444444")
     s = df[df.station == "Santiago"].set_index("start_hour_utc")["corr"]
     ax.text(23.5, 0.215, f"Santiago: {s[0]:.2f} at 0 h, {s[12]:.2f} at 12 h", fontsize=7,
             ha="right", va="bottom", color="#222222")

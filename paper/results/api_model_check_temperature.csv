@@ -1,0 +1,5 @@
+gauge,pct_hours_differing_before_2017,max_abs_diff_before_2017_degC,mean_diff_before_2017_degC
+4511002,97.006,9.900,0.093
+4703002,97.935,9.000,1.310
+7330001,97.264,6.600,0.114
+8123001,97.121,7.900,0.243

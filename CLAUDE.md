@@ -25,7 +25,11 @@ estaciones o CR2MET se obtiene con `scripts/era5_window.py`:
    etiquetas 13..12; las variables instantáneas (`how="mean"`), 12..11.
    Corregido el 2026-12-04 (antes las sumas acumulaban 11–11 UTC). Máximo
    de la correlación diaria obs–ERA5 a las 12 UTC en 6 de 9 estaciones (13
-   y 11 en otras dos); Quinta Normal 0.690 a las 12 h vs 0.548 a las 0 h.
+   y 11 en otras dos); Quinta Normal 1979–2018: 0.845 con el día de
+   observación vs 0.617 con el agregado diario de la API. Con todo lo demás
+   fijo, la ventana invierte la comparación de métodos: con el agregado de
+   la API la regresión le gana al EQM en RMSE (3.07 vs 3.66); con el día de
+   observación empatan (1.96 vs 1.96) (`scripts/data_choices.py`).
 2. **`models=era5` explícito.** Sin él la API mezcla modelos: IFS desde 2017
    en precipitación (2017 en Quinta Normal: 438 vs 558 mm) y otro modelo
    para temperatura y variables sinópticas en todo el período.

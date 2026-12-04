@@ -23,26 +23,29 @@ Magallanes (subpolar), latitud −18° a −53°, de 2 a 1675 mm de lluvia al a�
 ### 1. Ventana diaria: el día de observación va de 12 a 12 UTC
 
 Correlación diaria observación–ERA5 según la hora UTC en que empieza la
-ventana de 24 h (`python scripts/era5_window.py --sweep`, registro completo):
+ventana de 24 h (`python scripts/era5_window.py --sweep`, 1979–2018):
 
 <!-- table:window_sweep -->
 | Estación | 0 h | 4 h | 8 h | 12 h | 16 h | 20 h | 24 h | Máximo (h) |
 |---|---|---|---|---|---|---|---|---|
-| Arica | 0.052 | 0.057 | 0.063 | 0.065 | 0.069 | 0.066 | 0.063 | 15 |
-| Antofagasta | 0.250 | 0.251 | 0.382 | 0.462 | 0.415 | 0.334 | 0.313 | 12 |
-| La Serena | 0.441 | 0.513 | 0.583 | 0.612 | 0.583 | 0.531 | 0.458 | 12 |
-| Santiago | 0.548 | 0.620 | 0.668 | 0.690 | 0.670 | 0.606 | 0.524 | 12 |
-| Concepción | 0.512 | 0.604 | 0.680 | 0.723 | 0.709 | 0.658 | 0.582 | 13 |
-| Valdivia | 0.560 | 0.639 | 0.701 | 0.730 | 0.712 | 0.653 | 0.578 | 12 |
-| Puerto Montt | 0.500 | 0.573 | 0.632 | 0.663 | 0.641 | 0.582 | 0.505 | 12 |
-| Coyhaique | 0.462 | 0.528 | 0.572 | 0.587 | 0.561 | 0.499 | 0.422 | 11 |
-| Punta Arenas | 0.306 | 0.372 | 0.425 | 0.445 | 0.417 | 0.358 | 0.285 | 12 |
+| Arica | 0.066 | 0.073 | 0.084 | 0.087 | 0.094 | 0.090 | 0.087 | 14 |
+| Antofagasta | 0.315 | 0.317 | 0.497 | 0.591 | 0.538 | 0.434 | 0.407 | 12 |
+| La Serena | 0.555 | 0.651 | 0.747 | 0.790 | 0.751 | 0.682 | 0.579 | 12 |
+| Santiago | 0.646 | 0.749 | 0.818 | 0.845 | 0.813 | 0.727 | 0.620 | 12 |
+| Concepción | 0.599 | 0.715 | 0.808 | 0.859 | 0.829 | 0.750 | 0.650 | 13 |
+| Valdivia | 0.666 | 0.769 | 0.852 | 0.891 | 0.862 | 0.782 | 0.678 | 12 |
+| Puerto Montt | 0.621 | 0.728 | 0.811 | 0.851 | 0.812 | 0.724 | 0.614 | 12 |
+| Coyhaique | 0.641 | 0.752 | 0.827 | 0.848 | 0.802 | 0.707 | 0.584 | 11 |
+| Punta Arenas | 0.419 | 0.513 | 0.594 | 0.625 | 0.582 | 0.496 | 0.392 | 12 |
 <!-- /table -->
 
 El máximo cae a las 12 UTC en seis estaciones y a una hora de distancia en
 otras dos (Concepción 13 h, Coyhaique 11 h); en Arica casi no llueve y la
-correlación no informa. El agregado diario por defecto de la API corta a
-las 0 h UTC, que es de las peores ventanas. Las métricas distribucionales
+correlación no informa. El agregado diario por defecto de la API sigue el
+día UTC (por la convención de etiquetas acumula de 23:00 a 23:00 UTC), que
+es de las peores ventanas: en Santiago la correlación diaria es 0.617 con
+ese agregado y 0.845 con el día de observación
+(`scripts/data_choices.py`). Las métricas distribucionales
 cambian poco con la ventana; las que parean día a día (RMSE, y el KGE
 aguas abajo) dependen de ella.
 

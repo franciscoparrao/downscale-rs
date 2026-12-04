@@ -121,7 +121,7 @@ def main():
         # Ventana diaria: correlación CR2MET–ERA5 según la hora de inicio.
         h = fetch_hourly(f"basin_{gid}", lat, lon, ["precipitation", "temperature_2m"],
                          start="1979-01-01", end="2017-01-02", chunk_years=20)
-        ref_s = cam.set_index("date")
+        ref_s = cam.set_index("date")  # CAMELS-CL ya es 1979–2016
         for var, col, how in [("precipitation", "p", "sum")] + (
                 [("temperature_2m", "tmean", "mean")] if snow else []):
             for s in range(0, 25):

@@ -158,6 +158,7 @@ def sweep(slug, lat, lon, step=4):
     """Correlación diaria obs–ERA5 según la hora UTC de inicio de la ventana."""
     h = fetch_hourly(f"{slug}_pr", lat, lon, ["precipitation"])["precipitation"]
     obs = pd.read_csv(STA / f"{slug}_pr.csv", parse_dates=["date"]).set_index("date")["pr"]
+    obs = obs[obs.index >= PERIOD_START]  # mismo período que los experimentos
     res = {}
     for s in range(0, 25, step):
         j = pd.concat([obs, daily_window(h, "sum", s)], axis=1, sort=True).dropna()

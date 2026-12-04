@@ -1,0 +1,13 @@
+window,n_days,daily_corr,method,rmse,ks,mean_bias
+API daily (00–24 UTC stamps),14313,0.61672,raw ERA5,4.26344,0.14602,0.59245
+API daily (00–24 UTC stamps),14313,0.61672,EQM,3.65976,0.01141,0.04663
+API daily (00–24 UTC stamps),14313,0.61672,regression (pr),3.07383,0.91337,0.11711
+API daily (00–24 UTC stamps),14313,0.61672,regression (pr+season),3.06598,0.59595,0.15471
+API daily (00–24 UTC stamps),14313,0.61672,analogues k=10 (pr),3.55570,0.11993,0.10771
+API daily (00–24 UTC stamps),14313,0.61672,analogues k=1 (pr),3.99376,0.03330,-0.08647
+Observation day (12–12 UTC),14313,0.84537,raw ERA5,2.69436,0.14788,0.59245
+Observation day (12–12 UTC),14313,0.84537,EQM,1.95688,0.01048,0.03507
+Observation day (12–12 UTC),14313,0.84537,regression (pr),1.96541,0.11970,0.15407
+Observation day (12–12 UTC),14313,0.84537,regression (pr+season),1.95822,0.35654,0.16055
+Observation day (12–12 UTC),14313,0.84537,analogues k=10 (pr),2.16963,0.10852,0.00045
+Observation day (12–12 UTC),14313,0.84537,analogues k=1 (pr),2.86779,0.00745,-0.03535
