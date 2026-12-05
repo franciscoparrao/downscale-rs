@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 PARITY = DATA / "parity"
 RESULTS = ROOT / "paper" / "results"
-QUALITY, DIFFS = [], []  # filas de paper/results/parity_quality.csv y parity_diffs.csv
+QUALITY, DIFFS, CMETHODS_BIN = [], [], []  # filas de paper/results/parity_quality.csv y parity_diffs.csv
 N_QUANTILES = 100
 CALIB_FRAC = 0.7
 
@@ -121,8 +121,9 @@ def compare():
     for name, a in [("raw", raw), ("rust", rust), ("xsdba", xc), ("cmethods", cm)]:
         print(f"{name:10s} KS={ks(a, obs):.4f} sesgo={np.mean(a) - np.mean(obs):+.4f}")
         QUALITY.append((name, ks(a, obs), np.mean(a) - np.mean(obs),
-                        np.percentile(a, 95), a.sum()))
-    QUALITY.append(("obs", np.nan, np.nan, np.percentile(obs, 95), obs.sum()))
+                        np.percentile(a, 95), a.sum(), np.mean(a >= 0.1) * 100))
+    QUALITY.append(("obs", np.nan, np.nan, np.percentile(obs, 95), obs.sum(),
+                    np.mean(obs >= 0.1) * 100))
 
 
 def record_diff(name, a, b):
@@ -166,6 +167,15 @@ def extended():
     print("\n== pares adicionales ==")
     diff("xsdba-cmethods", xc, cm)
     diff("rust-numpy", rust, numpy_replica(obs_cal, mod_cal, raw))
+    # Lo mismo sin pasar por el CSV de 3 decimales: binding en memoria.
+    mem = ds.QuantileMapping(obs_cal, mod_cal, n_quantiles=N_QUANTILES, kind="mult").apply(raw)
+    diff("rust(memory)-numpy", mem, numpy_replica(obs_cal, mod_cal, raw))
+    gmax = max(obs_cal.max(), mod_cal.max())
+    print(f"\ncmethods: ancho de clase {gmax / N_QUANTILES:.3f} mm; días de calibración bajo "
+          f"ese ancho: obs {np.mean(obs_cal < gmax / N_QUANTILES):.3f}, "
+          f"modelo {np.mean(mod_cal < gmax / N_QUANTILES):.3f}")
+    CMETHODS_BIN.extend([gmax / N_QUANTILES, np.mean(obs_cal < gmax / N_QUANTILES),
+                         np.mean(mod_cal < gmax / N_QUANTILES)])
 
     mid = ds.QuantileMapping(obs_cal, mod_cal, n_quantiles=N_QUANTILES, kind="mult",
                              nodes="midpoint").apply(raw)
@@ -183,13 +193,17 @@ def extended():
     diff("rust QDM-xsdba QDM", rq, xq)
     print(f"KS vs obs: rust {ks(rq, obs):.4f}  xsdba {ks(xq, obs):.4f}")
     QUALITY.extend([("rust QDM", ks(rq, obs), np.mean(rq) - np.mean(obs),
-                     np.percentile(rq, 95), rq.sum()),
+                     np.percentile(rq, 95), rq.sum(), np.mean(rq >= 0.1) * 100),
                     ("xsdba QDM", ks(xq, obs), np.mean(xq) - np.mean(obs),
-                     np.percentile(xq, 95), xq.sum())])
-    pd.DataFrame(QUALITY, columns=["series", "ks", "mean_bias", "p95", "total"]).to_csv(
+                     np.percentile(xq, 95), xq.sum(), np.mean(xq >= 0.1) * 100)])
+    pd.DataFrame([CMETHODS_BIN], columns=["bin_width_mm", "obs_cal_frac_below",
+                                          "model_cal_frac_below"]).to_csv(
+        RESULTS / "parity_cmethods_bins.csv", index=False, float_format="%.5f")
+    pd.DataFrame(QUALITY, columns=["series", "ks", "mean_bias", "p95", "total",
+                                   "wet_pct"]).to_csv(
         RESULTS / "parity_quality.csv", index=False, float_format="%.5f")
     pd.DataFrame(DIFFS, columns=["pair", "median", "p90", "p99", "rmsd", "max"]).to_csv(
-        RESULTS / "parity_diffs.csv", index=False, float_format="%.5f")
+        RESULTS / "parity_diffs.csv", index=False, float_format="%.6g")
 
 
 if __name__ == "__main__":

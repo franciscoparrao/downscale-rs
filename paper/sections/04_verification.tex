@@ -1,0 +1,143 @@
+% Section 4 of the downscale-rs paper (EMS, elsarticle).
+% Figure: fig:parity (paper/figures/out/fig02_parity.pdf).
+% Numbers: paper/results/{parity_quality,parity_diffs,parity_cmethods_bins,
+% parity_mbcn}.csv; scripts/parity_parametric.py; `cargo test` output.
+
+\section{Verification}\label{sec:verification}
+
+We verified the engine at three levels: automated tests of each component,
+numerical parity with independent implementations of the same methods, and,
+where two implementations disagree, the cause of the disagreement. The parity
+experiments use daily precipitation at the Quinta Normal station (Santiago)
+and pure ERA5 aggregated to the observation day (Section~\ref{sec:data}),
+over 1979--2018. The first 70\% of the record (10\,019 days) is used for
+calibration and the remaining 4\,294 days for validation. Unless stated
+otherwise, the corrections use 100 quantiles, multiplicative correction,
+linear interpolation between quantiles and constant extrapolation beyond the
+calibrated range.
+
+\subsection{Automated tests}\label{sec:verification-tests}
+
+The Rust workspace has 116 tests: 88 unit tests of the core library, 17
+documentation examples that are compiled and run, six property-based tests,
+two end-to-end tests and three tests of the command-line interface. The
+property-based tests check invariants on randomly generated series: quantile
+mapping is monotone, the Kolmogorov--Smirnov distance lies in $[0, 1]$ and is
+zero for identical samples, the mean bias changes sign when its arguments are
+swapped, the Schaake shuffle preserves the marginal distributions, and
+civil dates survive a round trip through the internal day count. The special
+functions behind parametric quantile mapping (log-gamma, digamma and
+trigamma, among others) are tested against reference values computed with
+SciPy. A further 16 tests exercise the Python bindings. Continuous
+integration runs formatting and lint checks, with lint warnings treated as
+errors, the full test suite, a release build, the Python bindings and the
+WebAssembly build on every change.
+
+\subsection{Parity with independent implementations}\label{sec:verification-parity}
+
+Table~\ref{tab:parity} compares each correction method with an independent
+implementation on the same input. For empirical quantile mapping (EQM) we
+wrote a replica in NumPy that follows the same algorithm: nodes at
+probabilities $i/(n-1)$, type-7 sample quantiles, linear interpolation and
+constant extrapolation. The two outputs differ by at most
+$8.9\times10^{-14}$~mm, the level of floating-point rounding, which confirms
+the arithmetic of the core.
+
+The comparison with xsdba 0.8.0, the bias-adjustment library of the xclim
+ecosystem, isolates two differences of formulation. The engine places its
+default nodes at $i/(n-1)$, so that the sample minimum and maximum are nodes,
+while xsdba places them at $(i+0.5)/n$. With the default nodes the two
+corrected series differ by at most 0.90~mm, with a 99th percentile of
+absolute differences of 0.43~mm, and the largest differences fall on the
+most extreme days, where the extrapolation starts. With the engine's
+\texttt{midpoint} option, which reproduces the xsdba nodes, the 99th
+percentile drops to 0.073~mm and the maximum to 0.43~mm. We attribute the
+remaining difference to the second difference of formulation: xsdba
+interpolates adjustment factors between the quantiles of the two samples,
+whereas the engine composes the two empirical distribution functions. Both
+corrections remove the bias equally well: the Kolmogorov--Smirnov (KS)
+distance to the observations falls from 0.148 for raw ERA5 to 0.010 with the
+engine and 0.008 with xsdba. Quantile delta mapping (QDM) shows the same
+picture, with a maximum difference of 0.17~mm and KS distances of 0.018 and
+0.021.
+
+\begin{table*}[t]
+  \centering
+  \caption{Parity of each correction method with an independent
+  implementation. QN: Quinta Normal precipitation against ERA5, validation
+  period (4\,294 days); synthetic: series generated for the test. Differences
+  are absolute differences between the two corrected series.}
+  \label{tab:parity}
+  \begin{tabular}{llllll}
+    \hline
+    Method & Reference & Data & Max.\ difference & 99th percentile & Cause of the difference \\
+    \hline
+    EQM & NumPy replica & QN & $8.9\times10^{-14}$ mm & $2.1\times10^{-14}$ mm & floating-point rounding \\
+    EQM, default nodes & xsdba 0.8.0 & QN & 0.90 mm & 0.43 mm & node placement; formulation \\
+    EQM, midpoint nodes & xsdba 0.8.0 & QN & 0.43 mm & 0.073 mm & formulation \\
+    QDM, midpoint nodes & xsdba 0.8.0 & QN & 0.17 mm & 0.077 mm & formulation \\
+    Parametric QM, normal & SciPy 1.17 & synthetic & $1.1\times10^{-8}$ & -- & numerical precision \\
+    Parametric QM, mixed gamma & SciPy 1.17 & synthetic & $6.9\times10^{-11}$ & -- & numerical precision \\
+    MBCn, three-sample & xsdba 0.8.0 & QN, precipitation and temperature & \multicolumn{2}{l}{statistical comparison (text)} & random rotations \\
+    \hline
+  \end{tabular}
+\end{table*}
+
+Parametric quantile mapping was compared with the same transformation
+written with \texttt{scipy.stats} on synthetic series. The normal
+distribution agrees to $1.1\times10^{-8}$. The mixed gamma distribution,
+with a point mass at zero, agrees to $6.9\times10^{-11}$. This second test
+is the more demanding one, because it exercises the engine's own maximum-
+likelihood fit (Thom's approximation refined by Newton iterations) and its
+own regularized incomplete gamma function and inverse.
+
+The multivariate correction cannot be compared value by value, because MBCn
+draws random rotations. We therefore compared the properties that the method
+must deliver. Both the engine's three-sample MBCn and \texttt{xsdba.MBCn}
+were calibrated on observed and ERA5 precipitation and temperature from the
+first half of the record and applied to ERA5 for the second half, with
+multiplicative correction for precipitation, additive correction for
+temperature, 30 iterations and ten random seeds. The corrected mean
+precipitation is 0.795~mm\,d$^{-1}$ with the engine and 0.791 with xsdba,
+against 0.791 observed; the corrected mean temperature is 14.53 and
+14.54~°C, against 14.95 observed. The Pearson correlation between the two
+variables is $-0.163$ with the engine and $-0.189$ with xsdba, against
+$-0.158$ observed and $-0.232$ in raw ERA5. The two implementations reduce
+the energy distance to the observations from 0.0145 to 0.0085 and 0.0059,
+respectively (means over the ten seeds). The engine follows the reference algorithm of
+\citet{cannon2018}, with two declared differences: the empirical quantiles use
+a fixed number of nodes (100 by default) instead of one node per value, and
+values near zero in multiplicative variables are not treated as censored
+traces.
+
+\subsection{When implementations disagree}\label{sec:verification-cmethods}
+
+The EQM of python-cmethods 2.3.2 does not reproduce the frequency of wet
+days. The corrected series has rain ($\geq 0.1$~mm) on 21.5\% of the
+validation days, close to the 24.3\% of raw ERA5 and far from the 9.5\%
+observed; the engine and xsdba give 9.8\% and 9.0\%
+(Fig.~\ref{fig:parity}a). As a result, the KS distance of the cmethods
+correction is 0.148, the same as for raw ERA5, and it retains a mean bias
+of $+0.17$~mm\,d$^{-1}$. The cause is in how the distribution functions are
+built. cmethods computes them from histograms with as many equal-width bins
+as quantiles, spanning the joint range of observations and model. With a
+maximum of 133~mm, the first bin covers 0--1.33~mm and contains 93\% of the
+observed and 86\% of the modelled calibration days. Linear interpolation
+inside that bin maps every non-zero model value below 1.33~mm to a non-zero
+output, so the drizzle of the model survives the correction. The upper tail
+is less affected (Fig.~\ref{fig:parity}b). This is not an error in the
+formula, which is a valid estimator for continuous variables, but it shows
+that two implementations of nominally the same method can differ in the
+property that matters most for daily precipitation. For that reason we use
+xsdba as the reference for parity in this paper.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=190mm]{figures/out/fig02_parity.pdf}
+  \caption{Empirical quantile mapping of Quinta Normal precipitation in three
+  implementations, validation period from 7 June 2006 to 9 March 2018. (a) Lower part of the
+  empirical distribution function: the fraction of dry days appears as the
+  value at zero. (b) Upper tail, as corrected quantiles against observed
+  quantiles from 0.90 to 0.999; the dotted line is 1:1.}
+  \label{fig:parity}
+\end{figure*}
