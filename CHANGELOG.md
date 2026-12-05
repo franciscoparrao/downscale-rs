@@ -30,6 +30,12 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- `scripts/fetch_gcm.py` requests the HighResMIP output without the Open-Meteo
+  climate service's default adjustment towards ERA5-Land
+  (`disable_bias_correction=true`); the previous download was already
+  corrected. `docs/gcm-validation.md` and Fig. 6 were rewritten: the claim
+  that bias decreases with resolution is withdrawn, and CMIP6 resolutions are
+  now the nominal ones from the model metadata.
 - All station-paired experiments now use pure ERA5 (`models=era5`; the
   archive API otherwise blends models and returns ECMWF IFS from 2017),
   aggregated over the 12–12 UTC observation day, for 1979–2018. ERA5 shows
