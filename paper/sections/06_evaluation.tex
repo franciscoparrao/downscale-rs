@@ -1,0 +1,300 @@
+% Section 6 of the downscale-rs paper (EMS, elsarticle).
+% Figures: fig:stations (fig05_stations.pdf), fig:gcm (fig06_gcm.pdf),
+% fig:grid (fig07_grid.pdf).
+% Numbers: paper/results/{sensitivity_quantiles,sensitivity_split,
+% bootstrap_quinta_normal,predictors,multistation,arid_quantile_resolution,
+% period_shift_70_30,gcm_highres,gcm_raw,multivariate,grid_case,basins}.csv/npz.
+
+\section{Evaluation}\label{sec:evaluation}
+
+This section evaluates the corrections on observed data, from a single
+station to a gridded field and a hydrological model. Unless stated
+otherwise, the series follow Section~\ref{sec:data}: pure ERA5 aggregated to
+the observation day, 1979--2018, with the first 70\% of each record used for
+calibration and the rest for validation. Distribution distances are
+two-sample Kolmogorov--Smirnov (KS) statistics, and a day counts as wet with
+at least 0.1~mm.
+
+\subsection{Base case}\label{sec:basecase}
+
+At Quinta Normal (Santiago), ERA5 rains on 24.3\% of the validation days,
+against 9.5\% observed, and overestimates the mean by
+0.592~mm\,d$^{-1}$. Multiplicative empirical quantile mapping (EQM) with 100
+quantiles and the default node placement reduces the KS distance from 0.148
+to 0.010, the mean bias to 0.035~mm\,d$^{-1}$ and the root-mean-square error
+(RMSE) from 2.69 to 1.96~mm\,d$^{-1}$, a reduction of 27\%.
+
+The result does not depend on fine choices of configuration. With 10
+quantiles the KS distance is 0.044--0.101, depending on the node placement;
+from 100 quantiles onwards it stays between 0.005 and 0.011, and the node
+placement matters little. Moving the end of the calibration period
+between 40\% and 80\% of the record gives KS distances between 0.006 and
+0.018 and mean biases between $-0.034$ and $+0.047$~mm\,d$^{-1}$. A moving-block
+bootstrap (midpoint nodes, 1000 replicates of 30-day blocks, with the mapping
+refitted in each replicate) gives a 95\% interval of [0.006, 0.022] for the corrected KS
+distance and of [$-0.030$, $+0.123$]~mm\,d$^{-1}$ for the corrected mean bias,
+which includes zero; the interval for the raw bias is [0.480, 0.721].
+
+\subsection{Climate gradient}\label{sec:stations}
+
+We repeated the correction at nine stations from Arica (18.4\,°S) to Punta
+Arenas (53.0\,°S), with mean annual precipitation from 2 to 1675~mm and wet
+days from 0.3\% to 56\% of the time (Fig.~\ref{fig:stations}). This and the
+following subsections use the \texttt{midpoint} node placement, which
+matches xsdba (Section~\ref{sec:verification}). The same code ran without
+changes in all nine climates.
+
+The bias of ERA5 varies with the climate. It is largest in the desert: at
+Arica, where it rains on 0.3\% of the days, ERA5 has rain on 66\% of them
+and the raw KS distance is 0.656. It is small in the humid centre-south
+(0.028 at Concepción and 0.032 at Valdivia) and grows again in the south
+(0.170 at Coyhaique and 0.283 at Punta Arenas). The correction lowers the KS
+distance at all nine stations, to between 0.003 and 0.056, and by 91\% on
+average at the five stations where the raw distance exceeds 0.1.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=190mm]{figures/out/fig05_stations.pdf}
+  \caption{Correction of ERA5 precipitation at nine stations along Chile's
+  climate gradient, validation period. (a) Kolmogorov--Smirnov distance to
+  the observations before and after EQM (logarithmic axis). (b) Percentage
+  of wet days ($\geq 0.1$~mm); the vertical bars mark the observed value.}
+  \label{fig:stations}
+\end{figure*}
+
+The KS distance alone misses a failure in the two hyper-arid stations. At
+Arica the corrected series has no wet days at all: with 100 quantiles and 47
+wet days in 27 years of calibration, every node falls on a dry value of the
+observations, the mapping sends all model values to zero, and the corrected
+total is 100\% lower than observed, while the KS distance is 0.003. With
+1000 quantiles the total is within 2\% of the observed one. At Antofagasta,
+with 59 wet days in calibration, even 5000 quantiles leave the total 56\%
+below the observed one; there, the three wettest days carry 63\% of the
+validation total, and no empirical mapping can be expected to reproduce
+such a sample. The number of quantiles should exceed the inverse of the
+fraction of wet days, but in very dry climates this is necessary rather than
+sufficient, and validation needs the corrected totals and wet-day frequency
+as well as a distribution distance.
+
+After correction, a positive mean bias remains where the observed mean
+falls more than the ERA5 mean between calibration and validation: at
+Concepción ($+0.218$~mm\,d$^{-1}$; observed $-24.3\%$, ERA5 $-16.4\%$), Puerto
+Montt ($+0.265$; $-9.3\%$ and $-3.4\%$) and Punta Arenas ($+0.249$; $-15.6\%$
+and $+7.0\%$). Any correction calibrated on a single period transfers the
+model's own change to the validation period; the reverse split of
+Section~\ref{sec:data-reverse} shows how to check whether that change is
+real.
+
+\subsection{Climate models}\label{sec:gcm}
+
+The intended use of the engine is the correction of climate model output.
+A climate model does not assimilate observations, so its days do not match
+observed days and the evaluation is distributional: the correction is fitted
+on 1979--1999 and the corrected distribution of 2000--2018 is compared with
+the observed one. We used two groups of CMIP6 models \citep{eyring2016} at
+Quinta Normal (Fig.~\ref{fig:gcm}). Four come from HighResMIP
+\citep{haarsma2016}, with original resolutions of 20 to 51~km
+(MRI-AGCM3-2-S, EC-Earth3P-HR, MPI-ESM1-2-XR and CMCC-CM2-VHR4), and were
+obtained from the Open-Meteo climate service \citep{zippenfenig2024}. By
+default the service rescales them to 10~km and applies a monthly linear
+correction towards ERA5-Land; we disabled that correction so that the input
+is the model output. The other three come from the historical simulations
+of IPSL-CM6A-LR, MPI-ESM1-2-LR and CanESM5, with nominal resolutions of 250
+to 500~km, read from the public Pangeo CMIP6 archive.
+
+The raw models have large biases of two kinds. In amount, MPI-ESM1-2-XR
+produces 3.7 times the observed mean precipitation (1069 against
+291~mm\,yr$^{-1}$), IPSL-CM6A-LR 3.6 times and MRI-AGCM3-2-S 3.2 times. In
+frequency, all eight products rain on more days than observed, from 15\% to
+68\% of the days against 10\%. The KS distance captures the second kind
+better than the first: for precipitation it is dominated by the fraction of
+dry days, so MPI-ESM1-2-XR has the lowest raw KS distance of all (0.058)
+together with the largest excess in amount. The correction brings all
+products to KS distances of 0.009--0.028 and to 10.1--11.8\% wet days. The
+corrected mean bias stays within $\pm0.05$~mm\,d$^{-1}$, except for
+MRI-AGCM3-2-S ($+0.122$) and IPSL-CM6A-LR ($+0.131$). These two largest
+residuals belong to the two models whose mean barely changes between the
+calibration and validation periods ($-1.2\%$ in both), while the observed
+mean falls by 12.7\%; the three HighResMIP models that change as much as the
+observations ($-13.0$ to $-13.2\%$) are left with residuals close to zero.
+The largest residuals therefore reflect the change of each model between
+periods rather than a failure of the mapping. The default
+adjustment of the service is itself a correction: with it, the mean of
+MPI-ESM1-2-XR over 1979--2018 is 469~mm\,yr$^{-1}$ instead of 1164. Users of
+climate services should therefore check whether the data are already
+adjusted before correcting them again.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=190mm]{figures/out/fig06_gcm.pdf}
+  \caption{Correction of reanalysis and CMIP6 precipitation at Quinta
+  Normal; calibration 1979--1999, validation 2000--2018 (2000--2014 for the
+  historical CMIP6 simulations). (a) Mean precipitation of the validation
+  period before and after EQM. (b) Percentage of wet days. HighResMIP series
+  are the model output without the default adjustment of the data service.}
+  \label{fig:gcm}
+\end{figure*}
+
+\subsection{Statistical downscaling methods}\label{sec:predictors}
+
+Table~\ref{tab:predictors} compares the correction methods with the two
+statistical downscaling methods of the engine at Quinta Normal: analogues
+($k$ nearest neighbours on standardised predictors, weighted by inverse
+distance) and multiple linear regression, with negative predictions set to
+zero. The predictors are ERA5 precipitation, two harmonics of the day of the
+year, and eight surface variables averaged over the observation day (mean
+sea-level pressure, relative humidity, dew point, cloud cover, vapour
+pressure deficit, the two wind components and air temperature).
+
+\begin{table}[t]
+  \centering
+  \caption{Correction and statistical downscaling at Quinta Normal,
+  validation period. Predictor sets: \emph{pr}, ERA5 precipitation;
+  \emph{synoptic}, eight surface variables and two seasonal harmonics;
+  \emph{all}, both. RMSE and mean bias in mm\,d$^{-1}$.}
+  \label{tab:predictors}
+  \begin{tabular}{llccc}
+    \hline
+    Method & Predictors & RMSE & KS & Mean bias \\
+    \hline
+    Raw ERA5 & -- & 2.694 & 0.148 & $+0.592$ \\
+    EQM & pr & 1.957 & 0.010 & $+0.035$ \\
+    QDM & pr & 1.987 & 0.024 & $+0.087$ \\
+    Analogues, $k=10$ & pr & 2.180 & 0.085 & $+0.013$ \\
+    Analogues, $k=10$ & all & 1.931 & 0.199 & $-0.016$ \\
+    Analogues, $k=1$ & pr & 2.630 & 0.024 & $-0.057$ \\
+    Analogues, $k=1$ & synoptic & 3.672 & 0.006 & $-0.029$ \\
+    Analogues, $k=1$ & all & 2.744 & 0.006 & $+0.021$ \\
+    Regression & pr & 1.965 & 0.120 & $+0.154$ \\
+    Regression & synoptic & 3.180 & 0.447 & $+0.496$ \\
+    Regression & all & 1.937 & 0.348 & $+0.180$ \\
+    \hline
+  \end{tabular}
+\end{table}
+
+Three methods reach the same pointwise error: analogues with ten neighbours
+and all predictors (RMSE 1.931~mm\,d$^{-1}$), regression on all predictors
+(1.937) and EQM (1.957). Only EQM also reproduces the distribution, with a
+KS distance of 0.010 against 0.199 and 0.348 for the other two, which
+average over neighbours or predictors and therefore compress the variance.
+Analogues with a single neighbour reproduce the distribution best (KS
+0.006), because they resample observed values, at the cost of a larger
+pointwise error. The synoptic predictors improve the averaged analogues
+(RMSE from 2.180 with precipitation alone to 1.931 with all predictors) but
+are weaker than ERA5 precipitation on their own. The choice between these
+methods therefore depends on whether the application needs day-to-day
+accuracy or a faithful distribution; with a reanalysis that is already
+aligned day by day, EQM delivers both. Section~\ref{sec:data-window} showed
+that this ranking reverses when the days are not aligned.
+
+\subsection{Multivariate correction}\label{sec:multivariate}
+
+Univariate corrections adjust each variable separately and leave the
+dependence between variables as the model produces it. At Quinta Normal,
+daily precipitation and mean temperature are negatively correlated in the
+observations ($-0.157$ in the validation period of 1979--2018), and more so
+in raw ERA5 ($-0.231$). We corrected both variables with univariate quantile
+mapping and with the three-sample MBCn \citep{cannon2018}, which uses quantile
+delta mapping \citep{cannon2015} for the marginal distributions and random
+rotations for the dependence, followed by a reordering in the manner of the
+Schaake shuffle \citep{clark2004}. Precipitation is corrected
+multiplicatively and temperature additively.
+
+MBCn brings the correlation to $-0.174$, at 0.017 from the observed value,
+against $-0.181$ (0.024) with the univariate correction. Both keep the
+marginal distributions close to the observed ones (KS distances for
+precipitation of 0.011 univariate and 0.024 with MBCn). The difference
+between the two forms of MBCn matters more than the difference with the
+univariate correction. Because precipitation is lower in the validation
+period than in the calibration period, the three-sample form, which keeps
+the model's change, gives a mean of 0.752~mm\,d$^{-1}$ against 0.655
+observed. The two-sample form, which maps the validation series directly to
+the calibration climate, gives 1.043~mm\,d$^{-1}$, 59\% above the
+observations. To correct a period other than the calibration period, the
+three-sample form is the appropriate one.
+
+\subsection{Gridded fields}\label{sec:grid}
+
+\texttt{correct\_grid} applies the correction cell by cell to a field with
+dimensions [time, cell] and masks cells with missing values. As a
+demonstration, we corrected daily precipitation of MPI-ESM1-2-LR over a
+window of 7 by 2 grid cells over central and southern Chile
+(30.8--42.0\,°S, 1980--2014) towards ERA5 at the cell centres
+(Fig.~\ref{fig:grid}), calibrating and applying on the same period. The raw
+model places the wettest cells on the coast, while ERA5 places some of them
+inland; after the correction the field follows the spatial structure of
+ERA5 to within 10.2~mm\,yr$^{-1}$ in every cell, and the areal mean bias
+falls from $+115$ to $-2.1$~mm\,yr$^{-1}$. Because the correction is
+calibrated and evaluated on the same period, this case shows the mechanics
+of the gridded interface rather than predictive skill.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=140mm]{figures/out/fig07_grid.pdf}
+  \caption{Cell-by-cell correction of a gridded field: mean annual
+  precipitation (mm\,yr$^{-1}$) of MPI-ESM1-2-LR, ERA5 at the same cell
+  centres, and the corrected model field, 1980--2014.}
+  \label{fig:grid}
+\end{figure}
+
+\subsection{Hydrological chain}\label{sec:basins}
+
+The last test follows a corrected forcing into a rainfall--runoff model. We
+used four near-natural catchments of CAMELS-CL \citep{alvarezgarreton2018}:
+two rain-dominated catchments in the centre-south (Itata at Cholguán and
+Perquilauquén at San Manuel), modelled with GR4J \citep{perrin2003}, and two
+snow-dominated Andean catchments in the semi-arid north (Grande at Las
+Ramadas and Choapa at Cuncumén), modelled with HBV-light
+\citep{seibert2012}, including its degree-day snow routine. Both models are
+implemented in rainflow, a companion Rust library. For each catchment we
+built three forcings over 1979--2016: the CR2MET precipitation of CAMELS-CL,
+which serves as reference; ERA5 at the grid point nearest to the gauge; and ERA5 corrected
+towards CR2MET with multiplicative EQM. In the snow-dominated catchments
+temperature was also taken from ERA5 and corrected additively towards
+CR2MET. Potential evapotranspiration is that of CAMELS-CL in all cases. Each
+forcing was evaluated with a split-sample test \citep{klemes1986}: the model
+is calibrated on each half of the record and validated on the other, with
+the Kling--Gupta efficiency (KGE) \citep{gupta2009} as objective,
+dynamically dimensioned search \citep{tolson2007} with 2000 evaluations and
+a one-year warm-up. Table~\ref{tab:basins} reports the mean validation KGE
+of the two halves.
+
+\begin{table}[t]
+  \centering
+  \caption{Hydrological chain in four CAMELS-CL catchments. KS distance of
+  the precipitation forcing to CR2MET, and mean validation KGE of the
+  split-sample test for each forcing.}
+  \label{tab:basins}
+  \begin{tabular}{llcccccc}
+    \hline
+    Catchment & Model & \multicolumn{2}{c}{KS to CR2MET} & \multicolumn{3}{c}{Validation KGE} \\
+              &       & ERA5 & Corrected & CR2MET & ERA5 & Corrected \\
+    \hline
+    Itata & GR4J & 0.079 & 0.008 & 0.767 & 0.818 & 0.812 \\
+    Perquilauquén & GR4J & 0.059 & 0.011 & 0.842 & 0.805 & 0.848 \\
+    Las Ramadas & HBV & 0.142 & 0.008 & 0.433 & 0.336 & 0.395 \\
+    Choapa & HBV & 0.265 & 0.008 & 0.553 & 0.684 & 0.573 \\
+    \hline
+  \end{tabular}
+\end{table}
+
+The correction brings the precipitation forcing close to CR2MET in all four
+catchments, with KS distances of 0.008--0.011, and the raw bias is larger in
+the semi-arid snow catchments (0.142 and 0.265) than in the rain-dominated
+ones (0.059 and 0.079). The effect on streamflow is not systematic. The
+correction improves the KGE at Perquilauquén (0.805 to 0.848) and Las
+Ramadas (0.336 to 0.395), leaves it unchanged at Itata (0.818 to 0.812) and
+lowers it at Choapa (0.684 to 0.573). At Itata and Choapa raw ERA5 performs
+better than the CR2MET reference. A conceptual model calibrated against
+observed streamflow absorbs much of the volume bias of its forcing through
+its parameters, so correcting the forcing towards a reference helps only
+where that reference is the better forcing for the catchment. The results
+for the rain-dominated catchments are robust: their KGE changed by less than
+0.01 when the ERA5 series was rebuilt with the UTC day instead of the
+observation day, or without the explicit request for ERA5
+(Section~\ref{sec:data}). Those of the snow-dominated catchments are not; they
+changed by up to 0.09 and, at Las Ramadas, the sign of the effect of the
+correction depended on the source of the temperature series. Bias
+correction matters most where a hydrological model cannot be calibrated
+against streamflow: in projections with climate models, in ungauged
+catchments, and in analyses of the precipitation itself.

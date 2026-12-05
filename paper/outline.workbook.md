@@ -41,7 +41,7 @@ implementación** (todas ocurrieron en este proyecto y son reproducibles):
 | I3 | La alineación del día de observación cambia las métricas puntuales y la conclusión de una comparación de métodos (Santiago 1979–2018: corr. diaria 0.617 con el agregado de la API vs 0.845 con 12–12 UTC; la regresión le gana al EQM en RMSE con el primero, 3.07 vs 3.66, y empatan con el segundo) | 9 estaciones + 4 cuencas CR2MET | multistation.md, predictors.md, basins.md |
 | I4 | En climas hiperáridos el KS no valida: con 100 cuantiles el EQM anula la lluvia de Arica con KS 0.003 | Arica, Antofagasta | multistation.md |
 | I5 | Un modelo hidrológico calibrado absorbe el sesgo de la forzante: corregir no mejora el KGE de forma sistemática (ayuda en 2 de 4, neutra en 1, empeora en 1) | 4 cuencas CAMELS-CL | basins.md |
-| I6 | El sesgo crece al bajar la resolución (KS crudo: ~10 km 0.059 < ERA5 0.147 ≈ ~200 km 0.146; IPSL 0.675) y el motor los corrige a KS < 0.03; el signo del residuo sigue la diferencia entre el cambio del modelo y el observado | 4 + 3 GCM | gcm-validation.md |
+| I6 | Los GCM crudos tienen sesgos de monto de hasta 3.7× y exceso de días húmedos; el KS no ve el de monto; el motor los corrige a KS ≤ 0.028; un servicio de datos puede venir ya corregido (Open-Meteo lo hace por defecto). Retirado: "el sesgo baja con la resolución" | 4 + 3 GCM | gcm-validation.md |
 | I7 | Entre familias, solo el EQM da a la vez error puntual bajo y buena distribución; análogos k=1 da la mejor distribución (KS 0.006) | predictores ERA5 | predictors.md |
 | I8 | MBCn acerca la dependencia pr–temp a la observada (obs −0.157; MBCn −0.174; QM −0.181; crudo −0.231), con ventaja modesta; la forma de dos muestras impone el clima de calibración (pr 1.043 vs 0.655 observado) | Quinta Normal | multivariate.md |
 
@@ -153,6 +153,9 @@ Figuras en `paper/figures/` (matplotlib, estilo Elsevier); salidas en
 ## 4. Bitácora de footprint
 
 - spec: sí (outline completo; versiones del 26, 27 y 30 de noviembre de 2026)
+- prosa del manuscrito: secciones 4, 5 y 6 redactadas por el modelo a pedido
+  del autor (2026-12-05), en `paper/sections/`. Declaración: "borrador
+  generado por IA, revisado por el autor".
 - reference: no
 - diagnose: 0 iteraciones
 - edición de lenguaje modelo: ninguna

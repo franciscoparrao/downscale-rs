@@ -25,7 +25,8 @@ DATA = ROOT / "data"
 WET = 0.1
 SPLIT_YEAR = 2000
 
-RES = {"IPSL-CM6A-LR": "209 km", "MPI-ESM1-2-LR": "208 km", "CanESM5": "311 km"}
+# Resolución nominal: atributo `nominal_resolution` de cada almacén zarr.
+RES = {"IPSL-CM6A-LR": "250 km", "MPI-ESM1-2-LR": "250 km", "CanESM5": "500 km"}
 
 
 def ks(a, b):
@@ -43,7 +44,8 @@ def split_stats(name, res, mc, mv, oc, ov):
             np.mean(mv >= WET) * 100,         # días húmedos crudo
             ks(mv, ov), ks(corr, ov),
             ds.mean_bias(mv, ov), ds.mean_bias(corr, ov),
-            np.mean(corr >= WET) * 100)       # días húmedos corregido
+            np.mean(corr >= WET) * 100,       # días húmedos corregido
+            100 * (np.mean(mv) / np.mean(mc) - 1))  # cambio cal → val (%)
 
 
 def main():
@@ -68,11 +70,11 @@ def main():
     h = (f"{'modelo':<15}{'resol.':>8}{'mm/año':>8}{'húm%':>6}  "
          f"{'KS cru':>7}{'KS cor':>7}  {'sesgo cru':>10}{'sesgo cor':>10}")
     print(h); print("-" * len(h))
-    for name, res, mm, wet, kr, kc, br, bc, _ in rows:
+    for name, res, mm, wet, kr, kc, br, bc, *_ in rows:
         print(f"{name:<15}{res:>8}{mm:>8.0f}{wet:>6.0f}  "
               f"{kr:>7.3f}{kc:>7.3f}  {br:>+10.2f}{bc:>+10.3f}")
     pd.DataFrame(rows, columns=["model", "resolution", "mm_year_raw", "wet_pct_raw", "ks_raw",
-                                "ks_cor", "bias_raw", "bias_cor", "wet_pct_cor"]).to_csv(
+                                "ks_cor", "bias_raw", "bias_cor", "wet_pct_cor", "change_pct"]).to_csv(
         ROOT / "paper" / "results" / "gcm_raw.csv", index=False, float_format="%.4f")
 
     # Gradiente de resolución (familia MPI: crudo LR vs HighResMIP XR vs ERA5).
@@ -85,9 +87,9 @@ def main():
     hr["year"] = hr["date"].dt.year
     hr_v = hr[hr.year >= SPLIT_YEAR]["MPI_ESM1_2_XR"].to_numpy()
     mpi_raw_v = raw[raw.year >= SPLIT_YEAR]["MPI-ESM1-2-LR"].to_numpy()
-    print(f"  ERA5 reanálisis    ~25 km   KS {ks(era_v, ov):.3f}")
-    print(f"  MPI HighResMIP-XR  ~10 km   KS {ks(hr_v, ov):.3f}")
-    print(f"  MPI crudo (LR)    ~200 km   KS {ks(mpi_raw_v, ov):.3f}")
+    print(f"  ERA5 reanálisis    0.25°    KS {ks(era_v, ov):.3f}")
+    print(f"  MPI HighResMIP-XR  51 km    KS {ks(hr_v, ov):.3f}")
+    print(f"  MPI-ESM1-2-LR      250 km   KS {ks(mpi_raw_v, ov):.3f}")
 
 
 if __name__ == "__main__":

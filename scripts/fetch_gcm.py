@@ -9,7 +9,9 @@ meteorológicos reales. Por eso el bias correction de GCM es DISTRIBUCIONAL
 y se evalúa con métricas de distribución (KS, sesgo medio, cuantiles), no
 con RMSE día a día pareado.
 
-Salida: data/gcm_quinta_normal.csv con una columna por modelo.
+Salida: data/gcm_quinta_normal.csv con una columna por modelo, sin la
+corrección hacia ERA5-Land que el servicio aplica por defecto (la descarga
+anterior, con esa corrección, quedó en data/gcm_quinta_normal_service_adjusted.csv).
 """
 
 import json
@@ -34,6 +36,10 @@ def main():
             "end_date": "2018-12-31",
             "models": ",".join(MODELS),
             "daily": "precipitation_sum",
+            # Por defecto el servicio reescala a 10 km y aplica una corrección
+            # lineal mensual hacia ERA5-Land. Se desactiva para obtener la
+            # salida del modelo tal como la produjo HighResMIP.
+            "disable_bias_correction": "true",
         }
     )
     url = f"https://climate-api.open-meteo.com/v1/climate?{params}"

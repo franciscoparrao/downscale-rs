@@ -72,8 +72,16 @@ Cachés: `data/stations/hourly/` (vigentes); `data/stations/gmt/`,
   Punta Arenas ±13–14 %) y ERA5 sí reproduce la megasequía (Santiago: obs
   −14.9 %, ERA5 −13.9 %). El residuo era el quiebre de ERA5 y el salto de
   Coyhaique: el split inverso sirve como control de calidad de datos.
-- GCM (`docs/gcm-validation.md`, cal 1979–1999): todos a KS ≤ 0.03; el signo
-  del residuo sigue la diferencia entre el cambio del GCM y el observado.
+- GCM (`docs/gcm-validation.md`, cal 1979–1999): **la Climate API de
+  Open-Meteo corrige por defecto los HighResMIP hacia ERA5-Land** (reescala a
+  10 km + corrección lineal mensual); `fetch_gcm.py` ahora pide
+  `disable_bias_correction=true` (2026-12-05). Crudos: MPI-XR 3.7× el monto
+  observado, IPSL 3.6×, MRI 3.2×; todos con exceso de días húmedos. El KS no
+  ve el sesgo de monto (MPI-XR tiene el KS crudo más bajo, 0.058). Corregidos:
+  KS 0.009–0.028. **Retirado: "el sesgo baja con la resolución".**
+  Resoluciones: HighResMIP 20–51 km (tabla del servicio); CMIP6 histórico
+  250/250/500 km (`nominal_resolution` de los zarr; antes decíamos
+  209/208/311).
 - Cuencas (`docs/basins.md`): la corrección ayuda en Perquilauquén
   (0.805 → 0.848) y Las Ramadas (0.336 → 0.395), neutra en Itata, empeora
   en Choapa (0.684 → 0.573). Pluviales robustas (<0.01 ante cambios de

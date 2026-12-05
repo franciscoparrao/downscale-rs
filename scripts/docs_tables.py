@@ -251,22 +251,33 @@ GCM_LABEL = {"ERA5": "ERA5 (reanálisis)", "MRI_AGCM3_2_S": "MRI-AGCM3-2-S",
              "CMCC_CM2_VHR4": "CMCC-CM2-VHR4"}
 
 
+# Resolución original según la tabla "Data Sources" de
+# https://open-meteo.com/en/docs/climate-api (leída 2026-12-05).
+GCM_RES = {"ERA5": "0.25°", "MRI_AGCM3_2_S": "20 km", "EC_Earth3P_HR": "29 km",
+           "MPI_ESM1_2_XR": "51 km", "CMCC_CM2_VHR4": "30 km"}
+
+
 def gcm_highres():
     d = csv("gcm_highres.csv")
+    obs = d[d.source == "obs"].iloc[0]
     d = d[d.source != "obs"]
-    rows = [[GCM_LABEL[r.source], f(r.ks_raw), f(r.ks_cor), f(r.bias_raw, 3, True),
-             f(r.bias_cor, 3, True), f(r.wet_pct_raw, 1, pct=True), f(r.wet_pct_cor, 1, pct=True)]
-            for _, r in d.iterrows()]
-    return table(["Fuente", "KS crudo", "KS corr", "sesgo crudo", "sesgo corr", "húmedos crudo",
-                  "húmedos corr"], rows)
+    rows = [[GCM_LABEL[r.source], GCM_RES[r.source], f"{r.mm_year_raw:.0f}", f(r.ks_raw),
+             f(r.ks_cor), f(r.bias_raw, 3, True), f(r.bias_cor, 3, True),
+             f(r.wet_pct_raw, 1, pct=True), f(r.wet_pct_cor, 1, pct=True),
+             f(r.change_pct, 1, True, True)] for _, r in d.iterrows()]
+    rows.append(["observado", "—", f"{obs.mm_year_raw:.0f}", "—", "—", "—", "—",
+                 f(obs.wet_pct_raw, 1, pct=True), "—", f(obs.change_pct, 1, True, True)])
+    return table(["Fuente", "resolución", "mm/año crudo", "KS crudo", "KS corr", "sesgo crudo",
+                  "sesgo corr", "húmedos crudo", "húmedos corr", "cambio cal→val"], rows)
 
 
 def gcm_raw():
     d = csv("gcm_raw.csv")
     rows = [[r.model, r.resolution, f"{r.mm_year_raw:.0f}", f"{r.wet_pct_raw:.0f} %", f(r.ks_raw),
-             f(r.ks_cor), f(r.bias_raw, 2, True), f(r.bias_cor, 2, True)] for _, r in d.iterrows()]
-    return table(["Modelo", "resolución", "mm/año", "días húm.", "KS crudo", "KS corr",
-                  "sesgo crudo", "sesgo corr"], rows)
+             f(r.ks_cor), f(r.bias_raw, 2, True), f(r.bias_cor, 2, True),
+             f(r.change_pct, 1, True, True)] for _, r in d.iterrows()]
+    return table(["Modelo", "resolución nominal", "mm/año", "días húm.", "KS crudo", "KS corr",
+                  "sesgo crudo", "sesgo corr", "cambio cal→val"], rows)
 
 
 # ---------------------------------------------------------------- basins

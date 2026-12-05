@@ -1,127 +1,119 @@
 # Validación con GCMs reales (CMIP6)
 
-Fecha: 2026-06-15; tablas generadas desde `paper/results/gcm_*.csv` con
-`scripts/docs_tables.py` (última regeneración 2026-12-04). Cifras con el período
-1979–2018 (calibración 1979–1999) y ERA5 puro en ventana 12–12 UTC.
-Reproducible con `scripts/fetch_gcm.py` (descarga) +
-`scripts/experiment_gcm.py` (vía bindings `downscale_rs`).
+Fecha: 2026-06-15; reescrito el 2026-12-05. Las tablas se generan desde
+`paper/results/gcm_*.csv` con `scripts/docs_tables.py`. Período 1979–2018
+(calibración 1979–1999, validación 2000–2018). Reproducible con
+`scripts/fetch_gcm.py` y `scripts/fetch_gcm_raw.py` (descargas) y
+`scripts/experiment_gcm.py` y `scripts/experiment_gcm_raw.py` (vía bindings
+`downscale_rs`).
+
+**Corrección del 2026-12-05.** La Climate API de Open-Meteo, por defecto,
+reescala los modelos HighResMIP a 10 km y les aplica una corrección lineal
+mensual hacia ERA5-Land ("statistical downscaling with ERA5-Land",
+https://open-meteo.com/en/docs/climate-api). La descarga anterior no la
+desactivaba, así que esos "modelos crudos" ya venían corregidos. Ahora
+`fetch_gcm.py` pide `disable_bias_correction=true`; la descarga anterior quedó
+en `data/gcm_quinta_normal_service_adjusted.csv`. El ajuste del servicio era
+grande (MPI-ESM1-2-XR: 469 mm/año con ajuste, 1164 sin él, período
+1979–2018) y escalaba los montos sin cambiar los días de lluvia cero, por lo
+que el KS crudo no cambió. Se retira la afirmación de que el sesgo disminuye
+con la resolución.
 
 ## Motivación
 
 El propósito declarado del motor es corregir el sesgo de modelos climáticos
-(GCM/RCM → escala local). Hasta aquí el caso de validación fue ERA5
-(reanálisis). Este experimento usa **4 GCMs CMIP6 reales** sobre el punto de
-Quinta Normal: MRI-AGCM3-2-S, EC-Earth3P-HR, MPI-ESM1-2-XR, CMCC-CM2-VHR4.
+(GCM/RCM → escala local). Este experimento usa siete modelos CMIP6 sobre el
+punto de Quinta Normal: cuatro de HighResMIP (MRI-AGCM3-2-S, EC-Earth3P-HR,
+MPI-ESM1-2-XR, CMCC-CM2-VHR4; 20–51 km según el servicio) y tres de la
+simulación histórica de CMIP6 (IPSL-CM6A-LR, MPI-ESM1-2-LR, CanESM5;
+resolución nominal 250–500 km según los metadatos de cada archivo).
 
 ## Metodología distribucional (no día a día)
 
-Un GCM **no asimila observaciones**: produce su propio clima cuyas fechas no
-corresponden a los días meteorológicos reales. Por eso, a diferencia de un
-reanálisis, las series **no se parean en el tiempo** y el RMSE día a día no
-tiene sentido. La evaluación es **distribucional**:
+Un GCM **no asimila observaciones**: produce su propio clima, cuyas fechas no
+corresponden a los días meteorológicos reales. Por eso las series **no se
+parean en el tiempo** y el RMSE día a día no tiene sentido. La evaluación es
+**distribucional**:
 
-- Separación por **período** (calibración 1979–1999, validación 2000–2018).
-  Se parte en 1979 por coherencia con los experimentos de reanálisis.
+- Separación por **período** (calibración 1979–1999, validación 2000–2018;
+  los modelos históricos de CMIP6 terminan en 2014).
 - El quantile mapping se calibra comparando las *distribuciones* de cada
-  período (no requiere pareo temporal — es su ventaja para GCMs).
+  período (no requiere pareo temporal).
 - Métricas sobre la distribución corregida del período de validación: KS de
-  dos muestras, sesgo medio y frecuencia de días húmedos (≥ 0.1 mm).
+  dos muestras, sesgo medio, frecuencia de días húmedos (≥ 0.1 mm) y el
+  cambio de la media entre calibración y validación.
 
-Referencia observada (validación): precipitación media 0.80 mm/d, días
-húmedos 10.1 %.
+Referencia observada (validación): 291 mm/año, días húmedos 10.1 %.
 
-## Resultados
+## Reanálisis y HighResMIP
 
 <!-- table:gcm_highres -->
-| Fuente | KS crudo | KS corr | sesgo crudo | sesgo corr | húmedos crudo | húmedos corr |
-|---|---|---|---|---|---|---|
-| ERA5 (reanálisis) | 0.147 | 0.020 | +0.594 | −0.022 | 24.8 % | 11.4 % |
-| MRI-AGCM3-2-S | 0.126 | 0.016 | +0.542 | +0.137 | 20.4 % | 10.8 % |
-| EC-Earth3P-HR | 0.121 | 0.011 | +0.452 | −0.023 | 20.5 % | 10.1 % |
-| MPI-ESM1-2-XR | 0.058 | 0.019 | +0.377 | −0.035 | 13.8 % | 11.2 % |
-| CMCC-CM2-VHR4 | 0.098 | 0.010 | +0.346 | −0.004 | 18.4 % | 10.4 % |
+| Fuente | resolución | mm/año crudo | KS crudo | KS corr | sesgo crudo | sesgo corr | húmedos crudo | húmedos corr | cambio cal→val |
+|---|---|---|---|---|---|---|---|---|---|
+| ERA5 (reanálisis) | 0.25° | 508 | 0.147 | 0.020 | +0.594 | −0.022 | 24.8 % | 11.4 % | −10.4 % |
+| MRI-AGCM3-2-S | 20 km | 921 | 0.126 | 0.016 | +1.726 | +0.122 | 22.7 % | 10.9 % | −1.2 % |
+| EC-Earth3P-HR | 29 km | 481 | 0.121 | 0.011 | +0.521 | −0.016 | 22.2 % | 10.1 % | −13.0 % |
+| MPI-ESM1-2-XR | 51 km | 1069 | 0.058 | 0.018 | +2.131 | −0.012 | 15.9 % | 11.3 % | −13.1 % |
+| CMCC-CM2-VHR4 | 30 km | 491 | 0.098 | 0.009 | +0.548 | −0.007 | 19.9 % | 10.6 % | −13.2 % |
+| observado | — | 291 | — | — | — | — | 10.1 % | — | −12.7 % |
 <!-- /table -->
 
-(QM multiplicativo, 100 cuantiles, nodos midpoint. Frecuencia húmeda
-observada = 10.1 %.)
+(QM multiplicativo, 100 cuantiles, nodos midpoint.)
+
+## CMIP6 histórico (Pangeo)
+
+Archivo público Pangeo CMIP6 (Google Cloud, zarr, sin autenticación),
+precipitación diaria, experimento `historical`, miembro `r1i1p1f1`. La celda
+que contiene Santiago promedia océano, valle central y cordillera.
+
+<!-- table:gcm_raw -->
+| Modelo | resolución nominal | mm/año | días húm. | KS crudo | KS corr | sesgo crudo | sesgo corr | cambio cal→val |
+|---|---|---|---|---|---|---|---|---|
+| IPSL-CM6A-LR | 250 km | 1055 | 68 % | 0.675 | 0.028 | +2.09 | +0.13 | −1.2 % |
+| MPI-ESM1-2-LR | 250 km | 306 | 15 % | 0.146 | 0.017 | +0.04 | −0.05 | −15.4 % |
+| CanESM5 | 500 km | 318 | 26 % | 0.595 | 0.018 | +0.07 | +0.02 | −8.5 % |
+<!-- /table -->
 
 ## Hallazgos
 
-1. **El sesgo de "llovizna" (drizzle) es universal.** Los cinco productos
-   sobreestiman la frecuencia de días húmedos (13.8–24.8 % vs 10.1 %
-   observado) — un sesgo conocido y sistemático de los modelos de clima. El
-   quantile mapping multiplicativo lo lleva en todos a ~10–11 %.
+1. **Los modelos crudos tienen sesgos grandes y de dos tipos.** En monto:
+   MPI-ESM1-2-XR llueve 3.7 veces lo observado (1069 contra 291 mm/año),
+   IPSL-CM6A-LR 3.6 veces y MRI-AGCM3-2-S 3.2 veces. En frecuencia: los ocho
+   productos llueven más días que lo observado (15–68 % contra 10 %); IPSL
+   llueve el 68 % de los días.
 
-2. **El motor corrige los GCMs tan bien como el reanálisis.** El KS de
-   validación cae a 0.010–0.019 para los cuatro GCMs, equivalente al de ERA5
-   (0.020). El sesgo medio queda dentro de ±0.04 mm/d salvo en MRI (+0.14).
+2. **El KS solo no mide el sesgo de monto.** En estas series de
+   precipitación el KS lo domina la fracción de días secos. MPI-ESM1-2-XR
+   tiene el KS crudo más bajo (0.058) y a la vez el mayor exceso de monto.
+   Es la misma advertencia del caso hiperárido (`docs/multistation.md`):
+   validar con el KS y además con el sesgo medio y la frecuencia de días
+   húmedos.
 
-3. **El signo del sesgo corregido sigue la diferencia entre el cambio del
-   modelo y el cambio observado.** Entre calibración y validación la
-   observación cae 12.7 %. MRI casi no cae (−1.1 %) y queda con el mayor
-   residuo positivo (+0.137); EC-Earth (−13.3 %), MPI (−13.8 %) y CMCC
-   (−11.5 %) caen parecido a la observación y quedan con residuo cercano a
-   cero (−0.03 a 0.00). El mapeo de cuantiles
-   corrige la distribución del período de calibración y traslada al período
-   de validación el cambio propio de cada modelo, que no tiene por qué
-   coincidir con el observado. Es el mismo mecanismo que el split inverso
-   muestra para ERA5 (`docs/multistation.md`, revisión). Es una limitación
-   de cualquier corrección calibrada en un solo período, no del motor.
+3. **La corrección lleva a todos a la distribución observada.** KS de
+   validación 0.009–0.028; días húmedos 10.1–11.8 %; sesgo medio dentro de
+   ±0.05 mm/d salvo MRI-AGCM3-2-S (+0.122) e IPSL-CM6A-LR (+0.131).
 
-## GCMs crudos (Pangeo / Google Cloud CMIP6)
+4. **El signo del residuo sigue la diferencia entre el cambio del modelo y el
+   observado.** La observación cae 12.7 % entre calibración y validación.
+   MRI-AGCM3-2-S (−1.2 %) e IPSL-CM6A-LR (−1.2 %) casi no cambian y quedan
+   con el mayor residuo positivo; EC-Earth3P-HR, MPI-ESM1-2-XR y
+   CMCC-CM2-VHR4 (−13.0 a −13.2 %) cambian como la observación y quedan con
+   residuo cercano a cero; MPI-ESM1-2-LR (−15.4 %) cae más y queda con
+   residuo negativo (−0.050). El mapeo de cuantiles corrige la distribución
+   del período de calibración y traslada al de validación el cambio propio
+   del modelo.
 
-Los productos CMIP6 de Open-Meteo provienen de **HighResMIP**, ya
-downscaled a ~10 km, por lo que su sesgo es comparable al de un reanálisis.
-El caso exigente real es el GCM **crudo** (~200–300 km, sin ajuste): la
-celda que contiene Santiago promedia océano Pacífico, valle central y
-cordillera. Reproducible con `scripts/fetch_gcm_raw.py` (archivo público
-Pangeo CMIP6, zarr, sin autenticación) + `scripts/experiment_gcm_raw.py`;
-precipitación diaria, escenario `historical`, miembro `r1i1p1f1`, split por
-período. Observado: 291 mm/año, 10 % días húmedos.
-
-<!-- table:gcm_raw -->
-| Modelo | resolución | mm/año | días húm. | KS crudo | KS corr | sesgo crudo | sesgo corr |
-|---|---|---|---|---|---|---|---|
-| IPSL-CM6A-LR | 209 km | 1055 | 68 % | 0.675 | 0.028 | +2.09 | +0.13 |
-| MPI-ESM1-2-LR | 208 km | 306 | 15 % | 0.146 | 0.017 | +0.04 | −0.05 |
-| CanESM5 | 311 km | 318 | 26 % | 0.595 | 0.018 | +0.07 | +0.02 |
-<!-- /table -->
-
-Gradiente **resolución → sesgo** (familia MPI, KS crudo vs estación):
-ERA5 ~25 km → 0.147 · MPI HighResMIP-XR ~10 km → **0.059** · MPI crudo LR
-~200 km → 0.146.
-
-### Hallazgos
-
-1. **El sesgo del GCM crudo es estructural y puede ser extremo.**
-   IPSL-CM6A-LR sobreestima la precipitación **3,6×** (1055 vs 291 mm/año)
-   y llueve el 68 % de los días (vs 10 % observado) — un KS de 0.675, el
-   mayor de todo el proyecto. CanESM5 acierta el total pero tiene drizzle
-   severo (26 % días húmedos, KS 0.595). La magnitud depende del modelo y de
-   qué captura su celda gruesa: MPI-ESM1-2-LR acierta casi el total (KS
-   0.146, como ERA5).
-
-2. **El quantile mapping lo corrige igual.** Incluso el caso extremo de IPSL
-   (sobreestimación 3,6×) queda en KS 0.028; CanESM5 en 0.018. El motor
-   maneja el sesgo de magnitud completa de un GCM sin procesar, no solo el
-   residuo suave de un producto ya downscaled.
-
-3. **El downscaling reduce el sesgo de partida**, como esperado: el
-   HighResMIP-XR (~10 km, KS 0.059) mejora sobre ERA5 y sobre el GCM crudo de
-   la misma familia (~200 km, KS 0.146).
-
-Esto cierra la validación con el caso de uso más duro: GCMs crudos reales de
-ESGF/Pangeo, no productos pre-ajustados. El residuo corregido positivo en
-IPSL (+0.13; el modelo cae 1.2 % entre períodos y la observación 12.7 %)
-responde al mismo mecanismo del hallazgo 3 de la sección
-anterior (el cambio entre períodos del modelo no coincide con el
-observado).
+5. **No hay un gradiente simple de resolución.** La versión anterior de este
+   documento afirmaba que el sesgo disminuye con la resolución; se apoyaba en
+   datos ya corregidos por el servicio y en el KS, que aquí no mide el monto.
+   Con los datos crudos, el modelo de 250 km MPI-ESM1-2-LR acierta mejor el
+   total (306 mm/año) que los de 20–51 km.
 
 ## Lectura para el paper (EMS)
 
-El experimento aporta tres elementos al manuscrito: (a) cierra la brecha de
-usar el motor con su caso de uso declarado (GCM, no solo reanálisis);
-(b) ilustra la distinción metodológica clave entre corregir un reanálisis
-(evaluable día a día) y un GCM (solo distribucional), que muchos usuarios
-confunden; y (c) muestra que la corrección generaliza a través de cuatro
-modelos independientes con sesgos de partida distintos.
+(a) El motor se prueba con su caso de uso declarado, GCM y no solo
+reanálisis; (b) la corrección de un GCM es distribucional, no día a día;
+(c) el KS no basta para describir el sesgo de precipitación; y (d) quien use
+un servicio de datos climáticos debe saber si este ya aplica su propia
+corrección: aquí, la que se aplicaba por defecto ocultaba un sesgo de monto
+de hasta 3.7 veces.
