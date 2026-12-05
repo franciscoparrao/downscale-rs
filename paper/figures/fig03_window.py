@@ -43,7 +43,7 @@ def main():
     ax.set_xlabel("Start of the 24-h window (hour, UTC)")
     ax.set_ylabel("Daily correlation, station vs ERA5")
     ax.text(0.7, 0.985, "UTC day", fontsize=7, va="top", color="#444444")
-    ax.text(12.4, 0.985, "Station day (12–12 UTC)", fontsize=7, va="top", color="#444444")
+    ax.text(12.4, 0.985, "Observation day (12–12 UTC)", fontsize=7, va="top", color="#444444")
     s = df[df.station == "Santiago"].set_index("start_hour_utc")["corr"]
     ax.text(23.5, 0.215, f"Santiago: {s[0]:.2f} at 0 h, {s[12]:.2f} at 12 h", fontsize=7,
             ha="right", va="bottom", color="#222222")

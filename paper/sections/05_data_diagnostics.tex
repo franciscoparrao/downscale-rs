@@ -1,0 +1,165 @@
+% Section 5 of the downscale-rs paper (EMS, elsarticle).
+% Figures: fig:window (paper/figures/out/fig03_window.pdf) and
+% fig:reverse (paper/figures/out/fig04_reverse_split.pdf).
+% Numbers: paper/results/{window_sweep,basins_window_sweep,window_effect,
+% api_model_check,api_model_check_temperature,reverse_split_1950,reverse_split,
+% obs_era5_ratio_by_period,coyhaique_annual_neighbors}.csv
+
+\section{Data and diagnostics}\label{sec:data}
+
+The scores of a bias correction depend on how the model series is built, not
+only on the correction method. Three choices made while preparing the ERA5
+series changed the evaluation in Section~\ref{sec:evaluation} more than the
+differences between implementations reported in
+Section~\ref{sec:verification}: the window over which hourly precipitation is
+accumulated into days, the product that the data service actually returns,
+and the period of record. This section describes each choice and the
+diagnostic that exposes it.
+
+\subsection{Daily accumulation window}\label{sec:data-window}
+
+The Chilean station records used here report daily precipitation as the
+accumulation over the interval (12:00, 12:00] UTC, that is, from 08:00 local
+standard time on the reported day to 08:00 on the next
+\citep{cr2precip}. ERA5 \citep{hersbach2020} is distributed hourly. We
+obtained it from the Open-Meteo archive service \citep{zippenfenig2024}, which
+stamps each hourly precipitation value with the end of the hour over which it
+was accumulated and, by default, aggregates daily values by calendar day.
+A daily ERA5 value and a station value with the same date therefore cover
+different 24-h intervals. We build the daily series from the hourly values
+instead, summing the 24 values whose accumulation intervals lie between
+12:00~UTC on the given date and 12:00~UTC on the next.
+
+Figure~\ref{fig:window} shows the size of the effect. For each station we
+moved the start of the 24-h window hour by hour and computed the daily
+correlation between station and ERA5 precipitation over 1979--2018. The
+correlation peaks at 12~UTC at six of the nine stations and one hour away at
+two more (13~UTC at Concepción and 11~UTC at Coyhaique); at Arica rain is too
+rare for the correlation to be informative. At Santiago the correlation is
+0.85 with the observation day and 0.65 with the UTC day. Against the CR2MET
+precipitation of the four catchments in Section~\ref{sec:basins}, taken from
+CAMELS-CL \citep{alvarezgarreton2018}, the peak falls between 11 and
+14~UTC. This is consistent with a gridded product that follows the
+observation day of its stations.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=90mm]{figures/out/fig03_window.pdf}
+  \caption{Daily correlation between station and ERA5 precipitation as a
+  function of the UTC hour at which the 24-h accumulation window starts,
+  1979--2018. Dots mark the maximum of each station. Arica is omitted because
+  rain is too rare for the correlation to be informative.}
+  \label{fig:window}
+\end{figure}
+
+The misalignment does more than lower the agreement: it reverses a
+comparison between methods. Table~\ref{tab:window} keeps the station, the
+ERA5 product, the period and the 70/30 split fixed and changes only the
+window. With the daily aggregate of the service, linear regression on ERA5
+precipitation has a lower root-mean-square error (RMSE) than empirical
+quantile mapping (EQM), 3.07 against 3.66~mm, a difference of 16\%. With the
+observation day the two methods are tied (1.97 and 1.96~mm). The distance
+between the distributions of the EQM-corrected series and the observations
+does not depend on the window: the Kolmogorov--Smirnov (KS) distance is 0.011
+with the service aggregate and 0.010 with the observation day. A likely
+mechanism is that, when the days are misaligned, a pointwise score penalises
+rain on the wrong day twice, once where it falls and once where it is
+missing, and this favours methods that shrink towards the mean. Before
+methods are ranked by pointwise error, the days of model and observations
+should be checked for alignment.
+
+\begin{table}[t]
+  \centering
+  \caption{Effect of the daily accumulation window alone. Quinta Normal
+  (Santiago), pure ERA5, 1979--2018, calibration on the first 70\% of the
+  record and validation on the rest. RMSE in mm\,d$^{-1}$; KS is the
+  two-sample Kolmogorov--Smirnov distance to the observations.}
+  \label{tab:window}
+  \begin{tabular}{lcccccc}
+    \hline
+    Window & Daily correlation & \multicolumn{3}{c}{RMSE} & \multicolumn{2}{c}{KS} \\
+           &                   & Raw & EQM & Regression & EQM & Regression \\
+    \hline
+    Service aggregate (UTC day) & 0.617 & 4.26 & 3.66 & 3.07 & 0.011 & 0.913 \\
+    Observation day (12--12 UTC) & 0.845 & 2.69 & 1.96 & 1.97 & 0.010 & 0.120 \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\subsection{Product returned by the data service}\label{sec:data-product}
+
+Unless a model is requested explicitly, the archive service does not return
+ERA5 for every period and variable. We downloaded the same hourly series
+with and without requesting ERA5. Precipitation was identical before 2017 at
+all nine stations. From 2017 onwards, between 2\% and 38\% of the hourly
+values differed, and annual totals for 2017 changed by up to a factor of
+eight: 558 against 438~mm at Santiago and 222 against 28~mm at Arica (with
+and without the request). The 2-m temperature at the four catchments
+differed in about 97\% of the hours already before 2017, by up to 9.9~°C. A
+user who omits the request combines ERA5 with output from other models
+without noticing it, and the combination depends on the period and the
+variable. All series in this study request ERA5 explicitly.
+
+\subsection{Record homogeneity and the reverse split}\label{sec:data-reverse}
+
+A calibration period can mix two different relations between model and
+observations if either record is not homogeneous. To detect this we use a
+reverse split. The record is divided into two halves; the correction is
+calibrated on the first half and validated on the second, and then the
+roles are swapped. The procedure is the split-sample test of
+\citet{klemes1986}; what we add is reading the sign of the two residuals. A
+stationary bias that the method fails to remove leaves residuals of the same
+sign in both directions. A change in the relation between model and
+observations from one half to the other leaves residuals of opposite sign
+and similar size.
+
+With the full 1950--2018 record (Fig.~\ref{fig:reverse}a), the residual mean
+bias after EQM changes sign between the two directions at all seven stations
+with enough rain, with magnitudes between 11\% and 36\% of the observed
+mean. At Coyhaique it is $+36.4\%$ and $-27.7\%$, and at Santiago $+12.7\%$
+and $-14.5\%$. Quantile delta mapping, which preserves the change signal of
+the model, leaves residuals of the same sign and similar size ($+35.1\%$ and
+$-27.4\%$ at Coyhaique; $+9.6\%$ and $-11.0\%$ at Santiago). The residual is therefore not a limitation of a stationary
+method that a trend-preserving one would remove.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=190mm]{figures/out/fig04_reverse_split.pdf}
+  \caption{The reverse split as a diagnostic. (a) Residual mean bias after
+  EQM, as a percentage of the observed mean of the validation half, when
+  calibrating on the first half (filled) or on the second half (open), for
+  the full 1950--2018 record and for 1979--2018. Arica and Antofagasta are
+  omitted because their corrected totals collapse with 100 quantiles
+  (Section~\ref{sec:stations}). (b) Ratio of observed to ERA5 precipitation
+  totals by period, relative to its 1979--2018 mean.}
+  \label{fig:reverse}
+\end{figure*}
+
+The ratio of observed to ERA5 totals by period locates the change
+(Fig.~\ref{fig:reverse}b). At Santiago, Concepción, Valdivia and Puerto
+Montt the ratio drops between 1970--1978 and 1979--1989, for example from
+1.50 to 1.19 at Concepción and from 1.21 to 0.97 at Valdivia. A level shift
+at the same date in four independent records is consistent with a change in
+the reanalysis rather than in the stations. The date coincides with the start
+of the satellite era; ERA5 data before 1979 come from a back extension
+produced separately \citep{bell2021}. Coyhaique follows a different pattern.
+Its mean annual precipitation drops from 1616~mm in 1952--1969 to 1084~mm in
+1970--1978, and its ratio to the neighbouring Balmaceda station drops from
+2.59 to 1.82, while the ratio of Balmaceda to ERA5 changes little (0.45 to
+0.39). This is consistent with an inhomogeneity in the Coyhaique record, such
+as a relocation or a change of instrument; no station metadata are available
+to confirm it.
+
+When the record is restricted to 1979--2018, the residual falls to 6\% or
+less at six of the seven stations, and ERA5 reproduces the observed change
+between halves. At Santiago the observed mean drops by 14.9\% and the ERA5
+mean by 13.9\%, a decline consistent with the drying of central Chile in
+recent decades, which culminated in the megadrought that began in 2010
+\citep{garreaud2020}. Punta Arenas is the exception: its residuals remain at
+$+14.1\%$ and $-13.2\%$, and the observed and ERA5 changes have opposite
+signs, for reasons we have not identified. The reverse split did not
+identify the source of either problem by itself, but it flagged both without
+station metadata and at the cost of one extra calibration. We use it as a
+routine check of the record before calibrating. All results in
+Section~\ref{sec:evaluation} use pure ERA5 over 1979--2018, aggregated to the
+observation day.

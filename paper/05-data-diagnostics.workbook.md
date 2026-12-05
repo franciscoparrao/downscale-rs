@@ -228,3 +228,19 @@ Decisión pendiente tuya: "observation day" o "station day". La Fig. 3 dice
 - reference: no
 - diagnose: 0 iteraciones
 - edición de lenguaje modelo: ninguna
+- **prosa del manuscrito: redactada por el modelo a pedido del autor
+  (2026-12-05)**, en `paper/sections/05_data_diagnostics.tex`. Para la
+  declaración de uso de IA (`/paper-prose disclose`) esta sección cuenta como
+  "borrador generado por IA, revisado por el autor".
+
+## 6. Estado de los pendientes de la sección 4 (2026-12-05)
+
+1. Cita del día de observación: resuelta. CR2, página "Datos de
+   precipitación": "Total Diario = (12:00 – 12:00] UTC" (`cr2precip` en
+   `paper/refs.bib`).
+2. Citas verificadas contra Crossref o Zenodo: Klemeš 1986, Hersbach et al.
+   2020, Bell et al. 2021, Garreaud et al. 2020, Alvarez-Garreton et al. 2018,
+   Zippenfenig (Open-Meteo, Zenodo 1.4.0, 2024). CR2MET no tiene DOI propio:
+   se cita a través de CAMELS-CL.
+3. Término: se usa "observation day" en el texto; la Fig. 3 dice "Station
+   day" y conviene unificarla.
