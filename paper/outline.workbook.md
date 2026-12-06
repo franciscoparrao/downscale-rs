@@ -130,7 +130,7 @@ Figuras en `paper/figures/` (matplotlib, estilo Elsevier); salidas en
 | Fig. 5 | 9 estaciones: KS y días húmedos, crudo vs corregido | `fig05_stations.py` | **hecha** |
 | Fig. 6 | Reanálisis y GCM por resolución: KS y días húmedos | `fig06_gcm.py` | **hecha** |
 | Fig. 7 | Grilla: modelo crudo, ERA5 y corregido (14 celdas) | `fig07_grid.py` | **hecha** |
-| Tabla 1 | Comparación de software (7 paquetes, con fuentes) | `paper/tables/table1_software.md` | **hecha** |
+| Tabla 1 | Comparación de software (9 paquetes, con fuentes) | `paper/tables/table1_software.md` y `sections/02_background.tex` | **hecha** |
 | Tabla 2 | Paridad por método | parity.md | lista |
 | Tabla 3 | Familias × predictores | predictors.md | lista |
 | Tabla 4 | Cuencas: KS forzante y KGE | basins.md | lista |
@@ -153,7 +153,7 @@ Figuras en `paper/figures/` (matplotlib, estilo Elsevier); salidas en
 ## 4. Bitácora de footprint
 
 - spec: sí (outline completo; versiones del 26, 27 y 30 de noviembre de 2026)
-- prosa del manuscrito: secciones 3, 4, 5, 6 y 7 redactadas por el modelo a pedido
+- prosa del manuscrito: secciones 2, 3, 4, 5, 6 y 7 redactadas por el modelo a pedido
   del autor (2026-12-05), en `paper/sections/`. Declaración: "borrador
   generado por IA, revisado por el autor".
 - reference: no

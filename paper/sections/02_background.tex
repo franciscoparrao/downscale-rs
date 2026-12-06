@@ -1,0 +1,121 @@
+% Section 2 of the downscale-rs paper (EMS, elsarticle).
+% Table: tab:software, from paper/tables/table1_software.md (sources listed there).
+
+\section{Background and related software}\label{sec:background}
+
+\subsection{Methods}\label{sec:background-methods}
+
+Bias correction adjusts the statistics of a model variable towards those of
+observations over a common reference period and applies the same adjustment
+to other periods. Reviews by \citet{teutschbein2012} and \citet{maraun2016}
+describe the main families of methods and their assumptions. All of them
+assume that the bias is stationary: that the relation between model and
+observations found in the reference period still holds in another. The simplest methods scale the mean or the variance of the model,
+or, as in the delta-change approach, perturb the observations with the
+change simulated by the model. Quantile mapping corrects the whole
+distribution: each model value is replaced by the observed value with the
+same non-exceedance probability, using empirical distributions or fitted
+parametric ones \citep{gudmundsson2012, themessl2012}. For precipitation,
+the same mapping also corrects the frequency of wet days.
+
+Quantile mapping does not, in general, preserve the change that the model
+simulates between periods, because it adjusts the projected quantiles with
+the correction derived for the reference period. Trend-preserving variants
+address this. Quantile delta mapping \citep[QDM;][]{cannon2015} corrects the
+projected quantiles and then reapplies the model's change at each quantile,
+and related methods such as detrended quantile mapping pursue the same goal
+by other means. Univariate methods, finally, leave the dependence between
+variables as the model produces it. The Schaake shuffle \citep{clark2004}
+restores a dependence structure by reordering corrected values according to
+the ranks of a template, and MBCn \citep{cannon2018} corrects the full
+multivariate distribution by alternating random rotations with univariate
+corrections. A separate group of methods, often called perfect-prognosis
+downscaling, predicts local values from large-scale predictors with
+transfer functions estimated on observations: analogues
+\citep{zorita1999}, which select the most similar days in an archive, and
+regression models. These require a model that reproduces the day-to-day
+sequence of the large-scale state, as a reanalysis does.
+
+The choice between these families is a choice of which property to
+preserve: the observed distribution, the model's change signal, the
+dependence between variables, or the day-to-day correspondence with
+observations. The engine implements at least one method of each family so
+that the choice can be made, and evaluated, within one tool.
+
+\subsection{Software}\label{sec:background-software}
+
+Table~\ref{tab:software} summarises open-source tools for bias correction,
+with the information that each project publishes. In Python, xsdba, the
+bias-adjustment package that grew out of xclim \citep{bourgault2023},
+offers one of the widest ranges of methods on xarray data structures, including
+several multivariate ones. python-cmethods \citep{cmethods} and ibicus
+\citep{spuler2024} focus on univariate methods, and ibicus adds a
+framework to evaluate them. SBCK \citep{robin2021} concentrates on
+multivariate methods and is distributed for Python and R. In R, qmap
+\citep{gudmundsson2012} provides empirical and parametric quantile
+mapping, and MBC \citep{cannon2018} provides the reference implementations
+of QDM and the MBC family. climQMBC \citep{aedoquililongo2026} offers the
+same set of quantile-mapping methods in Python, R and MATLAB and reports how
+well each preserves the model's trends. BiasAdjustCXX
+\citep{schwertfeger2023} is a compiled command-line tool written in C++ that
+applies scaling, quantile mapping and QDM to NetCDF files, using several
+threads. It is the closest tool to downscale-rs in purpose, a fast
+compiled implementation, but it was not included in the benchmarks of
+Section~\ref{sec:performance}, which compare implementations that run
+within the same Python process.
+
+\begin{table*}[t]
+  \centering
+  \caption{Open-source bias-correction software. Methods are those exposed
+  by each package's public interface. Dependencies are direct runtime
+  requirements as declared by each package. Information checked in December
+  2026 against the installed package, the published package files, the
+  repository or the package registry.}
+  \label{tab:software}
+  \footnotesize
+  \begin{tabular}{p{2.3cm}p{1.6cm}p{2.3cm}p{3.6cm}p{2.6cm}p{1.6cm}p{2.0cm}p{1.4cm}}
+    \hline
+    Package & Language & Runtime dependencies & Univariate methods & Multivariate methods & Statistical downscaling & Interfaces & Licence \\
+    \hline
+    downscale-rs (this paper) & Rust & 1 & EQM; parametric QM; QDM; delta change; wet-day threshold & Schaake shuffle; MBCn & Analogues; regression & Rust, CLI, Python, WebAssembly & MIT or Apache-2.0 \\
+    xsdba 0.8.0 & Python & 17 (xarray, dask, numba, \ldots) & EQM; DQM; QDM; scaling; variance scaling; LOCI; extreme values & MBCn; N-pdf transform; principal components; OTC; dOTC & -- & Python, CLI & Apache-2.0 \\
+    python-cmethods 2.3.2 & Python & 5 (xarray, netCDF4, \ldots) & Linear and variance scaling; delta method; QM; DQM; QDM & -- & -- & Python, CLI & GPL-3.0 \\
+    ibicus 1.3.1 & Python & 9 (numpy, scipy, \ldots) & Linear scaling; delta change; QM; QDM; ECDFM; SDM; CDF-t; ISIMIP3BASD & -- & -- & Python & Apache-2.0 \\
+    SBCK 1.4.2 & Python, compiled extensions & 3 (numpy, scipy, POT) & QDM; CDF-t; others & OTC; dOTC; R2D2; MBCn; MRec; ECBC; TSMBC & -- & Python & GPL-3.0 \\
+    qmap 1.0-6 & R & 1 (fitdistrplus) & Empirical, robust and parametric QM; transfer functions; smoothing splines & -- & -- & R & GPL ($\geq$2) \\
+    MBC 0.10-8 & R & 3 (Matrix, energy, FNN) & QDM & MBCp; MBCr; MBCn; R2D2 & -- & R & GPL-2 \\
+    BiasAdjustCXX & C++ & NetCDF-4 C++ & Linear and variance scaling; delta method; QM; QDM & -- & -- & CLI (NetCDF), multi-threaded & GPL-3.0 \\
+    climQMBC 1.1.0 & Python, R, MATLAB & not stated & QM; DQM; QDM; UQM; SDM & -- & -- & Python, R, MATLAB & not stated \\
+    \hline
+  \end{tabular}
+  \par\smallskip\raggedright\footnotesize
+  EQM: empirical quantile mapping; DQM: detrended QM; QDM: quantile delta
+  mapping; UQM: unbiased QM; ECDFM: equidistant CDF matching; SDM: scaled
+  distribution mapping (matching, in ibicus); CDF-t: CDF transform;
+  (d)OTC: (dynamical) optimal transport correction; R2D2: rank resampling for
+  distributions and dependences; MBCp, MBCr, MBCn: multivariate bias
+  correction with Pearson correlation, rank correlation and the
+  N-dimensional pdf transform.
+\end{table*}
+
+Three features distinguish downscale-rs among these tools. It has a single
+runtime dependency, which makes the core easy to embed and to audit. It
+combines bias correction with perfect-prognosis downscaling, which none of
+the other tools in the table exposes in its public interface. And it exposes the same core through a
+command-line program, a Python package and a WebAssembly module, so that
+the same computation can run in a batch pipeline, an analysis notebook or a
+web browser. It offers fewer multivariate methods than SBCK or xsdba and
+does not read NetCDF files itself.
+
+\subsection{Evaluation and reproducibility}\label{sec:background-evaluation}
+
+Frameworks such as VALUE \citep{maraun2015} have proposed systematic ways
+to validate downscaling and bias correction methods.
+Comparative studies typically contrast methods
+\citep[e.g.][]{gudmundsson2012, teutschbein2012}; whether two
+implementations of the same method give the same result, and how much the
+preparation of the reference data affects the evaluation, receive less
+attention. The two questions are linked: when a published comparison ranks
+methods, the ranking reflects the methods, their implementations and the
+data on which they were evaluated. Sections~\ref{sec:verification}
+and~\ref{sec:data} examine the implementation and the data in turn.
