@@ -1,0 +1,155 @@
+% Section 3 of the downscale-rs paper (EMS, elsarticle).
+% Figure: fig:architecture (paper/figures/out/fig01_architecture.pdf).
+% Facts checked against the repository on 2026-12-06: crates/*/Cargo.toml,
+% crates/downscale-core/src/*.rs, `downscale --help`, dir(downscale_rs),
+% crates/downscale-wasm/src/lib.rs and a release build for wasm32.
+
+\section{Design and implementation}\label{sec:design}
+
+downscale-rs was designed around four requirements. First, results must be
+deterministic: the same input and, where randomness is involved, the same
+seed must give the same output on any machine. Second, the numerical core
+must be embeddable in any environment, which rules out file input and output
+and heavy dependencies in the core itself. Third, the engine must be cheap
+enough to run on many series or grid cells in batch. Fourth, every input
+must be validated, so that errors are reported rather than propagated as
+silent missing values. This section describes how the implementation meets
+these requirements.
+
+\subsection{Architecture}\label{sec:design-architecture}
+
+The engine is a Rust workspace with four crates (Fig.~\ref{fig:architecture}).
+The core library, \texttt{downscale-core}, contains all the numerical code.
+It operates on slices of 64-bit floating-point numbers, performs no input or
+output, and depends on a single external crate, \texttt{thiserror}, which
+generates the typed error values. Every public function checks its inputs
+(non-finite values, mismatched lengths, series too short to calibrate,
+invalid parameters) and returns either a result or one of these errors.
+
+Three interfaces are built on the core. The command-line program
+\texttt{downscale} reads and writes CSV series and offers six commands:
+\texttt{validate}, \texttt{correct}, \texttt{analog}, \texttt{regress},
+\texttt{forcing} and \texttt{areal}. Its reader accepts the conventions of the
+Chilean data sets used here, including headers, missing values marked
+\texttt{NA} and the $-9999$ sentinel. The Python package \texttt{downscale\_rs},
+built with PyO3, exposes the correction and downscaling methods with NumPy
+arrays as input and output; reading NetCDF files is left to xarray on the user's side. The
+WebAssembly package, built with wasm-bindgen, exposes empirical and quantile
+delta mapping and three error metrics to JavaScript. The compiled module is
+about 120~KB before any post-processing, small enough for an interactive
+demonstration that runs entirely in a web browser. The Rust library itself is
+the fourth interface. All four share the core, so a correction computed from
+the command line, from Python or in the browser is the same computation. The
+code is released under the MIT and Apache-2.0 licences.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=190mm]{figures/out/fig01_architecture.pdf}
+  \caption{Architecture of downscale-rs. The core library holds all the
+  numerical code; the command-line program, the Python package and the
+  WebAssembly package are thin interfaces to it. Corrected series can be
+  written as forcing files for the rainflow hydrological models.}
+  \label{fig:architecture}
+\end{figure*}
+
+\subsection{Univariate bias correction}\label{sec:design-univariate}
+
+Empirical quantile mapping (EQM) applies $x' = F_{\mathrm{obs}}^{-1}(F_{\mathrm{mod}}(x))$,
+where both distribution functions are estimated in a common calibration
+period. The engine computes type-7 sample quantiles \citep{hyndman1996} at
+$n$ probability nodes and interpolates linearly between them. Two node
+placements are available: $i/(n-1)$, the default, which includes the sample
+minimum and maximum, and $(i+0.5)/n$, which matches xsdba. Outside the
+calibrated range the correction is held constant, as an additive offset
+($x + \Delta$) for variables such as temperature or as a ratio
+($x \cdot \delta$) for precipitation, which keeps zero at zero. For
+precipitation, EQM can be preceded by a wet-day threshold adaptation
+\citep{themessl2012}: the model threshold whose non-exceedance frequency
+equals the observed fraction of dry days is found, and model values below it
+are set to zero.
+
+Parametric quantile mapping replaces the empirical distributions with fitted
+ones: a normal distribution for temperature, and a mixture of a point mass at
+zero and a gamma distribution for precipitation. The gamma parameters are
+estimated by maximum likelihood on the wet days, starting from the
+approximation of \citet{thom1958} and refining it with Newton iterations. The
+mapping between the two mixtures corrects the intensity and the frequency of
+wet days at the same time. The special functions it requires (logarithm of
+the gamma function, digamma and trigamma, the regularized incomplete gamma
+function and its inverse, and the normal distribution and quantile functions)
+are implemented in the core rather than taken from a numerical library.
+
+Quantile delta mapping (QDM) \citep{cannon2015} corrects a projected series
+while preserving the model's change at each quantile. For a projected value
+$x$ with non-exceedance probability $p$ in the projected distribution, the
+corrected value is $F_{\mathrm{obs}}^{-1}(p) + x - F_{\mathrm{hist}}^{-1}(p)$
+in additive form, or $F_{\mathrm{obs}}^{-1}(p)\, x / F_{\mathrm{hist}}^{-1}(p)$
+in multiplicative form. A windowed variant estimates the projected
+distribution separately in consecutive blocks, which suits long scenarios in
+which the distribution changes over time. Finally, the delta-change method
+perturbs the observations with the change in the model mean between two
+periods, as a difference or a ratio, instead of correcting the model.
+
+\subsection{Multivariate correction}\label{sec:design-multivariate}
+
+Univariate corrections leave the dependence between variables as the model
+produces it. The Schaake shuffle \citep{clark2004} reorders corrected
+marginal series so that their ranks follow those of a template, usually the
+observations. MBCn \citep{cannon2018} corrects the full multivariate
+distribution. The engine implements it in two forms. The three-sample form
+follows \citet{cannon2018}: observations, historical model and projected
+model; QDM for the marginal distributions; and, in each iteration, a random
+orthogonal rotation of the standardized data, additive QDM on each rotated
+axis and the inverse rotation. The final step reorders the univariate
+corrections of each period according to the ranks of the iterated sample.
+The two-sample form maps one model series to the observations without a
+projection. The random rotations are drawn from a seeded pseudo-random
+generator implemented in the core and orthonormalized by the Gram--Schmidt
+procedure, so the result is reproducible for a given seed. By default MBCn
+runs 30 iterations with 100 quantiles.
+
+\subsection{Statistical downscaling}\label{sec:design-downscaling}
+
+The analogue method \citep{zorita1999} predicts a local value from the days
+of the calibration period whose large-scale predictors are most similar to
+those of the target day. The predictors are standardized with the
+statistics of the calibration period and compared with the Euclidean
+distance. The $k$ nearest days are found with a $k$-d tree
+\citep{friedman1977}; the search is exact and returns the same neighbours as
+a brute-force search, which a test checks. The prediction is the mean of the
+observations of the $k$ analogues, weighted by the inverse of their
+distance; with $k = 1$ the method resamples observed values. Multiple linear
+regression is fitted by ordinary least squares, solving the normal equations
+by Gaussian elimination with partial pivoting; the command-line program can
+set negative predictions to zero for precipitation.
+
+\subsection{Gridded fields, validation and forcing}\label{sec:design-other}
+
+\texttt{correct\_grid} corrects a field stored as a [time, cell] array,
+applying EQM to each cell independently. Cells whose observed or modelled
+series contain non-finite values, or are too short to calibrate, are
+returned as missing, which masks the sea or any other cell without data. The
+observed and modelled fields may have different lengths in time. The cells
+are processed one after another; because they are independent, the loop
+could be run in parallel, but the current version does not do so.
+
+The validation module splits a series in time, calibrates on the first part
+and reports the root-mean-square error, the mean bias, the two-sample
+Kolmogorov--Smirnov distance and the bias at 12 quantiles (from the 5th to
+the 99th percentile) on the second part, for both the raw and the corrected
+series. The forcing module prepares corrected series for hydrological
+models. It checks that a daily series is contiguous, aligns several
+variables to their common period, averages several sites with given weights
+into a catchment forcing, and computes potential evapotranspiration with the
+method of \citet{hargreaves1985}, using extraterrestrial radiation as in
+\citet{allen1998}. The result is a single CSV file with columns for date,
+precipitation, potential evapotranspiration and, optionally, mean
+temperature, which the rainflow models read directly
+(Section~\ref{sec:basins}).
+
+The engineering practice behind these modules (tests, continuous
+integration and parity with other implementations) is described in
+Section~\ref{sec:verification}. The public repository includes a change log
+and a citation file. Version 0.1.0 is tagged there; the three-sample MBCn
+used in Section~\ref{sec:evaluation} was added after that release and will be
+part of the next one.
