@@ -1,108 +1,103 @@
 # Rendimiento
 
-Fecha: 2026-06-13. Reproducible con `cargo bench -p downscale-core`
-(microbenchmarks) y `scripts/benchmark_vs_python.py` (cross-language).
-Toolchain rustc 1.94.1, perfil release (`lto = true`, `codegen-units = 1`).
+Fecha: 2026-06-13; medido de nuevo el 2026-12-06 con el caso 1979–2018 y el
+equipo sin otra carga pesada (load average 0.25 antes de empezar; los
+benchmarks mismos lo llevan a ~1.5). Las tablas se generan desde
+`paper/results/{microbench,benchmark_series,benchmark_grid}.csv` con
+`scripts/docs_tables.py`.
+
+Reproducir:
+
+1. `cargo bench -p downscale-core` y luego `python scripts/collect_microbench.py`.
+2. `correr --cpu 4 .venv/bin/python scripts/benchmark_vs_python.py`.
+3. `correr --cpu 4 .venv/bin/python scripts/benchmark_grid.py`.
+
+Equipo: portátil Intel Core i5-8250U (4 núcleos, 8 hilos), 30 GB de RAM,
+Linux. Rust 1.100.0, perfil release con `lto = true` y `codegen-units = 1`.
+Python 3.14, NumPy 2.5.5, xarray 2026.9.0, dask 2026.11.0, xsdba 0.8.0,
+python-cmethods 2.3.2.
 
 ## Microbenchmarks (criterion)
 
-Tamaño del caso Quinta Normal: 17 430 días de calibración, 7 470 de
-validación, 100 cuantiles. Mediana de la estimación de criterion.
+Series sintéticas de precipitación con el tamaño del caso Quinta Normal
+(10 019 días de calibración, 4 294 de validación), 100 cuantiles. Media de
+criterion e intervalo de confianza del 95 %.
 
-| Operación | Tiempo |
-|---|---|
-| EQM — calibrar (`fit`) | 434 µs |
-| EQM — aplicar (`apply`) | 165 µs |
-| QDM — aplicar | 264 µs |
-| QM paramétrico gamma — calibrar (MLE) | 330 µs |
-| QM paramétrico gamma — aplicar (inversa gamma) | 3.55 ms |
-| Análogos k=10 — predecir (4 predictores) | 283 ms |
-| Regresión OLS — calibrar | 875 µs |
+<!-- table:microbench -->
+| Operación | Media | IC 95 % |
+|---|---|---|
+| EQM, calibrate | 405 µs | 388 µs – 421 µs |
+| EQM, apply | 77 µs | 77 µs – 77 µs |
+| QDM, apply | 121 µs | 121 µs – 122 µs |
+| Parametric QM (mixed gamma), calibrate | 127 µs | 126 µs – 127 µs |
+| Parametric QM (mixed gamma), apply | 1.43 ms | 1.42 ms – 1.43 ms |
+| Analogues, k = 10, predict (4 predictors) | 24.38 ms | 24.33 ms – 24.45 ms |
+| Linear regression, calibrate | 413 µs | 411 µs – 414 µs |
+<!-- /table -->
 
-La aplicación del QM paramétrico es ~20× más lenta que la del EQM por la
-inversa de la gamma incompleta (Newton/Halley por valor). Los análogos usan
-un k-d tree (búsqueda k-NN exacta, O(log n) promedio por consulta): bajaron
-de 1.14 s a 283 ms (~4×) en este microbenchmark, que es el peor caso —
-predictores uniformes en 4-D, donde la poda del árbol es menos efectiva.
-Con predictores reales correlacionados o `k` menor el speedup es mayor. El
-test `kdtree_knn_matches_bruteforce` verifica que da el mismo conjunto de
-análogos que la fuerza bruta.
+Aplicar el QM paramétrico es más lento que aplicar el EQM porque invierte la
+gamma incompleta valor por valor. Los análogos usan un k-d tree exacto; el
+microbenchmark es el peor caso (predictores uniformes en 4 dimensiones,
+donde la poda del árbol es menos eficaz). El test
+`kdtree_knn_matches_bruteforce` verifica que da los mismos análogos que la
+fuerza bruta.
 
-## Comparación cross-language
+## Una serie: corrección completa (calibrar y aplicar)
 
-Corrección completa (calibrar + aplicar) sobre el dataset Quinta Normal,
-100 cuantiles, multiplicativo, mediana de 50 repeticiones. Para xclim/xsdba
-se fuerza el cómputo (`.values`) porque su evaluación es perezosa (dask).
+Caso real de Quinta Normal (10 019 + 4 294 días), 100 cuantiles,
+multiplicativo, mediana de 50 repeticiones tras 3 de calentamiento. Para
+xsdba se fuerza el cómputo (`.values`) y los `DataArray` se construyen fuera
+del lazo medido.
 
-| Método | Implementación | Tiempo | Speedup |
+<!-- table:benchmark_series -->
+| Método | Implementación | Mediana | Razón |
 |---|---|---|---|
-| EQM | **downscale-rs** | **1.49 ms** | 1.0× (ref) |
-| EQM | cmethods | 16.8 ms | 11× |
-| EQM | xsdba (xclim) | 233 ms | 156× |
-| QDM | **downscale-rs** | **1.93 ms** | 1.0× (ref) |
-| QDM | xsdba (xclim) | 240 ms | 125× |
+| EQM | downscale-rs | 179 µs | 1.0× (ref.) |
+| EQM | xsdba | 24.12 ms | 134.7× |
+| EQM | cmethods | 1.72 ms | 9.6× |
+| QDM | downscale-rs | 228 µs | 1.0× (ref.) |
+| QDM | xsdba | 32.24 ms | 141.2× |
+<!-- /table -->
 
-### Interpretación honesta
+- **cmethods** es NumPy sin framework, como downscale-rs opera sobre
+  arreglos planos: es la comparación algoritmo a algoritmo.
+- **xsdba** incluye el costo del stack xarray, que con una sola serie domina
+  el tiempo. Es el tiempo real que ve un usuario de ese flujo, pero no mide
+  el algoritmo.
 
-- **11× vs cmethods** es la comparación algoritmo-a-algoritmo: cmethods es
-  NumPy puro sin framework, igual que downscale-rs opera sobre arrays
-  planos. Es el speedup atribuible al lenguaje y al diseño.
-- **125–156× vs xsdba** incluye el costo del stack xarray/dask que xclim
-  impone (construcción de `DataArray`, grupos, scheduler perezoso). Es el
-  speedup real que ve un usuario que adopta el flujo xclim, pero parte de
-  la diferencia es overhead de framework, no de algoritmo.
+## Grilla: escalamiento con el número de celdas
 
-Ambos números son reales y relevantes según con qué se compare. El mensaje
-del motor: una corrección que toma cientos de milisegundos en el ecosistema
-Python ocurre en ~1–2 ms aquí, sin cadena de dependencias y con un binario
-único. Esa ventaja de dos órdenes de magnitud vale para **una serie**; con
-muchas celdas el costo fijo de xarray se amortiza y la ventaja baja a unas
-3.5× (sección siguiente).
+`scripts/benchmark_grid.py`: campo sintético `[time, cell]` de precipitación
+(gamma con masa en cero), 10 000 pasos de tiempo, EQM multiplicativo con 100
+cuantiles y nodos midpoint. Cada implementación calibra y aplica sobre la
+misma serie del modelo, así que las tres hacen el mismo trabajo; en una
+grilla de prueba difieren en P99 0.07 mm. Mediana de 5 repeticiones (3 con
+4 096 celdas) tras una de calentamiento. El rango entre la repetición más
+rápida y la más lenta es como máximo el 8 % de la mediana (6 % desde 256
+celdas).
 
-## Escalamiento con el número de celdas (2026-11-30)
+<!-- table:benchmark_grid -->
+| Celdas | downscale-rs (1 hilo) | xsdba (numpy) | xsdba (dask, 4 hilos) | xsdba numpy / rust | xsdba dask / rust | rust por celda |
+|---|---|---|---|---|---|---|
+| 1 | 410 µs | 29.47 ms | 54.69 ms | 72.2× | 133.9× | 0.41 ms |
+| 16 | 8.77 ms | 47.93 ms | 146.20 ms | 5.5× | 16.7× | 0.55 ms |
+| 256 | 182.35 ms | 567.89 ms | 455.81 ms | 3.1× | 2.5× | 0.71 ms |
+| 4096 | 2.95 s | 11.51 s | 9.56 s | 3.9× | 3.2× | 0.72 ms |
+<!-- /table -->
 
-`scripts/benchmark_grid.py`: campo sintético de precipitación `[time,
-cell]` (gamma con masa en cero), 10.000 pasos de tiempo, EQM
-multiplicativo con 100 cuantiles y nodos midpoint. Cada implementación
-calibra y aplica sobre la misma serie del modelo, de modo que las tres
-hacen el mismo trabajo; se verificó que entregan resultados equivalentes
-(P99 de |Δ| 0.07 mm entre downscale-rs y xsdba en una grilla de prueba).
-Mediana de 5 repeticiones (3 con 4096 celdas), tras una de calentamiento.
+## Qué dicen y qué no dicen estas cifras
 
-| Celdas | downscale-rs (1 hilo) | xsdba (numpy) | xsdba (dask, 4 hilos) | xsdba / downscale-rs |
-|---|---|---|---|---|
-| 1 | 1.0 ms | 71.7 ms | 149.0 ms | 74× |
-| 16 | 21.2 ms | 114.4 ms | 367.8 ms | 5.4× |
-| 256 | 0.36 s | 1.19 s | 1.18 s | 3.3× |
-| 4096 | 6.07 s | 21.9 s | 20.2 s | 3.6× (3.3× con dask) |
-
-Costo por celda: downscale-rs 1.0–1.5 ms; xsdba 4.6–5.4 ms con muchas
-celdas.
-
-### Qué dice y qué no dice
-
-- **El 74× con una celda es costo fijo de xarray** (unos 70 ms por
-  llamada), no del algoritmo. Desde unos cientos de celdas la razón se
-  estabiliza en 3.3–3.6×, que es la ventaja por celda.
-- **dask con 4 hilos no acelera a xsdba** en este tamaño (20.2 s contra
-  21.9 s sin dask): el trabajo por bloque no escala con los hilos.
+- **La ventaja de dos órdenes de magnitud frente a xsdba vale para una
+  serie** y es costo fijo de xarray (unos 30 ms por llamada). Desde unos
+  cientos de celdas la razón se estabiliza en 3–4 veces frente a xsdba con
+  NumPy y en 2.5–3 veces frente a xsdba con dask.
+- **dask con 4 hilos acelera a xsdba un 17–20 %** con 256 y 4 096 celdas, y
+  con 16 celdas lo hace tres veces más lento.
 - **downscale-rs usa un solo hilo.** `correct_grid` recorre las celdas en
-  serie; como las celdas son independientes, paralelizarlo es directo, pero
-  no está hecho. El resultado de arriba es un hilo contra cuatro.
-- **Condiciones de la medición**: portátil Intel i5-8250U (4 núcleos, 8
-  hilos), trabajo limitado a 4 núcleos con `correr --cpu 4`, y con otra
-  carga en el equipo (load average ~11 al iniciar). La dispersión entre
-  repeticiones fue menor a 5 %, pero las cifras absolutas deben repetirse
-  en una máquina dedicada antes de ir a un paper.
-- Todo cabe en memoria. No se probó el caso fuera de memoria, donde dask
+  serie; como son independientes, paralelizarlo es directo, pero no está
+  hecho. La comparación es un hilo contra cuatro.
+- **Todo cabe en memoria.** No se probó el caso fuera de memoria, donde dask
   tiene una ventaja que este benchmark no mide.
-
-## Metodología
-
-- Se mide solo el cómputo (datos ya en memoria); no incluye lectura de CSV
-  ni serialización. Para xsdba los `DataArray` se construyen una vez fuera
-  del lazo cronometrado.
-- 3 repeticiones de calentamiento antes de medir, para excluir el costo de
-  importación/JIT y el primer toque de caché.
-- Mismo número de cuantiles (100), mismo tipo (multiplicativo), mismo
-  dataset real en las tres implementaciones.
+- **Las cifras absolutas dependen del equipo.** Una medición anterior, con el
+  mismo código y otra carga en el equipo, daba tiempos cerca del doble y
+  razones parecidas (3.3–3.6 veces).

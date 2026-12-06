@@ -52,12 +52,13 @@ tolerances: `docs/parity.md`; reproduce with
 
 ## Performance
 
-A full EQM correction (calibrate + apply) over the 24 900-day Quinta Normal
-case runs in **1.5 ms** — about **11× faster than cmethods** (pure NumPy,
-algorithm-to-algorithm) and **~150× faster than the xclim/xsdba** xarray
-flow. QDM is similar (1.9 ms). That gap is mostly fixed xarray overhead on a
-single series: on grids of hundreds to thousands of cells the single-threaded
-engine is about 3.5× faster than xsdba. Details, microbenchmarks and methodology:
+A full EQM correction (calibrate + apply) over the 14 313-day Quinta Normal
+case runs in **0.18 ms**, about **10× faster than cmethods** (pure NumPy,
+algorithm-to-algorithm) and **about 135× faster than the xclim/xsdba**
+xarray flow; QDM takes 0.23 ms. On a single series that gap is mostly the
+fixed cost of xarray. On grids of hundreds to thousands of cells the
+single-threaded engine is 3.1–3.9× faster than xsdba, and 2.5–3.2× faster than
+xsdba running on four threads with dask. Details, microbenchmarks and methodology:
 `docs/performance.md` (`cargo bench` + `scripts/benchmark_vs_python.py`).
 
 ## Layout

@@ -1,6 +1,6 @@
 //! Benchmarks de los métodos de corrección/downscaling sobre un tamaño
-//! representativo del caso Quinta Normal (~17 430 días de calibración,
-//! 7 470 de validación). Mide calibración (`fit`) y aplicación (`apply`)
+//! representativo del caso Quinta Normal 1979–2018 (10 019 días de
+//! calibración, 4 294 de validación). Mide calibración (`fit`) y aplicación (`apply`)
 //! por separado donde tiene sentido.
 
 use criterion::{Criterion, criterion_group, criterion_main};
@@ -12,8 +12,8 @@ use downscale_core::qdm::QuantileDeltaMapping;
 use downscale_core::qm::{Kind, QuantileMapping};
 use downscale_core::regression::LinearDownscaling;
 
-const N_CAL: usize = 17_430;
-const N_VAL: usize = 7_470;
+const N_CAL: usize = 10_019;
+const N_VAL: usize = 4_294;
 const N_QUANTILES: usize = 100;
 
 /// LCG determinista en (0, 1).

@@ -101,6 +101,12 @@ def main():
             line = f"{method:<6} {impl:<14} {ms:>8.3f} ms {speed:>9}"
             print(line)
             lines.append(line)
+    rows = [(m, impl, results[(m, impl)], results[(m, impl)] / results[(m, "downscale-rs")])
+            for (m, impl) in results]
+    out = Path(__file__).resolve().parent.parent / "paper" / "results" / "benchmark_series.csv"
+    pd.DataFrame(rows, columns=["method", "implementation", "median_s", "ratio_vs_rust"]).to_csv(
+        out, index=False, float_format="%.6g")
+    print(f"\nescrito {out}")
     return lines
 
 

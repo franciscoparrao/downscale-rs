@@ -1,0 +1,6 @@
+method,implementation,median_s,ratio_vs_rust
+EQM,downscale-rs,0.000179065,1
+EQM,xsdba,0.0241162,134.678
+EQM,cmethods,0.00172058,9.60867
+QDM,downscale-rs,0.000228288,1
+QDM,xsdba,0.0322351,141.204

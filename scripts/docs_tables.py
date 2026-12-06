@@ -311,13 +311,56 @@ def basins_kge():
                    f(r.kge_cr2met), f(r.kge_era5_raw), f(r.kge_era5_cor)] for _, r in d.iterrows()])
 
 
+# ---------------------------------------------------------------- performance
+
+def _time(sec):
+    if sec < 1e-3:
+        return f"{sec * 1e6:.0f} µs"
+    if sec < 1:
+        return f"{sec * 1e3:.2f} ms"
+    return f"{sec:.2f} s"
+
+
+def microbench():
+    d = csv("microbench.csv")
+    return table(["Operación", "Media", "IC 95 %"],
+                 [[r.operation, _time(r.mean_s), f"{_time(r.ci_low_s)} – {_time(r.ci_high_s)}"]
+                  for _, r in d.iterrows()])
+
+
+def benchmark_series():
+    d = csv("benchmark_series.csv")
+    rows = [[r.method, r.implementation, _time(r.median_s),
+             "1.0× (ref.)" if r.implementation == "downscale-rs" else f"{r.ratio_vs_rust:.1f}×"]
+            for _, r in d.iterrows()]
+    return table(["Método", "Implementación", "Mediana", "Razón"], rows)
+
+
+def benchmark_grid():
+    d = csv("benchmark_grid.csv")
+    rows = []
+    for n, g in d.groupby("cells", sort=True):
+        g = g.set_index("implementation")
+        rust = g.loc["downscale-rs (1 hilo)"]
+        npy = g.loc["xsdba (numpy)"]
+        dk = g.loc[[i for i in g.index if i.startswith("xsdba (dask")][0]]
+        rows.append([n, _time(rust.median_s), _time(npy.median_s), _time(dk.median_s),
+                     f"{npy.ratio_vs_rust:.1f}×", f"{dk.ratio_vs_rust:.1f}×",
+                     f"{rust.median_s / n * 1e3:.2f} ms"])
+    return table(["Celdas", "downscale-rs (1 hilo)", "xsdba (numpy)", "xsdba (dask, 4 hilos)",
+                  "xsdba numpy / rust", "xsdba dask / rust", "rust por celda"], rows)
+
+
 RENDER = {fn.__name__: fn for fn in [
     window_sweep, ratio_by_period, multistation_results, reverse_split_1950, reverse_split_1979,
     arid, sensitivity_quantiles, sensitivity_split, bootstrap, parity_quality, parity_diffs,
     parity_midpoint, parity_qdm, parity_mbcn, predictors, multivariate_corr, multivariate_ks,
-    multivariate_mean, gcm_highres, gcm_raw, basins_window, basins_ks, basins_kge]}
+    multivariate_mean, gcm_highres, gcm_raw, basins_window, basins_ks, basins_kge,
+    microbench, benchmark_series, benchmark_grid]}
 
-MARK = re.compile(r"(<!-- table:(\w+) -->\n)(.*?)(\n<!-- /table -->)", re.S)
+# El cuerpo puede estar vacío; el cierre se busca en el mismo bloque (sin
+# saltar a otro marcador de apertura).
+MARK = re.compile(r"(<!-- table:(\w+) -->\n)((?:(?!<!-- table:).)*?)(<!-- /table -->)", re.S)
 
 
 def main():
@@ -328,7 +371,7 @@ def main():
 
         def sub(m):
             seen.add(m.group(2))
-            return m.group(1) + RENDER[m.group(2)]() + m.group(4)
+            return m.group(1) + RENDER[m.group(2)]() + "\n" + m.group(4)
 
         new = MARK.sub(sub, text)
         if new != text:

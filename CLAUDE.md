@@ -89,10 +89,12 @@ Cachés: `data/stations/hourly/` (vigentes); `data/stations/gmt/`,
   temperatura). rainflow: respaldo en
   `~/copias/proyectos/rainflow-2026-11-26.tar.zst` (incluye CAMELS-CL);
   extraer, compilar y pasar la ruta con `RAINFLOW_HOME`.
-- Rendimiento (`docs/performance.md`): 74–156× vs xsdba es costo fijo de
-  xarray en UNA serie; en grillas de cientos a miles de celdas la ventaja es
-  3.3–3.6× con un hilo (`correct_grid` no está paralelizado). Medido en
-  portátil con carga: repetir en máquina dedicada antes del paper.
+- Rendimiento (`docs/performance.md`, medido 2026-12-06 con el equipo en
+  reposo; tablas generadas desde CSV): una serie, EQM 0.18 ms vs cmethods
+  1.72 ms (9.6×) vs xsdba 24.1 ms (135×, costo fijo de xarray ~30 ms); grilla
+  desde 256 celdas: 3.1–3.9× vs xsdba NumPy y 2.5–3.2× vs xsdba con dask de 4
+  hilos (dask le gana 17–20 % a NumPy ahí). `correct_grid` usa 1 hilo.
+  `scripts/collect_microbench.py` pasa criterion a CSV.
 
 **Figuras del paper** (2026-12-03): `paper/figures/` con `style.py`
 (Elsevier, paleta Wong, Liberation Sans descargada a `fonts/`, no

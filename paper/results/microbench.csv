@@ -1,0 +1,8 @@
+bench,operation,mean_s,ci_low_s,ci_high_s
+eqm/fit,"EQM, calibrate",0.000405312,0.000388172,0.00042112
+eqm/apply,"EQM, apply",7.7321e-05,7.71944e-05,7.74787e-05
+qdm_apply,"QDM, apply",0.000121468,0.000120986,0.000122207
+parametric_gamma/fit,"Parametric QM (mixed gamma), calibrate",0.000126534,0.000126394,0.000126704
+parametric_gamma/apply,"Parametric QM (mixed gamma), apply",0.00142676,0.00142163,0.00143332
+analog_k10_predict,"Analogues, k = 10, predict (4 predictors)",0.024375,0.0243306,0.0244532
+regression_fit,"Linear regression, calibrate",0.000412593,0.000411212,0.000414047

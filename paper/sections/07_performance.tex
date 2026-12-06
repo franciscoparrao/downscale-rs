@@ -1,0 +1,88 @@
+% Section 7 of the downscale-rs paper (EMS, elsarticle).
+% Numbers: paper/results/{benchmark_series,benchmark_grid}.csv, measured on
+% 2026-12-06 (scripts/benchmark_vs_python.py, scripts/benchmark_grid.py).
+
+\section{Performance}\label{sec:performance}
+
+All timings were measured on a laptop with an Intel Core i5-8250U processor
+(four cores, eight threads) and 30~GB of memory, running Linux, with no
+other heavy jobs on the machine. The engine was compiled with Rust 1.100 in
+release mode with link-time optimization. The Python reference
+implementations ran on Python 3.14 with NumPy 2.5.5, xarray 2026.9.0,
+dask 2026.11.0, xsdba 0.8.0 and python-cmethods 2.3.2. The scripts that
+produce every figure in this section are in the repository.
+
+\subsection{A single series}\label{sec:performance-series}
+
+On the Quinta Normal case of Section~\ref{sec:verification} (10\,019
+calibration and 4\,294 validation days, 100 quantiles, multiplicative
+correction), a complete EQM correction, calibration and application, takes
+0.18~ms with the engine called from Python, 1.72~ms with python-cmethods
+and 24.1~ms with xsdba (medians of 50 repetitions after three warm-up runs).
+Quantile delta mapping takes 0.23~ms with the engine and 32.2~ms with
+xsdba. The two ratios measure different things. python-cmethods, like the
+engine, works on plain arrays, so the factor of about ten compares the
+algorithms and their implementation languages. xsdba works through xarray
+data structures, and its time on a single series is dominated by the fixed
+cost of that workflow: about 30~ms per call, as the single-cell case of
+Table~\ref{tab:performance} shows. The factor of about 135 is what a user of
+that workflow observes, but it does not measure the algorithm.
+
+\subsection{Gridded fields}\label{sec:performance-grid}
+
+To measure how the cost grows with the size of a field, we corrected
+synthetic precipitation fields of 10\,000 time steps and 1 to 4096 cells
+(Table~\ref{tab:performance}). Each implementation calibrated and applied
+EQM with 100 quantiles on the same data, and on a smaller test field the corrected values of the engine and xsdba
+agreed to 0.07~mm at the 99th percentile of the absolute differences. xsdba was run
+twice, on in-memory arrays and through dask with four threads. The range between
+the fastest and the slowest repetition was at most 8\% of the median, and
+at most 6\% from 256 cells onwards.
+
+\begin{table}[t]
+  \centering
+  \caption{Time to correct a precipitation field of 10\,000 time steps with
+  EQM (calibration and application), as a function of the number of cells.
+  Medians of five repetitions (three for 4096 cells). Ratios are relative to
+  downscale-rs, which runs on a single thread.}
+  \label{tab:performance}
+  \begin{tabular}{rrrrrr}
+    \hline
+    Cells & downscale-rs & xsdba & xsdba, dask & Ratio, & Ratio, \\
+          & (1 thread) & (NumPy) & (4 threads) & xsdba & xsdba, dask \\
+    \hline
+    1 & 0.41 ms & 29.5 ms & 54.7 ms & 72.2 & 133.9 \\
+    16 & 8.77 ms & 47.9 ms & 146.2 ms & 5.5 & 16.7 \\
+    256 & 182 ms & 568 ms & 456 ms & 3.1 & 2.5 \\
+    4096 & 2.95 s & 11.51 s & 9.56 s & 3.9 & 3.2 \\
+    \hline
+  \end{tabular}
+\end{table}
+
+The fixed cost of xsdba is amortised as the field grows, and from a few
+hundred cells onwards the ratio settles between 3.1 and 3.9 against xsdba
+on in-memory arrays. dask makes xsdba 17--20\% faster at 256 and 4096 cells,
+but three times slower at 16, where scheduling outweighs the work; against
+xsdba with dask the engine is 2.5--3.2 times faster. The engine's cost per
+cell grows slightly with the field, from 0.41 to 0.72~ms. Three limits apply to these figures. The engine
+processes the cells on a single thread, so the comparison is one thread
+against four; the cells are independent, and parallelising the loop is
+straightforward but not yet done. All fields fit in memory, so the case in
+which dask processes data larger than memory, where it has an advantage, was
+not tested. And the absolute times depend on the machine: an earlier run of
+the same code with other jobs on the machine gave times about twice as
+long, with similar ratios.
+
+\subsection{What speed is for}\label{sec:performance-use}
+
+For one station, the difference between a fraction of a millisecond and a
+few tens of milliseconds does not matter. It matters when corrections are
+repeated many times. The diagnostics of Sections~\ref{sec:data}
+and~\ref{sec:evaluation} refit the mapping many times: the bootstrap alone
+refits it 1000 times for one station, and the sensitivity analyses and the
+reverse split repeat the correction for every configuration, station and
+direction. A low cost per correction makes such checks
+routine rather than exceptional, and the same holds for large ensembles of
+climate models and grids with many cells. Speed is therefore an enabler of
+the verification and diagnostics in this paper rather than its main
+contribution.

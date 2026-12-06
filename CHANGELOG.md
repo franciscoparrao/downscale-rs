@@ -30,6 +30,11 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Performance figures re-measured on 2026-12-06 with the 1979–2018 case and
+  an idle machine; `scripts/benchmark_vs_python.py` and
+  `scripts/collect_microbench.py` write CSV, and the tables in
+  `docs/performance.md` are generated from them. Fixed `scripts/docs_tables.py`
+  swallowing the text after an empty table block.
 - `scripts/fetch_gcm.py` requests the HighResMIP output without the Open-Meteo
   climate service's default adjustment towards ERA5-Land
   (`disable_bias_correction=true`); the previous download was already
