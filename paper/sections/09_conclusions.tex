@@ -1,0 +1,82 @@
+% Section 9 and back matter of the downscale-rs paper (EMS, elsarticle).
+
+\section{Conclusions}\label{sec:conclusions}
+
+downscale-rs is a bias-correction and statistical downscaling engine with a
+dependency-free Rust core and four interfaces: a Rust library, a
+command-line program, a Python package and a WebAssembly module. It
+implements univariate quantile mapping in empirical and parametric forms,
+quantile delta mapping, the Schaake shuffle, MBCn, analogues and
+regression, and it prepares corrected series as forcing for hydrological
+models. Its numerical results agree with independent implementations to
+floating-point precision (a NumPy replica and SciPy) or to within a
+fraction of a millimetre (xsdba), and its cost per correction is low enough
+to make repeated diagnostics routine.
+
+Using the engine, we found that three choices made while preparing the
+reference data changed the evaluation more than the differences between
+implementations. Aggregating the reanalysis to the UTC day instead of the
+stations' observation day reversed the ranking of two methods by pointwise
+error. The data service mixed ERA5 with other products unless ERA5 was
+requested explicitly, and by default adjusted the climate-model output it
+delivered. A level shift in ERA5 in 1979, and a jump in one
+station record, produced residuals that looked like a limitation of the
+method; a reverse split exposed both without metadata. We also found that the
+empirical quantile mapping of a published Python package does not correct
+the frequency of wet days, that the KS distance alone can miss a complete
+failure of the correction in dry climates, and that correcting the forcing
+of a calibrated hydrological model does not reliably improve the simulated
+streamflow.
+
+The general lesson is that the result of a bias-correction study depends on
+the implementation and on the preparation of the data as well as on the
+method. A deterministic, verified engine and a few cheap diagnostics make
+those dependencies visible.
+
+\section*{Software and data availability}
+
+\begin{itemize}
+  \item Name of software: downscale-rs.
+  \item Developer: Francisco Parra, Department of Informatics Engineering,
+  Universidad de Santiago de Chile. % contact e-mail: add at submission
+  \item Year first available: 2026.
+  \item Hardware required: any computer supported by the Rust toolchain; all
+  results in this paper were produced on an x86-64 laptop running Linux.
+  \item Software required: the Rust toolchain (edition 2024) to build the
+  library and the command-line program; Python 3.9 or later with NumPy, and
+  maturin to build it, for the Python package; wasm-pack for the WebAssembly
+  package. Continuous integration runs on Linux.
+  \item Program language: Rust.
+  \item Program size: about 7000 lines of Rust, including tests.
+  \item Availability and cost: free and open source under the MIT or
+  Apache-2.0 licence, at the user's choice, at
+  \url{https://github.com/franciscoparrao/downscale-rs}. % Zenodo DOI of the
+  % release used in the paper: to be added when it is published.
+\end{itemize}
+
+The repository contains the scripts that download the data, run every
+experiment, write the result tables in \texttt{paper/results} and draw every
+figure of this paper; the hydrological experiment also requires the
+rainflow models. The station data come from the daily precipitation and
+temperature compilations of the Center for Climate and Resilience Research
+(CR2), released under a CC0 waiver \citep{cr2precip}; the catchment data
+come from CAMELS-CL \citep{alvarezgarreton2018}; ERA5 \citep{hersbach2020}
+and the HighResMIP output were obtained through the Open-Meteo services
+\citep{zippenfenig2024}; and the historical CMIP6 simulations were read from
+the public Pangeo CMIP6 archive on Google Cloud.
+
+\section*{Acknowledgements}
+
+MINCIENCIA + ANID + FIUF + 137139. The funders had no role in study design;
+in the collection, analysis and interpretation of data; in the writing of
+the report; or in the decision to submit the article for publication. We
+thank the providers of the CR2, CAMELS-CL, ERA5 and CMIP6 data.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+
+During the preparation of this work the author used Claude (Anthropic) to
+draft the text of the manuscript, write analysis and plotting scripts,
+check the reported numbers against the result files and verify the
+bibliographic references against their registry records. After using this
+tool, the author reviewed and edited the content as needed and takes full
+responsibility for the content of the published article.

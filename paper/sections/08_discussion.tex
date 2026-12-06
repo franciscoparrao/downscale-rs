@@ -1,0 +1,102 @@
+% Section 8 of the downscale-rs paper (EMS, elsarticle).
+% Every number here is reported, with its source, in Sections 4-7.
+
+\section{Discussion}\label{sec:discussion}
+
+\subsection{Implementations of the same method can disagree}\label{sec:discussion-implementations}
+
+The parity tests of Section~\ref{sec:verification} found two
+implementations that agree to within a fraction of a millimetre and a third
+that, under the same name and settings, leaves the frequency of wet days
+almost as biased as the raw model. None of the three is wrong in its own
+terms: the differences come from where the probability nodes are placed,
+how the empirical distribution function is estimated, and how zeros and the
+tails are treated. These choices are rarely reported, yet for daily
+precipitation they decide whether the most visible bias of climate models,
+too many wet days, is corrected or not. We suggest that bias-correction
+software document these four choices explicitly and that studies report
+the implementation and version they used, not only the name of the method.
+Parity tests against an independent implementation are cheap once both
+exist, and they would catch disagreements of the kind found here before
+they reach a comparison of methods.
+
+\subsection{Checks before evaluating a correction}\label{sec:discussion-checks}
+
+The diagnostics of Section~\ref{sec:data} changed three conclusions of this
+study: which method has the lowest pointwise error, whether the residual
+bias after correction is a property of the method, and how biased the
+climate models are. Each change came from the data rather than from the
+methods. From these cases we draw a short list of checks that apply to
+any evaluation of a bias correction against station data.
+
+\begin{enumerate}
+  \item Align the accumulation window of the model with the observation day
+  of the stations. A sweep of the window start over the day, as in
+  Fig.~\ref{fig:window}, finds it without metadata.
+  \item Confirm which product the data service returns, and whether it is
+  already adjusted. The default behaviour of a service can mix models or
+  apply its own correction; both happened here.
+  \item Check the homogeneity of the record with a reverse split. Residuals
+  of opposite sign and similar size in the two directions point to a change
+  in the relation between model and observations, which the ratio of the two
+  by period can then locate.
+  \item Do not validate precipitation with a distribution distance alone.
+  In this study the KS distance missed a corrected series with no rain at
+  all and a model with almost four times the observed amount; the mean, the
+  frequency of wet days and the totals have to be checked as well.
+  \item In dry climates, use more quantiles than the inverse of the fraction
+  of wet days, and treat the result with caution when the calibration
+  period contains only a few dozen wet days.
+\end{enumerate}
+
+None of these checks is new in isolation. What this study shows is how much
+each can change a conclusion, and that each costs little: a sweep of the
+window start over one day, one extra download, one extra calibration and two
+extra metrics.
+
+\subsection{When bias correction matters for impact models}\label{sec:discussion-impact}
+
+The hydrological chain of Section~\ref{sec:basins} shows that a corrected
+forcing does not translate into a better simulated streamflow when the
+hydrological model is calibrated against observed flows. The model absorbs
+much of the volume bias of its forcing through its parameters, and
+correcting towards a reference helps only where the reference is the better
+forcing. This does not make bias correction unnecessary for hydrology. It
+places its value where calibration against streamflow is not possible:
+climate projections, for which no future streamflow exists; ungauged
+catchments, where parameters are transferred from elsewhere; and analyses of
+precipitation itself, such as extremes or drought indices. It also means
+that a study that evaluates a bias correction by the skill of a calibrated
+hydrological model may find little effect for reasons that have nothing to
+do with the correction.
+
+\subsection{Limitations}\label{sec:discussion-limitations}
+
+All the observational evaluation is in Chile. The nine stations span
+climates from hyper-arid to subpolar, and the climate-model cases include
+seven CMIP6 models, but other regions, other reanalyses and other variables
+remain untested; precipitation dominates the evaluation, and temperature
+appears only in the multivariate case and the snow-dominated catchments.
+The gain from MBCn over a univariate correction was modest in the one
+multivariate case studied. The parity tests compare the engine with xsdba,
+python-cmethods, a NumPy replica and SciPy; the R packages qmap and MBC
+were not run, and our MBCn differs from the reference algorithm in two
+declared details. The performance benchmarks ran on one laptop, compare a
+single-threaded engine with a multi-threaded alternative, do not include
+the compiled tool BiasAdjustCXX, and do not cover data larger than memory.
+The engine does not read NetCDF files itself, and its gridded correction
+does not yet use several threads. Two findings remain unexplained: the
+opposite changes of observations and ERA5 at Punta Arenas, and the cause of
+the jump in the Coyhaique record, for which no station metadata were
+available. Finally, the software is new, and its use outside the
+experiments reported here has yet to be shown.
+
+\subsection{Further work}\label{sec:discussion-future}
+
+The natural next steps follow from these limits: parallelising the gridded
+correction, reading and writing NetCDF directly, adding further
+multivariate methods, running the parity tests against the R reference
+implementations, and repeating the evaluation in other regions. Because the
+core has no dependencies and no input or output, these extensions can be
+added to the interfaces without changing the numerical code that this paper
+verifies.

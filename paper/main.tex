@@ -1,0 +1,68 @@
+% Manuscript for Environmental Modelling & Software (Elsevier, elsarticle).
+% Build: pdflatex main; bibtex main; pdflatex main; pdflatex main
+% (needs elsarticle and elsarticle-harv.bst; LaTeX is not installed on the
+% machine where this file was written, so it has not been compiled yet).
+
+\documentclass[preprint,12pt,authoryear]{elsarticle}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\journal{Environmental Modelling \& Software}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{downscale-rs: a verified engine for bias correction and statistical
+downscaling, and how implementation and data choices change its evaluation}
+
+\author{Francisco Parra\corref{cor1}}
+\ead{} % corresponding e-mail: add at submission
+\cortext[cor1]{Corresponding author. ORCID: 0009-0006-0435-1854}
+\affiliation{organization={Department of Informatics Engineering, Universidad de Santiago de Chile},
+            city={Santiago},
+            country={Chile}}
+
+\begin{abstract}
+Bias correction of climate model and reanalysis output is routine in impact
+studies, but its implementations and the preparation of its reference data
+are rarely tested. We present downscale-rs, a deterministic engine for bias
+correction and statistical downscaling with a single-dependency Rust core,
+available as a library, a command-line program, a Python package and a
+WebAssembly module. Its corrections match independent implementations
+closely, whereas one published implementation leaves wet-day frequency
+uncorrected. With Chilean station data, ERA5 and seven CMIP6 models, we
+show that data preparation changes evaluations: the daily accumulation
+window reversed the ranking of quantile mapping and regression; the default
+adjustment of a climate data service hid model biases of up to 3.7 times
+the observed precipitation; and a 1979 level shift in ERA5 produced
+residuals of 11--36\% that a reverse split-sample test exposed. We propose
+inexpensive checks, which the low cost of the engine makes routine.
+\end{abstract}
+
+\begin{keyword}
+Bias correction \sep Statistical downscaling \sep Quantile mapping \sep
+Reanalysis \sep Software verification \sep Rust
+\end{keyword}
+
+\end{frontmatter}
+
+\input{sections/01_introduction}
+\input{sections/02_background}
+\input{sections/03_design}
+\input{sections/04_verification}
+\input{sections/05_data_diagnostics}
+\input{sections/06_evaluation}
+\input{sections/07_performance}
+\input{sections/08_discussion}
+\input{sections/09_conclusions}
+
+\bibliographystyle{elsarticle-harv}
+\bibliography{refs}
+
+\end{document}

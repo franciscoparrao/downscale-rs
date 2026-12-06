@@ -1,0 +1,58 @@
+% Section 1 of the downscale-rs paper (EMS, elsarticle).
+
+\section{Introduction}\label{sec:introduction}
+
+Global climate models and reanalyses describe precipitation and
+temperature at scales of tens to hundreds of kilometres and with systematic
+errors: too many days with light rain, wrong totals, and a dependence
+between variables that differs from the observed one. Before their output
+can drive a hydrological or agricultural model at a catchment or a station,
+it is usually bias corrected, and often downscaled, against local
+observations \citep{teutschbein2012, maraun2016}. Bias correction is
+therefore a routine step in climate impact studies, and a large body of
+work compares its methods and discusses their assumptions
+\citep{gudmundsson2012, maraun2015, cannon2015}.
+
+The software that performs this step is less examined than the methods.
+Most of it is written in Python or R, either as part of a larger data stack
+(xsdba, which grew out of xclim; \citealp{bourgault2023}) or as stand-alone
+packages \citep{gudmundsson2012, cannon2018, spuler2024}, and a few tools
+are compiled for speed \citep{schwertfeger2023}. A comparison of methods in
+an impact study uses one implementation of each method on one preparation
+of the data, and it assumes that both are neutral. Neither assumption is
+usually tested. Two implementations of the same method may make different
+choices about the estimation of the distribution, the treatment of zeros
+and the tails, and those choices matter for daily precipitation. The
+reference data, in turn, involve choices of their own: how hourly model
+values are aggregated into days, which product a data service actually
+returns, and whether the record is homogeneous.
+
+This paper presents downscale-rs, an engine for bias correction and
+statistical downscaling with a deterministic Rust core that has a single
+runtime dependency and no input or output of its own. The same core is
+exposed as a Rust library, a command-line program, a Python package and a
+WebAssembly module. It implements empirical and parametric quantile mapping,
+quantile delta mapping, the Schaake shuffle and MBCn for multivariate
+correction, analogues and linear regression for statistical downscaling,
+and the preparation of corrected forcing for hydrological models. We use it
+to examine both assumptions above, with daily precipitation and temperature
+at Chilean stations and catchments, ERA5, and seven CMIP6 climate models.
+
+The paper makes four contributions. First, it describes the engine and
+verifies it against independent implementations, a NumPy replica, xsdba
+and SciPy, and identifies why a third implementation fails to correct the
+frequency of wet days (Sections~\ref{sec:design}
+and~\ref{sec:verification}). Second, it shows that three choices made
+while preparing the reference data (the daily accumulation window, the
+product returned by the data service and the period of record) can each
+change the outcome of an evaluation, and it proposes inexpensive
+diagnostics that detect them, among them a reverse split-sample test
+(Section~\ref{sec:data}). Third, it evaluates the corrections from a single
+station to nine stations along Chile's climate gradient, climate models,
+statistical downscaling, multivariate correction, gridded fields and a
+hydrological model chain (Section~\ref{sec:evaluation}). Fourth, it
+measures the cost of the engine against Python implementations on single
+series and on grids (Section~\ref{sec:performance}).
+Section~\ref{sec:background} reviews the methods and related software, and
+Section~\ref{sec:discussion} discusses what the results imply for the
+practice of bias correction and the limits of the study.

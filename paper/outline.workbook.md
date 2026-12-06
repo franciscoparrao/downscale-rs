@@ -153,7 +153,7 @@ Figuras en `paper/figures/` (matplotlib, estilo Elsevier); salidas en
 ## 4. Bitácora de footprint
 
 - spec: sí (outline completo; versiones del 26, 27 y 30 de noviembre de 2026)
-- prosa del manuscrito: secciones 2, 3, 4, 5, 6 y 7 redactadas por el modelo a pedido
+- prosa del manuscrito: secciones 1 a 9, el resumen y los highlights redactados por el modelo a pedido
   del autor (2026-12-05), en `paper/sections/`. Declaración: "borrador
   generado por IA, revisado por el autor".
 - reference: no

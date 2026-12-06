@@ -1,0 +1,5 @@
+Dependency-free Rust engine for bias correction, verified against xsdba and SciPy
+Daily accumulation window alone reversed the ranking of correction methods
+A climate data service adjusted model output by default, hiding 3.7-fold biases
+Reverse split-sample test exposed a 1979 level shift in ERA5 without metadata
+KS distance alone missed failed corrections; check totals and wet-day frequency
