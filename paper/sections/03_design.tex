@@ -42,15 +42,15 @@ the fourth interface. All four share the core, so a correction computed from
 the command line, from Python or in the browser is the same computation. The
 code is released under the MIT and Apache-2.0 licences.
 
-\begin{figure*}[t]
+\begin{figure}[!htbp]
   \centering
-  \includegraphics[width=190mm]{figures/out/fig01_architecture.pdf}
+  \includegraphics[width=\textwidth]{figures/out/fig01_architecture.pdf}
   \caption{Architecture of downscale-rs. The core library holds all the
   numerical code; the command-line program, the Python package and the
   WebAssembly package are thin interfaces to it. Corrected series can be
   written as forcing files for the rainflow hydrological models.}
   \label{fig:architecture}
-\end{figure*}
+\end{figure}
 
 \subsection{Univariate bias correction}\label{sec:design-univariate}
 

@@ -61,14 +61,15 @@ engine and 0.008 with xsdba. Quantile delta mapping (QDM) shows the same
 picture, with a maximum difference of 0.17~mm and KS distances of 0.018 and
 0.021.
 
-\begin{table*}[t]
+\begin{table}[!htbp]
   \centering
   \caption{Parity of each correction method with an independent
   implementation. QN: Quinta Normal precipitation against ERA5, validation
   period (4\,294 days); synthetic: series generated for the test. Differences
   are absolute differences between the two corrected series.}
   \label{tab:parity}
-  \begin{tabular}{llllll}
+  \scriptsize
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}X@{}}
     \hline
     Method & Reference & Data & Max.\ difference & 99th percentile & Cause of the difference \\
     \hline
@@ -80,15 +81,15 @@ picture, with a maximum difference of 0.17~mm and KS distances of 0.018 and
     Parametric QM, mixed gamma & SciPy 1.17 & synthetic & $6.9\times10^{-11}$ & -- & numerical precision \\
     MBCn, three-sample & xsdba 0.8.0 & QN, precipitation and temperature & \multicolumn{2}{l}{statistical comparison (text)} & random rotations \\
     \hline
-  \end{tabular}
-\end{table*}
+  \end{tabularx}
+\end{table}
 
 Parametric quantile mapping was compared with the same transformation
 written with \texttt{scipy.stats} on synthetic series. The normal
 distribution agrees to $1.1\times10^{-8}$. The mixed gamma distribution,
 with a point mass at zero, agrees to $6.9\times10^{-11}$. This second test
-is the more demanding one, because it exercises the engine's own maximum-
-likelihood fit (Thom's approximation refined by Newton iterations) and its
+is the more demanding one, because it exercises the engine's own
+maximum-likelihood fit (Thom's approximation refined by Newton iterations) and its
 own regularized incomplete gamma function and inverse.
 
 The multivariate correction cannot be compared value by value, because MBCn
@@ -131,13 +132,13 @@ that two implementations of nominally the same method can differ in the
 property that matters most for daily precipitation. For that reason we use
 xsdba as the reference for parity in this paper.
 
-\begin{figure*}[t]
+\begin{figure}[!htbp]
   \centering
-  \includegraphics[width=190mm]{figures/out/fig02_parity.pdf}
+  \includegraphics[width=\textwidth]{figures/out/fig02_parity.pdf}
   \caption{Empirical quantile mapping of Quinta Normal precipitation in three
   implementations, validation period from 7 June 2006 to 9 March 2018. (a) Lower part of the
   empirical distribution function: the fraction of dry days appears as the
   value at zero. (b) Upper tail, as corrected quantiles against observed
   quantiles from 0.90 to 0.999; the dotted line is 1:1.}
   \label{fig:parity}
-\end{figure*}
+\end{figure}

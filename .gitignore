@@ -5,3 +5,5 @@ __pycache__/
 *.pyc
 dist/
 paper/figures/fonts/
+paper/build/
+paper/build.log

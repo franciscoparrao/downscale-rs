@@ -42,9 +42,9 @@ CAMELS-CL \citep{alvarezgarreton2018}, the peak falls between 11 and
 14~UTC. This is consistent with a gridded product that follows the
 observation day of its stations.
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
   \centering
-  \includegraphics[width=90mm]{figures/out/fig03_window.pdf}
+  \includegraphics[width=0.6\textwidth]{figures/out/fig03_window.pdf}
   \caption{Daily correlation between station and ERA5 precipitation as a
   function of the UTC hour at which the 24-h accumulation window starts,
   1979--2018. Dots mark the maximum of each station. Arica is omitted because
@@ -68,13 +68,14 @@ missing, and this favours methods that shrink towards the mean. Before
 methods are ranked by pointwise error, the days of model and observations
 should be checked for alignment.
 
-\begin{table}[t]
+\begin{table}[!htbp]
   \centering
   \caption{Effect of the daily accumulation window alone. Quinta Normal
   (Santiago), pure ERA5, 1979--2018, calibration on the first 70\% of the
   record and validation on the rest. RMSE in mm\,d$^{-1}$; KS is the
   two-sample Kolmogorov--Smirnov distance to the observations.}
   \label{tab:window}
+  \resizebox{\textwidth}{!}{%
   \begin{tabular}{lcccccc}
     \hline
     Window & Daily correlation & \multicolumn{3}{c}{RMSE} & \multicolumn{2}{c}{KS} \\
@@ -83,7 +84,7 @@ should be checked for alignment.
     Service aggregate (UTC day) & 0.617 & 4.26 & 3.66 & 3.07 & 0.011 & 0.913 \\
     Observation day (12--12 UTC) & 0.845 & 2.69 & 1.96 & 1.97 & 0.010 & 0.120 \\
     \hline
-  \end{tabular}
+  \end{tabular}}
 \end{table}
 
 \subsection{Product returned by the data service}\label{sec:data-product}
@@ -122,9 +123,9 @@ the model, leaves residuals of the same sign and similar size ($+35.1\%$ and
 $-27.4\%$ at Coyhaique; $+9.6\%$ and $-11.0\%$ at Santiago). The residual is therefore not a limitation of a stationary
 method that a trend-preserving one would remove.
 
-\begin{figure*}[t]
+\begin{figure}[!htbp]
   \centering
-  \includegraphics[width=190mm]{figures/out/fig04_reverse_split.pdf}
+  \includegraphics[width=\textwidth]{figures/out/fig04_reverse_split.pdf}
   \caption{The reverse split as a diagnostic. (a) Residual mean bias after
   EQM, as a percentage of the observed mean of the validation half, when
   calibrating on the first half (filled) or on the second half (open), for
@@ -133,7 +134,7 @@ method that a trend-preserving one would remove.
   (Section~\ref{sec:stations}). (b) Ratio of observed to ERA5 precipitation
   totals by period, relative to its 1979--2018 mean.}
   \label{fig:reverse}
-\end{figure*}
+\end{figure}
 
 The ratio of observed to ERA5 totals by period locates the change
 (Fig.~\ref{fig:reverse}b). At Santiago, Concepción, Valdivia and Puerto

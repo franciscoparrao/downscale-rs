@@ -52,15 +52,15 @@ and the raw KS distance is 0.656. It is small in the humid centre-south
 distance at all nine stations, to between 0.003 and 0.056, and by 91\% on
 average at the five stations where the raw distance exceeds 0.1.
 
-\begin{figure*}[t]
+\begin{figure}[!htbp]
   \centering
-  \includegraphics[width=190mm]{figures/out/fig05_stations.pdf}
+  \includegraphics[width=\textwidth]{figures/out/fig05_stations.pdf}
   \caption{Correction of ERA5 precipitation at nine stations along Chile's
   climate gradient, validation period. (a) Kolmogorov--Smirnov distance to
   the observations before and after EQM (logarithmic axis). (b) Percentage
   of wet days ($\geq 0.1$~mm); the vertical bars mark the observed value.}
   \label{fig:stations}
-\end{figure*}
+\end{figure}
 
 The KS distance alone misses a failure in the two hyper-arid stations. At
 Arica the corrected series has no wet days at all: with 100 quantiles and 47
@@ -124,16 +124,16 @@ MPI-ESM1-2-XR over 1979--2018 is 469~mm\,yr$^{-1}$ instead of 1164. Users of
 climate services should therefore check whether the data are already
 adjusted before correcting them again.
 
-\begin{figure*}[t]
+\begin{figure}[!htbp]
   \centering
-  \includegraphics[width=190mm]{figures/out/fig06_gcm.pdf}
+  \includegraphics[width=\textwidth]{figures/out/fig06_gcm.pdf}
   \caption{Correction of reanalysis and CMIP6 precipitation at Quinta
   Normal; calibration 1979--1999, validation 2000--2018 (2000--2014 for the
   historical CMIP6 simulations). (a) Mean precipitation of the validation
   period before and after EQM. (b) Percentage of wet days. HighResMIP series
   are the model output without the default adjustment of the data service.}
   \label{fig:gcm}
-\end{figure*}
+\end{figure}
 
 \subsection{Statistical downscaling methods}\label{sec:predictors}
 
@@ -146,7 +146,7 @@ year, and eight surface variables averaged over the observation day (mean
 sea-level pressure, relative humidity, dew point, cloud cover, vapour
 pressure deficit, the two wind components and air temperature).
 
-\begin{table}[t]
+\begin{table}[!htbp]
   \centering
   \caption{Correction and statistical downscaling at Quinta Normal,
   validation period. Predictor sets: \emph{pr}, ERA5 precipitation;
@@ -228,9 +228,9 @@ falls from $+115$ to $-2.1$~mm\,yr$^{-1}$. Because the correction is
 calibrated and evaluated on the same period, this case shows the mechanics
 of the gridded interface rather than predictive skill.
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
   \centering
-  \includegraphics[width=140mm]{figures/out/fig07_grid.pdf}
+  \includegraphics[width=0.85\textwidth]{figures/out/fig07_grid.pdf}
   \caption{Cell-by-cell correction of a gridded field: mean annual
   precipitation (mm\,yr$^{-1}$) of MPI-ESM1-2-LR, ERA5 at the same cell
   centres, and the corrected model field, 1980--2014.}
@@ -259,13 +259,14 @@ dynamically dimensioned search \citep{tolson2007} with 2000 evaluations and
 a one-year warm-up. Table~\ref{tab:basins} reports the mean validation KGE
 of the two halves.
 
-\begin{table}[t]
+\begin{table}[!htbp]
   \centering
   \caption{Hydrological chain in four CAMELS-CL catchments. KS distance of
   the precipitation forcing to CR2MET, and mean validation KGE of the
   split-sample test for each forcing.}
   \label{tab:basins}
-  \begin{tabular}{llcccccc}
+  \small
+  \begin{tabular}{llccccc}
     \hline
     Catchment & Model & \multicolumn{2}{c}{KS to CR2MET} & \multicolumn{3}{c}{Validation KGE} \\
               &       & ERA5 & Corrected & CR2MET & ERA5 & Corrected \\

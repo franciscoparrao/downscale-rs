@@ -64,7 +64,7 @@ compiled implementation, but it was not included in the benchmarks of
 Section~\ref{sec:performance}, which compare implementations that run
 within the same Python process.
 
-\begin{table*}[t]
+\begin{sidewaystable}
   \centering
   \caption{Open-source bias-correction software. Methods are those exposed
   by each package's public interface. Dependencies are direct runtime
@@ -72,8 +72,8 @@ within the same Python process.
   2026 against the installed package, the published package files, the
   repository or the package registry.}
   \label{tab:software}
-  \footnotesize
-  \begin{tabular}{p{2.3cm}p{1.6cm}p{2.3cm}p{3.6cm}p{2.6cm}p{1.6cm}p{2.0cm}p{1.4cm}}
+  \scriptsize
+  \begin{tabularx}{\textheight}{@{}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{1.8cm}@{}}
     \hline
     Package & Language & Runtime dependencies & Univariate methods & Multivariate methods & Statistical downscaling & Interfaces & Licence \\
     \hline
@@ -87,8 +87,8 @@ within the same Python process.
     BiasAdjustCXX & C++ & NetCDF-4 C++ & Linear and variance scaling; delta method; QM; QDM & -- & -- & CLI (NetCDF), multi-threaded & GPL-3.0 \\
     climQMBC 1.1.0 & Python, R, MATLAB & not stated & QM; DQM; QDM; UQM; SDM & -- & -- & Python, R, MATLAB & not stated \\
     \hline
-  \end{tabular}
-  \par\smallskip\raggedright\footnotesize
+  \end{tabularx}
+  \par\smallskip\raggedright\scriptsize
   EQM: empirical quantile mapping; DQM: detrended QM; QDM: quantile delta
   mapping; UQM: unbiased QM; ECDFM: equidistant CDF matching; SDM: scaled
   distribution mapping (matching, in ibicus); CDF-t: CDF transform;
@@ -96,7 +96,7 @@ within the same Python process.
   distributions and dependences; MBCp, MBCr, MBCn: multivariate bias
   correction with Pearson correlation, rank correlation and the
   N-dimensional pdf transform.
-\end{table*}
+\end{sidewaystable}
 
 Three features distinguish downscale-rs among these tools. It has a single
 runtime dependency, which makes the core easy to embed and to audit. It

@@ -1,18 +1,25 @@
 % Manuscript for Environmental Modelling & Software (Elsevier, elsarticle).
-% Build: pdflatex main; bibtex main; pdflatex main; pdflatex main
-% (needs elsarticle and elsarticle-harv.bst; LaTeX is not installed on the
-% machine where this file was written, so it has not been compiled yet).
+% Build: latexmk -pdf -outdir=build main.tex   (TeX Live 2025 with elsarticle)
+% Output: build/main.pdf. Compiled without errors or undefined references
+% on 2026-12-10.
 
 \documentclass[preprint,12pt,authoryear]{elsarticle}
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
+\usepackage{lmodern}
 \usepackage{amsmath}
 \usepackage{graphicx}
-\usepackage{url}
+\usepackage{xurl}
+\usepackage{tabularx}
+\usepackage{rotating}
+\usepackage{array}
+\usepackage{microtype}
 \usepackage[hidelinks]{hyperref}
 
 \journal{Environmental Modelling \& Software}
+
+\setlength{\emergencystretch}{2em}
 
 \begin{document}
 
@@ -22,7 +29,7 @@
 downscaling, and how implementation and data choices change its evaluation}
 
 \author{Francisco Parra\corref{cor1}}
-\ead{} % corresponding e-mail: add at submission
+% \ead{} % corresponding e-mail: add at submission (left out so it is not published on GitHub)
 \cortext[cor1]{Corresponding author. ORCID: 0009-0006-0435-1854}
 \affiliation{organization={Department of Informatics Engineering, Universidad de Santiago de Chile},
             city={Santiago},
